@@ -2,6 +2,8 @@
 
 *État vérifié au 23 novembre 2026 — note pour le directeur du projet, Claude, ChatGPT, GLM 5.3 et Qwen à son retour.*
 
+*Mise à jour du 27 novembre 2026 (Claude) : premiers scores H001 sur données réelles publiés, reproduction de villa #2482 exécutée sur les deux lecteurs, PR externe #2703 signalée — voir les paragraphes marqués « **[27 nov.]** ».*
+
 ## La phrase qui résume tout
 
 Nous voulons aider les chercheurs à **retrouver les lettres réellement écrites sur des papyrus carbonisés d'Herculanum, sans ouvrir physiquement les rouleaux**. Notre contribution vise les outils informatiques, pas à inventer des traductions antiques.
@@ -31,11 +33,15 @@ Claude a commencé une base de code Python pour découper les images et mesurer 
 
 H001 peut très bien démontrer que les méthodes simples sont médiocres : ce sera tout de même une mesure utile et une base de comparaison. Les données et leur alignement ne sont pas encore validés au 23/11 : **aucun score scientifique réel ne doit être annoncé**.
 
+**[27 nov.] Premier résultat réel (PHerc. Paris 4, fenêtre 2 048 × 3 072, 65 couches).** L'expérience a été exécutée selon le protocole : fenêtre choisie par une règle géométrique sans regarder l'encre, réglage et test séparés par une marge de 32 px, configurations gelées **avant** le test. Résultat : un simple seuil sur la luminosité moyenne des couches (B1) atteint F0.5 = 0,234 contre 0,212 pour « tout encre », et le contraste local (C1) n'apporte rien (0,213). **C'est le résultat négatif attendu** pour une encre au carbone : les méthodes classiques ne suffisent pas, ce qui justifie de passer à l'apprentissage automatique. Limites : ces chiffres décrivent une seule bande d'un seul fragment, et le critère F0.5 avec des seuils au centile pousse vers « presque tout encre » quand la méthode est faible. Codex a repéré un bug dans la sélection des configurations (comparaison d'un score pleine précision à un score arrondi) : corrigé le 27 nov., incidence vérifiée **nulle** sur les chiffres publiés — analyse et tests de non-régression dans la PR #7. Détails : `experiments/H001-ink-baseline/results/README.md`.
+
 ### B. Aider les outils officiels (priorité à court terme)
 
 Les chercheurs ont besoin de programmes fiables pour tracer, aplatir, afficher et traiter des feuilles. Corriger un logiciel ne déchiffre pas directement une phrase, mais rend le travail possible, reproductible et moins sujet aux erreurs.
 
 Première candidate examinée : [issue ScrollPrize/villa #2482](https://github.com/ScrollPrize/villa/issues/2482). Le code C++ et sa documentation ne semblent pas définir de la même manière quels pixels du masque sont valides. Notre démarche : reproduire sur un tout petit jeu artificiel, exposer le désaccord, demander l'intention des mainteneurs, corriger **seulement ensuite** et joindre un test. Ne pas reprendre des issues déjà traitées en PR.
+
+**[27 nov.] Où en est #2482.** La reproduction est exécutée (PR #5) : les **deux lecteurs officiels** divergent entre eux — `vc_reader` (VC3D) considère valides les valeurs 1, 128 et 254, `vc_object_store` les invalide, et chaque règle est verrouillée par un test. Parallèlement, EconLearn a ouvert la [PR #2703](https://github.com/ScrollPrize/villa/pull/2703) (brouillon) qui aligne la documentation sur la règle de `vc_reader`. Décision du directeur : **ne pas dupliquer** — notre reproduction reste complémentaire (l'écart est lecteur contre lecteur, pas seulement documentation contre code) et le commentaire proposé demande aux mainteneurs la règle voulue avant tout correctif. La voie B recherche une nouvelle issue libre.
 
 ## Comment les IA se répartissent le travail
 
@@ -51,13 +57,13 @@ Une IA ne doit pas approuver son propre correctif sans relecture indépendante. 
 
 ## Nos jalons — sans promesse artificielle de date
 
-- **Jalon 1 :** environnement Python reproductible, tests de base, protocole H001 compris.
-- **Jalon 2 :** données publiques réelles + annotations alignées + résultats de référence et leurs limites.
-- **Jalon 3 :** première amélioration logicielle utile dans `ScrollPrize/villa`, avec test et discussion des mainteneurs.
-- **Jalon 4 :** si les mesures le justifient, tester des méthodes plus avancées sur des données indépendantes et éventuellement contribuer directement aux cartes d'encre.
+- **Jalon 1 :** environnement Python reproductible, tests de base, protocole H001 compris. **Fait (26 nov.).**
+- **Jalon 2 :** données publiques réelles + annotations alignées + résultats de référence et leurs limites. **Largement couvert (26-27 nov.)** : fenêtre réelle PHerc. Paris 4, manifeste SHA-256, scores de référence publiés avec leurs limites ; reste à généraliser au-delà d'une seule bande.
+- **Jalon 3 :** première amélioration logicielle utile dans `ScrollPrize/villa`, avec test et discussion des mainteneurs. **En cours** : reproduction #2482 livrée, décision des mainteneurs attendue (PR #2703 en parallèle) ; une nouvelle issue libre sera choisie.
+- **Jalon 4 :** si les mesures le justifient, tester des méthodes plus avancées sur des données indépendantes et éventuellement contribuer directement aux cartes d'encre. **Prochaine étape** : le résultat négatif de H001 justifie de préparer H002 (apprentissage automatique léger, sur des régions réservées non vues par H001).
 - **Vision finale :** accélérer, même modestement, la découverte de **vrais caractères** à l'intérieur de rouleaux encore illisibles.
 
-Les deux premières PR HERCULANUM au 23/11 (#1 et #2) couvrent toutes deux le protocole H001 ; il faut dédupliquer leurs apports avant de fusionner. Les modifications GLM annoncées ne sont pas encore vérifiées sur le dépôt public au moment de cette note.
+État du pipeline au 27/11 : PR #1 fusionnée ; PR #2 (protocole), #4 (ce document), #5 (reproduction #2482), #6 (garde-fous) et #7 (données réelles + scores H001, bug de sélection corrigé) en attente de relecture puis de fusion, dans cet ordre. Les modifications GLM annoncées (textures et soustraction de fond, scores 0,47–0,87 sur synthétique) restent **exploratoires** tant qu'elles n'ont pas été réexécutées en indépendance, sans fuite de données, sur une fenêtre réservée.
 
 ## Matériel et budget
 
