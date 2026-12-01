@@ -7,8 +7,10 @@ Two steps, run and committed separately so the order is visible in git:
 
 `freeze` reads only the tuning tiles' labels: it fixes the split, lists every
 candidate configuration in order, and keeps for B1 and C1 the one with the
-best F0.5 on tuning pixels (first one wins ties). `evaluate` refuses to run if
-the frozen file does not match the data, then scores the test tiles once.
+best full-precision F0.5 on tuning pixels (first one wins ties; the stored
+`tune_f05` is rounded for display only and is never used in comparisons).
+`evaluate` refuses to run if the frozen file does not match the data, then
+scores the test tiles once.
 """
 
 from __future__ import annotations
@@ -119,6 +121,24 @@ def candidates():
                 order += 1
 
 
+def select_best_per_method(scored: list[tuple[str, dict, float]]) -> dict[str, dict]:
+    """Keep, per method, the first candidate reaching the maximal F0.5.
+
+    `scored` holds (method, candidate, full-precision F0.5) in candidate order.
+    Comparisons use the FULL-PRECISION value. An earlier bug compared the
+    candidate's full precision against the incumbent's ROUNDED `tune_f05`, so
+    when rounding worked against the incumbent a later, strictly worse
+    candidate could replace it (possible whenever two candidates of the same
+    method sit within 5e-7 of each other in full precision).
+    """
+    best, best_f = {}, {}
+    for method, c, f in scored:
+        if method not in best_f or f > best_f[method] + 1e-12:
+            best_f[method] = f
+            best[method] = c
+    return best
+
+
 def freeze(args) -> int:
     volume, ink, sup = load(args.data)
     tune, test, tune_m, test_m = split_masks(ink.shape)
@@ -129,14 +149,14 @@ def freeze(args) -> int:
 
     means = {tuple(w): layer_mean(volume, w) for w in LAYER_WINDOWS}
     labels = ink[tune_eval]
-    tried, best = [], {}
+    tried, scored = [], []
     for c in candidates():
         s = score_map(c["method"], means[tuple(c["layers"])], c["sigma"], c["polarity"])[tune_eval]
         t, f = best_threshold(s, labels)
         c = {**c, "threshold": t, "tune_f05": round(f, 6)}
         tried.append(c)
-        if c["method"] not in best or f > best[c["method"]]["tune_f05"] + 1e-12:
-            best[c["method"]] = c
+        scored.append((c["method"], c, f))
+    best = select_best_per_method(scored)
 
     frozen = {
         "experiment": "H001",
@@ -154,7 +174,8 @@ def freeze(args) -> int:
             "tune_supervised_px": int(tune_eval.sum()),
             "tune_ink_px": int((ink & tune_eval).sum()),
         },
-        "selection_rule": "max F0.5 on tuning pixels; thresholds at percentiles 1..99 of tuning scores; "
+        "selection_rule": "max full-precision F0.5 on tuning pixels (rounded tune_f05 is display-only); "
+                          "thresholds at percentiles 1..99 of tuning scores; "
                           "prediction = score > threshold; first configuration in listed order wins ties",
         "selected": best,
         "all_candidates_in_order": tried,

@@ -61,3 +61,17 @@ python run_h001.py evaluate --data ../../data/phercparis4_w00_y3584_x24192.npz -
 ```
 
 Environnement : Linux, Python 3.12, numpy/scipy selon `frozen.json`.
+
+## Incidence du bug de sélection signalé par Codex (correctif du 27 novembre)
+
+Codex a repéré un défaut dans `run_h001.py` : lors du gel, le meilleur candidat d'une famille était remplacé si le F0.5 **pleine précision** du candidat courant dépassait le F0.5 **arrondi** (6 décimales) du meilleur en place. Quand l'arrondi jouait contre le meilleur en place, un candidat ultérieur strictement moins bon pouvait donc le remplacer — possible dès que deux candidats d'une même famille sont distants de moins de 5·10⁻⁷ en pleine précision.
+
+**Correctif :** la sélection compare désormais des valeurs pleine précision (`select_best_per_method`, `run_h001.py`) ; l'arrondi ne sert qu'à l'affichage. Tests de non-régression : `tests/test_h001_selection.py`.
+
+**Incidence sur les chiffres publiés ici : nulle.** Un remplacement erroné exige deux candidats d'une même famille dont les valeurs arrondies sont égales ou adjacentes au 6ᵉ décimal. Relecture de `frozen.json` avec `python analyze_selection_bug.py` (script à la racine de ce dossier), vérifiée en test par `test_replayed_published_selection_is_the_rounded_argmax` (`tests/test_h001_selection.py`) :
+
+- **B1** : aucune paire à risque ; écart minimal entre candidats 2,9·10⁻⁵ (ordres 5 et 3). Le maximum (ordre 5, 0,258201) est unique.
+- **C1** : une seule paire ambiguë (ordres 11 et 33, arrondis tous deux 0,255134), mais aucune des deux n'entre dans la chaîne des meilleurs : à leur arrivée, le meilleur en place valait 0,255150 puis 0,255471, marges sans ambiguïté de 1,6·10⁻⁵ et 3,4·10⁻⁴. Le maximum (ordre 30, 0,255471) est unique ; écart minimal hors paire ambiguë 4·10⁻⁶.
+- Chaque transition de la chaîne des meilleurs des deux familles a une marge ≥ 2,4·10⁻⁵, soit environ 48 fois la granularité d'arrondi.
+
+Les configurations retenues (B1 ordre 5, C1 ordre 30) et tous les scores de `scores.json` restent donc valides. `frozen.json` n'est **pas** régénéré : le re-geler après la publication du test détruirait la garantie « gelé avant le test » ; le correctif vaut pour les gels futurs.
