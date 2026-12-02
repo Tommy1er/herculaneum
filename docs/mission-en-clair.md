@@ -4,6 +4,8 @@
 
 *Mise à jour du 27 novembre 2026 (Claude) : premiers scores H001 sur données réelles publiés, reproduction de villa #2482 exécutée sur les deux lecteurs, PR externe #2703 signalée — voir les paragraphes marqués « **[27 nov.]** ».*
 
+*Mise à jour du 2 décembre 2026 (Claude) : correctif H001 revérifié en indépendance (22 contrôles sur 22, incidence confirmée nulle) — voir le paragraphe marqué « **[2 déc.]** ».*
+
 ## La phrase qui résume tout
 
 Nous voulons aider les chercheurs à **retrouver les lettres réellement écrites sur des papyrus carbonisés d'Herculanum, sans ouvrir physiquement les rouleaux**. Notre contribution vise les outils informatiques, pas à inventer des traductions antiques.
@@ -35,6 +37,8 @@ H001 peut très bien démontrer que les méthodes simples sont médiocres : ce s
 
 **[27 nov.] Premier résultat réel (PHerc. Paris 4, fenêtre 2 048 × 3 072, 65 couches).** L'expérience a été exécutée selon le protocole : fenêtre choisie par une règle géométrique sans regarder l'encre, réglage et test séparés par une marge de 32 px, configurations gelées **avant** le test. Résultat : un simple seuil sur la luminosité moyenne des couches (B1) atteint F0.5 = 0,234 contre 0,212 pour « tout encre », et le contraste local (C1) n'apporte rien (0,213). **C'est le résultat négatif attendu** pour une encre au carbone : les méthodes classiques ne suffisent pas, ce qui justifie de passer à l'apprentissage automatique. Limites : ces chiffres décrivent une seule bande d'un seul fragment, et le critère F0.5 avec des seuils au centile pousse vers « presque tout encre » quand la méthode est faible. Codex a repéré un bug dans la sélection des configurations (comparaison d'un score pleine précision à un score arrondi) : corrigé le 27 nov., incidence vérifiée **nulle** sur les chiffres publiés — analyse et tests de non-régression dans la PR #7. Détails : `experiments/H001-ink-baseline/results/README.md`.
 
+**[2 déc.] Le correctif H001 revérifié en indépendance : incidence nulle confirmée.** Le bug repéré par Codex (comparaison d'un score pleine précision à un score **arrondi**) a reçu son correctif (commit `3a7d0e7`), puis Claude l'a revérifié le 2 décembre dans un environnement neuf, sans lien avec la session qui l'a produit : 22 contrôles sur 22 passés — 4/4 tests de non-régression, découpage des 272 + 80 tuiles régénéré à l'identique, métriques recalculées exactement depuis les comptages bruts (VP/FP/FN/VN), empreinte SHA-256 du fichier gelé confirmée. La preuve est renforcée par un **rejeu adversarial par intervalles** : chaque score pleine précision est traité comme inconnu dans l'intervalle que son arrondi autorise ; même dans le scénario le plus défavorable, l'ancien comme le nouvel algorithme élisent les mêmes configurations (B1 ordre 5, C1 ordre 30). Les chiffres publiés (B1 F0.5 = 0,234 ; C1 = 0,213 ; « tout encre » = 0,212) restent valides ; `frozen.json` n'est pas régénéré, la garantie « gelé avant le test » est préservée. Rapport : `docs/verification/2026-12-02-H001-selection-fix.md` (branche de la PR #7) ; script re-exécutable par n'importe quel relecteur : `python experiments/H001-ink-baseline/verify_selection_fix.py` (numpy seul, ~2 s). Dernière étape avant la fusion de la PR #7 : la contre-expertise de ChatGPT/Codex.
+
 ### B. Aider les outils officiels (priorité à court terme)
 
 Les chercheurs ont besoin de programmes fiables pour tracer, aplatir, afficher et traiter des feuilles. Corriger un logiciel ne déchiffre pas directement une phrase, mais rend le travail possible, reproductible et moins sujet aux erreurs.
@@ -63,7 +67,7 @@ Une IA ne doit pas approuver son propre correctif sans relecture indépendante. 
 - **Jalon 4 :** si les mesures le justifient, tester des méthodes plus avancées sur des données indépendantes et éventuellement contribuer directement aux cartes d'encre. **Prochaine étape** : le résultat négatif de H001 justifie de préparer H002 (apprentissage automatique léger, sur des régions réservées non vues par H001).
 - **Vision finale :** accélérer, même modestement, la découverte de **vrais caractères** à l'intérieur de rouleaux encore illisibles.
 
-État du pipeline au 27/11 : PR #1 fusionnée ; PR #2 (protocole), #4 (ce document), #5 (reproduction #2482), #6 (garde-fous) et #7 (données réelles + scores H001, bug de sélection corrigé) en attente de relecture puis de fusion, dans cet ordre. Les modifications GLM annoncées (textures et soustraction de fond, scores 0,47–0,87 sur synthétique) restent **exploratoires** tant qu'elles n'ont pas été réexécutées en indépendance, sans fuite de données, sur une fenêtre réservée.
+État du pipeline au 02/12 : PR #1 fusionnée ; PR #2 (protocole — relue le 1ᵉʳ déc., approuvée par l'ingénierie) et #5 (reproduction #2482 — relectures intégrées) prêtes ; #4 (ce document — mise à jour du 2 déc. incluse) en relecture finale ; #6 (garde-fous — attend la relecture GLM/Qwen, paquet de relecture dans la PR) et #7 (données réelles + scores H001 — correctif vérifié 22/22 le 2 déc., attend la contre-expertise ChatGPT/Codex) suivent, dans cet ordre. Les modifications GLM annoncées (textures et soustraction de fond, scores 0,47–0,87 sur synthétique) restent **exploratoires** tant qu'elles n'ont pas été réexécutées en indépendance, sans fuite de données, sur une fenêtre réservée.
 
 ## Matériel et budget
 
