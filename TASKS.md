@@ -6,13 +6,13 @@ Une ligne = un livrable vérifiable. Statuts : `à faire`, `en cours`, `en relec
 |----|-------|-------------|----------|--------|
 | T01 | Structure du dépôt, CI, règles | Claude | Ce dépôt, CI verte | fait |
 | T02 | Vérifier le Lenovo (`python scripts/check_env.py`) | Abdoulaye | Sortie du script collée dans `docs/contexte.md` | à faire |
-| T03 | Métriques et découpage spatial (`src/herculaneum`) | Claude | Code + tests | fait — à relire par Qwen |
-| T04 | Relire T03 | Qwen | Commentaires sur la PR ou « OK » | à faire |
+| T03 | Métriques et découpage spatial (`src/herculaneum`) | Claude | Code + tests | fait — re-revue exécutée via la PR #6 (3 déc.) |
+| T04 | Relire T03 | Qwen | Commentaires sur la PR ou « OK » | fait — re-revue de la PR #6 exécutée le 3 déc. (délégation du directeur, slot GLM/Qwen) |
 | T05 | Valider le protocole H001 (`experiments/H001-ink-baseline/README.md`) | ChatGPT | Protocole H001 validé (PR #1) | fait |
-| T06 | Exécuter les notebooks officiels *Scroll Data Access* et *Ink Detection* sur Colab | Abdoulaye + Claude | Un petit extrait de fragment + son masque d'encre, et la procédure notée | à faire |
-| T07 | Référence naïve H001 (seuils simples) | Claude | Tableau de scores dans `results/` | à faire (après T06) |
-| T08 | Méthode alternative H001 indépendante | Qwen | Tableau de scores dans `results/` | à faire (après T06) |
+| T06 | Exécuter les notebooks officiels *Scroll Data Access* et *Ink Detection* sur Colab | Abdoulaye + Claude | Un petit extrait de fragment + son masque d'encre, et la procédure notée | fait — variante : extraction directe d'une fenêtre réelle de PHerc. Paris 4 via `scripts/fetch_crop.py`, manifeste SHA-256 (PR #7) |
+| T07 | Référence naïve H001 (seuils simples) | Claude | Tableau de scores dans `results/` | fait — B1 0,234 / C1 0,213 / B0 0,212 publiés dans `experiments/H001-ink-baseline/results/` (PR #7, contre-expertise du 3 déc.) |
+| T08 | Méthode alternative H001 indépendante | Qwen | Tableau de scores dans `results/` | à faire — débloqué : données réelles disponibles ; utiliser une fenêtre réservée **distincte** (issue #3) |
 | T09 | Choisir une issue `villa` pour la voie B (voir `upstream/`) — première piste : #2482 | Abdoulaye + ChatGPT | Issue choisie, vérifiée libre, comportement attendu confirmé par un mainteneur, noté dans `docs/decisions.md` | en cours |
-| T11 | #2482 : reproduire l'écart C++ / documentation sur un petit masque synthétique (sans corriger) | Claude | Script de reproduction + constat, dans `upstream/2482/` | en relecture — reproduction exécutée (règle 0 vs 255 confirmée) |
+| T11 | #2482 : reproduire l'écart C++ / documentation sur un petit masque synthétique (sans corriger) | Claude | Script de reproduction + constat, dans `upstream/2482/` | fait — fusionné (PR #5, 3 déc.) |
 | T10 | Rejoindre le Discord Vesuvius, lire les règles des prix mensuels | Abdoulaye | Points clés résumés dans `docs/contexte.md` | à faire |
-| T12 | Garde-fous du code : refuser les masques non binaires dans `binary_scores`, rendre `gap` obligatoire dans `spatial_split` (constats de la relecture T05) | Claude | Code + tests | en relecture |
+| T12 | Garde-fous du code : refuser les masques non binaires dans `binary_scores`, rendre `gap` obligatoire dans `spatial_split` (constats de la relecture T05) | Claude | Code + tests | fait — fusionné (PR #6, 3 déc., re-revue exécutée) |
