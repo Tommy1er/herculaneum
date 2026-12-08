@@ -102,7 +102,7 @@ def main() -> int:
         "source_mask_uri": uris["ink"],
         "source_validity_mask_uri": uris["supervision"],
         "source_index": "https://scrollprize.org/tutorial5",
-        "license_and_attribution": "Vesuvius Challenge open data; check scrollprize.org data terms before redistribution",
+        "license_and_attribution": "CC BY-NC 4.0 per https://scrollprize.org/data; cite the source dataset as specified at https://scrollprize.org/data#how-to-cite; not covered by the repository MIT license",
         "access_date_utc": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
         "source_array_shape_zyx": shapes["volume"],
         "source_chunks_zyx": list(arrays["volume"].chunks),
