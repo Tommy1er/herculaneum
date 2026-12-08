@@ -164,3 +164,31 @@ def average_precision(y_true: np.ndarray, score: np.ndarray) -> float:
     ranks = np.arange(1, classes.size + 1)
     precision_per_rank = cum_tp / ranks
     return float(precision_per_rank[classes].sum() / n_pos)
+
+
+def average_precision_tied(y_true: np.ndarray, score: np.ndarray) -> float:
+    """Average precision that does not depend on pixel order when scores tie.
+
+    ``average_precision`` breaks ties by index order: on quantized maps
+    (uint8 layers, clipped GLM scores) the result then depends on where the
+    ink sits in the raster, not only on the scores. Here every group of equal
+    scores is taken or left as a whole, as in the usual step-wise definition
+    AP = sum over distinct thresholds of precision x recall increment
+    (the convention of scikit-learn's ``average_precision_score``).
+    Without ties both functions give the same value.
+    """
+    t = _as_bool_mask(y_true, "y_true")
+    s = _check_score(score, t.shape)
+    n_pos = int(np.count_nonzero(t))
+    if n_pos == 0:
+        raise ValueError(
+            "average_precision_tied: y_true contains no positive — AP is "
+            "undefined. Check the reference or use another metric."
+        )
+    order = np.argsort(-s.ravel(), kind="stable")
+    s_sorted, t_sorted = s.ravel()[order], t.ravel()[order]
+    last = np.r_[np.flatnonzero(np.diff(s_sorted)), s_sorted.size - 1]  # end of each tie group
+    tp = np.cumsum(t_sorted)[last]
+    precision = tp / (last + 1)
+    recall_step = np.diff(np.r_[0, tp]) / n_pos
+    return float(np.sum(precision * recall_step))
