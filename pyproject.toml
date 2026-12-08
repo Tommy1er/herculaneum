@@ -3,7 +3,7 @@ name = "herculaneum"
 version = "0.1.0"
 description = "HERCULANUM team code for Vesuvius Challenge experiments"
 requires-python = ">=3.11"
-dependencies = ["numpy>=1.26"]
+dependencies = ["numpy>=1.26", "scipy>=1.11"]
 
 [build-system]
 requires = ["setuptools>=68"]

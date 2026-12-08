@@ -142,9 +142,23 @@ def test_load_npz_checks_sha_and_layout(tmp_path):
 def test_glm_methods_match_the_integrated_baselines(window):
     from herculaneum import baselines
     img = engine.layer_mean01(window.volume, (2, 6))
-    c = {"method": "glm_background", "layers": [2, 6], "params": {"sigma_background": 3.0, "ink_scale": 0.05}}
-    np.testing.assert_array_equal(engine.score_map(window.volume, c),
-                                  baselines.background_subtraction(3.0, 0.05)(img))
+    bg, tx = baselines.background_subtraction(3.0, 0.05), baselines.texture_energy(1.0, 0.05)
+    cases = [
+        ("glm_background", {"sigma_background": 3.0, "ink_scale": 0.05}, bg),
+        ("glm_texture", {"sigma": 1.0, "scale": 0.05}, tx),
+        ("glm_combination", {"sigma_background": 3.0, "ink_scale": 0.05, "sigma": 1.0, "scale": 0.05},
+         baselines.mean_combination(bg, tx)),
+    ]
+    for method, params, fn in cases:
+        c = {"method": method, "layers": [2, 6], "params": params}
+        np.testing.assert_array_equal(engine.score_map(window.volume, c), fn(img), err_msg=method)
+
+
+def test_frozen_and_scores_record_whether_the_tree_was_dirty(window, tmp_path):
+    frozen = engine.freeze(window, CONFIG)
+    assert frozen["code_dirty_at_freeze"] in (True, False, None)
+    res = engine.evaluate(window, frozen)
+    assert res["code_dirty_at_evaluation"] in (True, False, None)
 
 
 def test_cli_freeze_then_evaluate(tmp_path):

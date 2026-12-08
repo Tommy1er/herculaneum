@@ -20,7 +20,8 @@ python scripts/run_experiment.py evaluate --data FENETRE.npz --frozen results/fr
 - Le gel ne reçoit jamais les étiquettes de test : elles sont effacées avant tout calcul. Inverser les étiquettes de la bande de test ne change pas le fichier gelé.
 - Le gel refuse un écart (`gap`) inférieur au plus grand rayon de filtre de la grille.
 - L'évaluation vérifie le SHA-256 des données et le découpage, et refuse d'écraser un fichier de scores existant.
-- Les méthodes GLM du moteur donnent exactement les mêmes cartes que `herculaneum.baselines`.
+- Le fichier gelé et le fichier de scores notent le commit **et** si des fichiers suivis étaient modifiés (`code_dirty_at_freeze`, `code_dirty_at_evaluation`) : un résultat n'est reproductible depuis son commit que si cette valeur est `false`.
+- Les trois méthodes GLM du moteur donnent exactement les mêmes cartes que `herculaneum.baselines`.
 
 ## Frontière avec T17 (Antigravity, issue #16)
 

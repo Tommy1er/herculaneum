@@ -232,6 +232,16 @@ def git_hash() -> str:
         return "unknown"
 
 
+def git_dirty() -> bool | None:
+    """True if tracked files differ from HEAD (the recorded commit is then not the code that ran)."""
+    try:
+        out = subprocess.run(["git", "-C", str(ROOT), "status", "--porcelain", "--untracked-files=no"],
+                             capture_output=True, text=True, check=True).stdout
+    except (OSError, subprocess.CalledProcessError):
+        return None
+    return bool(out.strip())
+
+
 def _versions() -> dict:
     return {p: metadata.version(p) for p in ("numpy", "scipy")}
 
@@ -265,6 +275,7 @@ def freeze(data: WindowData, config: dict) -> dict:
         "data_file": data.name,
         "data_sha256": data.sha256,
         "code_commit_at_freeze": git_hash(),
+        "code_dirty_at_freeze": git_dirty(),
         "config": config,
         "split": {**split, "max_context_radius_px": radius,
                   "tune_rects_yxyx": _rects(tune), "test_rects_yxyx": _rects(test),
@@ -314,6 +325,7 @@ def evaluate(data: WindowData, frozen: dict, out: Path | str | None = None) -> d
         "data_sha256": data.sha256,
         "frozen_commit": frozen["code_commit_at_freeze"],
         "code_commit_at_evaluation": git_hash(),
+        "code_dirty_at_evaluation": git_dirty(),
         "test_pixels": n,
         "test_ink_pixels": n_ink,
         "test_prevalence": round(n_ink / n, 6),
