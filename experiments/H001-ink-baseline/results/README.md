@@ -75,3 +75,7 @@ Codex a repéré un défaut dans `run_h001.py` : lors du gel, le meilleur candid
 - Chaque transition de la chaîne des meilleurs des deux familles a une marge ≥ 2,4·10⁻⁵, soit environ 48 fois la granularité d'arrondi.
 
 Les configurations retenues (B1 ordre 5, C1 ordre 30) et tous les scores de `scores.json` restent donc valides. `frozen.json` n'est **pas** régénéré : le re-geler après la publication du test détruirait la garantie « gelé avant le test » ; le correctif vaut pour les gels futurs.
+
+## Démonstration synthétique GLM (issue #3)
+
+Les résultats **synthétiques** du prototype GLM (`metrics_synthetic.json`, `scores_chart.svg`, `multiseed/`) sont décrits dans [`SYNTHETIC.md`](SYNTHETIC.md). Ils valident la chaîne de traitement (tuiles avec recouvrement, AP, critères de seuil) et ne disent rien des performances sur données réelles : ils ne se comparent pas aux scores B1/C1 ci-dessus.
