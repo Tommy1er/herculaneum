@@ -73,7 +73,7 @@ python scripts/check_env.py
 pytest
 ```
 
-On Windows PowerShell, activate with ` .venv\Scripts\Activate.ps1` (without the leading space). The reference machine has an AMD Ryzen 3 CPU and 12 GB RAM; local experiments use CPU, with Colab or Kaggle available for GPU experiments when needed.
+On Windows PowerShell, activate with `.\.venv\Scripts\Activate.ps1`. The reference machine has an AMD Ryzen 3 CPU and 12 GB RAM; local experiments use CPU, with Colab or Kaggle available for GPU experiments when needed.
 
 For H001 reproduction, follow the exact commands and pinned data references in the [results documentation](experiments/H001-ink-baseline/results/README.md). Raw scroll volumes and local data are not intended to be versioned.
 
@@ -85,7 +85,7 @@ Maintainer: [Abdoulaye DOLO (Tommy1er)](https://github.com/Tommy1er). ChatGPT, C
 
 ## License and third-party materials
 
-See [LICENSE](LICENSE) and [LICENSING.md](LICENSING.md) for the proposed MIT terms covering original project software only, subject to maintainer review before this change is merged. External datasets, scroll imagery, annotations, third-party code and derived material remain subject to their respective rights and terms. The software license does not grant rights in Vesuvius Challenge data. See the [data manifest](experiments/H001-ink-baseline/results/data-manifest.json) and [Vesuvius Challenge](https://scrollprize.org/) for provenance.
+See [LICENSE](LICENSE) and [LICENSING.md](LICENSING.md) for MIT terms covering original project software only, to the extent that the contributors hold the rights to grant them. External datasets, scroll imagery, annotations, third-party code and derived material remain subject to their respective rights and terms. The software license does not grant rights in Vesuvius Challenge data. See the [data manifest](experiments/H001-ink-baseline/results/data-manifest.json) and [Vesuvius Challenge](https://scrollprize.org/) for provenance.
 
 ## Résumé en français
 
