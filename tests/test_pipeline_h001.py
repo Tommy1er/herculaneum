@@ -118,21 +118,29 @@ def test_metrics_flow_through_the_chain():
 # --- demo script integration --------------------------------------------------
 
 
-def _run_demo():
+def _run_demo(out_dir: Path):
+    """Run the demo with its outputs redirected to ``out_dir``, so the test
+    never rewrites the committed files in ``results/`` (which would leave the
+    working tree modified after ``pytest``)."""
     spec = importlib.util.spec_from_file_location("run_synthetic_demo", SCRIPT)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
+    module.RESULTS = out_dir
     code = module.main()
     assert code == 0
-    out_dir = Path(SCRIPT).parent / "results"
     json_path = out_dir / "metrics_synthetic.json"
     assert json_path.exists()
     return json.loads(json_path.read_text(encoding="utf-8"))
 
 
 @pytest.fixture(scope="module")
-def demo_report():
-    return _run_demo()
+def demo_dir(tmp_path_factory):
+    return tmp_path_factory.mktemp("h001_demo")
+
+
+@pytest.fixture(scope="module")
+def demo_report(demo_dir):
+    return _run_demo(demo_dir)
 
 
 def test_demo_json_schema(demo_report):
@@ -254,9 +262,8 @@ def test_demo_versions_and_command_recorded(demo_report):
 
 
 @needs_matplotlib
-def test_demo_figure_written():
-    out_dir = Path(SCRIPT).parent / "results"
-    figure = out_dir / "map_synthetic.svg"
+def test_demo_figure_written(demo_report, demo_dir):
+    figure = demo_dir / "map_synthetic.svg"
     assert figure.exists() and figure.stat().st_size > 10_000
 
 
