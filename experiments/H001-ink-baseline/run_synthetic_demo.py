@@ -27,6 +27,9 @@ Usage (from the repository root):
 
     python experiments/H001-ink-baseline/run_synthetic_demo.py
 
+``main(out_dir=...)`` accepts an explicit output directory; tests use it to
+run the demo outside the committed ``results/`` folder.
+
 Outputs (experiments/H001-ink-baseline/results/):
     metrics_synthetic.json  — parameters, thresholds, metrics per method
     scores_chart.svg        — committed vector figure of the test scores
@@ -106,8 +109,14 @@ def select_by_criterion(rows: list[dict], key: str) -> dict:
     return best
 
 
-def main() -> int:
-    RESULTS.mkdir(parents=True, exist_ok=True)
+def main(out_dir: Path | None = None) -> int:
+    """Run the demo; write outputs to ``out_dir`` (default: ``results/``).
+
+    ``out_dir`` exists so tests can run the demo in a temporary directory
+    instead of the committed ``results/`` folder.
+    """
+    out = Path(out_dir) if out_dir is not None else RESULTS
+    out.mkdir(parents=True, exist_ok=True)
 
     # 1. Synthetic data (deterministic) — image and ground truth.
     img, label = synth.make_synthetic_slice(HEIGHT, WIDTH, seed=SEED)
@@ -211,7 +220,7 @@ def main() -> int:
             "réels du Vesuvius Challenge."
         ),
     }
-    json_path = RESULTS / "metrics_synthetic.json"
+    json_path = out / "metrics_synthetic.json"
     json_path.write_text(
         json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8"
     )
@@ -242,7 +251,7 @@ def main() -> int:
         fig.suptitle(
             "H001 — chaîne validée sur données synthétiques (ne préjuge pas des scans réels)"
         )
-        svg_path = RESULTS / "map_synthetic.svg"
+        svg_path = out / "map_synthetic.svg"
         fig.savefig(svg_path, dpi=FIGURE_DPI, metadata={"Date": None})
 
         # Compact pure-vector chart of the test scores — this is the figure
@@ -266,7 +275,7 @@ def main() -> int:
         ax2.set_ylabel("score (test zone)")
         ax2.set_title("H001 synthetic scores per method (initial criterion)")
         ax2.legend(loc="upper left", ncols=3, fontsize=9)
-        chart_path = RESULTS / "scores_chart.svg"
+        chart_path = out / "scores_chart.svg"
         fig2.savefig(chart_path, dpi=FIGURE_DPI, metadata={"Date": None})
         plt.close(fig2)
     except ImportError:
@@ -298,7 +307,7 @@ def main() -> int:
     print(f"\nWritten: {json_path}")
     if svg_path:
         print(f"         {svg_path}")
-        print(f"         {RESULTS / 'scores_chart.svg'}")
+        print(f"         {out / 'scores_chart.svg'}")
     return 0
 
 
