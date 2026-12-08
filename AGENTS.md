@@ -20,7 +20,7 @@ Ne comptent pas : les plans de plans, les registres de décisions, les identifia
 
 1. **Une tâche = une ligne dans `TASKS.md`** avec un responsable et un livrable.
 2. **Une branche par tâche** : `<ia>/<id-tâche>-<sujet>` (ex. `claude/T03-metrics`, `qwen/T04-baseline-alt`).
-3. **Pull request vers `main`**, relue par une autre IA avant fusion. Abdoulaye fusionne.
+3. **Pull request vers `main`**, relue par une autre IA avant fusion. Abdoulaye décide de la fusion ; Claude exécute la fusion d'une PR qu'Abdoulaye a approuvée, une fois la CI verte.
 4. **Les tests doivent passer** (`pytest`, et la CI GitHub Actions).
 5. **Les résultats vont dans `experiments/<id>/results/`**, avec la commande exacte et la version du code (hash git).
 6. **Une décision importante = 3 lignes dans `docs/decisions.md`** : date, décision, raison. Rien de plus.
@@ -47,16 +47,16 @@ Documentation de l'équipe en français. Code, commentaires, messages de commit 
 | Membre | Fait | Ne fait pas |
 |--------|------|-------------|
 | ChatGPT | Protocoles, hypothèses, contrôle statistique, relecture méthodologique | Ne bloque pas une PR pour une préférence de style |
-| Claude | Code, tests, CI, préparation des PR | Ne fusionne pas dans `main` |
+| Claude | Code, tests, CI, préparation des PR ; fusion des PR approuvées par Abdoulaye (CI verte) | Ne fusionne pas sans l'accord d'Abdoulaye |
 | GLM 5.3 | Développement et contre-expertise, actif sur les modifications de code | Ne fusionne pas dans `main` ; ne valide pas seul son propre code |
 | Qwen | Relecture et méthode alternative à son retour | Participation suspendue tant que son incident technique persiste |
-| Abdoulaye | Priorités, fusion, soumissions, Discord | — |
+| Abdoulaye | Priorités, décision de fusion, soumissions, Discord | — |
 
 ## Traçabilité des livrables IA (directive du 2026-11-23)
 
 **Tous les livrables utiles de ChatGPT, Claude, GLM 5.3 et Qwen (à son retour) doivent être enregistrés sur GitHub** : code, tests, protocoles, résultats positifs **et négatifs**, relectures et conclusions. Un message en conversation ne tient pas lieu de livraison.
 
-- Utiliser sa branche de tâche, puis une PR vers `main` ; ne pas pousser directement sur `main`. Abdoulaye garde la décision de fusion.
+- Utiliser sa branche de tâche, puis une PR vers `main` ; ne pas pousser directement sur `main`. Abdoulaye garde la décision de fusion ; Claude peut exécuter une fusion approuvée.
 - Pour une expérience : conserver les commandes, le hash Git, les références exactes des données, les paramètres, les métriques et les limites dans `experiments/<id>/results/`.
 - Pour un audit ou une relecture : déposer une note Markdown avec fichiers/sections concernés, sévérité, preuves, limites et décisions proposées ; ne pas déclarer avoir exécuté un test non réalisé.
 - Les sorties conversationnelles brutes ne sont pas obligatoires : **le livrable vérifiable** l'est. Ne jamais versionner tokens, mots de passe, informations privées, modèles volumineux ou grands scans.

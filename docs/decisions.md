@@ -7,3 +7,4 @@ Format : date — décision — raison. Trois lignes maximum par décision.
 - **2026-11-23** — Pas de gouvernance de comité : une tâche = un livrable vérifiable, relu par une autre IA, fusionné par Abdoulaye. — Éviter que l'organisation prenne le pas sur le travail.
 - **2026-11-23** — Issue villa #2458 exclue : la PR #2463 la corrige, avec tests, et a été vérifiée par un autre contributeur (constat ChatGPT). — Éviter le travail en double.
 - **2026-11-23** — Première piste voie B : #2482 (traitement des masques). On commence par une reproduction, pas par une correction, tant que le comportement attendu n'est pas confirmé. — Ne pas corriger dans la mauvaise direction.
+- **2026-12-08** — Abdoulaye décide des fusions ; Claude exécute la fusion des PR qu'il a approuvées, CI verte (#8, #9). — Gagner du temps sans retirer la décision au directeur.
