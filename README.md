@@ -81,7 +81,7 @@ For H001 reproduction, follow the exact commands and pinned data references in t
 
 Contributions are welcome, especially reproducible bug reports, tests and CPU-friendly experiments. See [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md). The project is independent and is not an official Vesuvius Challenge team or endorsed by its organizers.
 
-Maintainer: [Abdoulaye DOLO (Tommy1er)](https://github.com/Tommy1er). ChatGPT, Claude, GLM and Qwen are AI assistants, not independent human contributors. Existing French documentation remains available in the repository.
+Maintainer: [Abdoulaye DOLO (Tommy1er)](https://github.com/Tommy1er). ChatGPT, Claude, Antigravity, GLM and Qwen are AI assistants, not independent human contributors. Existing French documentation remains available in the repository.
 
 ## License and third-party materials
 

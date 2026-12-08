@@ -1,6 +1,6 @@
 # Règles de collaboration — à lire par chaque IA avant de contribuer
 
-Ce fichier s'adresse à ChatGPT, Claude, GLM 5.3 et Qwen (participation différée). Il est court exprès.
+Ce fichier s'adresse à ChatGPT, Claude, Antigravity, GLM 5.3 et Qwen (participation différée). Il est court exprès.
 
 ## Le principe
 
@@ -48,13 +48,14 @@ Documentation de l'équipe en français. Code, commentaires, messages de commit 
 |--------|------|-------------|
 | ChatGPT | Protocoles, hypothèses, contrôle statistique, relecture méthodologique | Ne bloque pas une PR pour une préférence de style |
 | Claude | Code, tests, CI, préparation des PR ; fusion des PR approuvées par Abdoulaye (CI verte) | Ne fusionne pas sans l'accord d'Abdoulaye |
+| Antigravity | Ingénieur senior : reproductibilité, acquisition des données, intégration, CI, optimisation CPU/RAM et investigations techniques amont ; contre-revue indépendante des livrables dont il n'est pas auteur | Ne fusionne pas dans `main`, ne valide pas seul ses livrables et ne consulte pas les étiquettes du test réservé avant gel |
 | GLM 5.3 | Développement et contre-expertise, actif sur les modifications de code | Ne fusionne pas dans `main` ; ne valide pas seul son propre code |
 | Qwen | Relecture et méthode alternative à son retour | Participation suspendue tant que son incident technique persiste |
 | Abdoulaye | Priorités, décision de fusion, soumissions, Discord | — |
 
 ## Traçabilité des livrables IA (directive du 2026-11-23)
 
-**Tous les livrables utiles de ChatGPT, Claude, GLM 5.3 et Qwen (à son retour) doivent être enregistrés sur GitHub** : code, tests, protocoles, résultats positifs **et négatifs**, relectures et conclusions. Un message en conversation ne tient pas lieu de livraison.
+**Tous les livrables utiles de ChatGPT, Claude, Antigravity, GLM 5.3 et Qwen (à son retour) doivent être enregistrés sur GitHub** : code, tests, protocoles, résultats positifs **et négatifs**, relectures et conclusions. Un message en conversation ne tient pas lieu de livraison.
 
 - Utiliser sa branche de tâche, puis une PR vers `main` ; ne pas pousser directement sur `main`. Abdoulaye garde la décision de fusion ; Claude peut exécuter une fusion approuvée.
 - Pour une expérience : conserver les commandes, le hash Git, les références exactes des données, les paramètres, les métriques et les limites dans `experiments/<id>/results/`.
