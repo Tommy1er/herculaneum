@@ -24,6 +24,9 @@ Threshold rule (T05 criterion, as in H001): per candidate, thresholds at the
 1st..99th percentiles of the tuning scores, prediction = ``score > t``, keep
 the best full-precision F0.5; per method, the first candidate in listed order
 wins ties. Test reports P/R/F1/F0.5 with raw counts, AP and trivial baselines.
+AP is tie-aware (``metrics.average_precision_tied``): uint8 layers give
+heavily quantized scores, and index-order tie breaking would make AP depend
+on where the ink lies in the raster.
 """
 
 from __future__ import annotations
@@ -41,7 +44,7 @@ import numpy as np
 from scipy.ndimage import gaussian_filter
 
 from . import baselines
-from .metrics import as_binary, average_precision, binary_scores
+from .metrics import as_binary, average_precision_tied, binary_scores
 from .tiles import spatial_split, tiles_mask
 
 __all__ = [
@@ -114,8 +117,18 @@ def _c1(img, sigma: float, polarity: int = 1):
     return polarity * (img - gaussian_filter(img, sigma, truncate=C1_TRUNCATE))
 
 
-def _glm_background(img, sigma_background: float = 6.0, ink_scale: float = 0.12):
-    return baselines.background_subtraction(sigma_background, ink_scale)(img)
+def _polarized(img, polarity: int):
+    """GLM background subtraction detects ink DARKER than its surroundings
+    (polarity -1, its native behaviour). Polarity +1 runs it on the inverted
+    image, i.e. detects ink BRIGHTER than its surroundings (same convention
+    as B1/C1: +1 = ink brighter)."""
+    if polarity not in (1, -1):
+        raise ValueError("polarity must be 1 or -1")
+    return img if polarity == -1 else 1.0 - img
+
+
+def _glm_background(img, sigma_background: float = 6.0, ink_scale: float = 0.12, polarity: int = -1):
+    return baselines.background_subtraction(sigma_background, ink_scale)(_polarized(img, polarity))
 
 
 def _glm_texture(img, sigma: float = 2.0, scale: float = 0.10):
@@ -123,11 +136,14 @@ def _glm_texture(img, sigma: float = 2.0, scale: float = 0.10):
 
 
 def _glm_combination(img, sigma_background: float = 6.0, ink_scale: float = 0.12,
-                     sigma: float = 2.0, scale: float = 0.10):
-    return baselines.mean_combination(
-        baselines.background_subtraction(sigma_background, ink_scale),
-        baselines.texture_energy(sigma, scale),
-    )(img)
+                     sigma: float = 2.0, scale: float = 0.10, polarity: int = -1):
+    if polarity == -1:  # native GLM combination, unchanged
+        return baselines.mean_combination(
+            baselines.background_subtraction(sigma_background, ink_scale),
+            baselines.texture_energy(sigma, scale),
+        )(img)
+    bg = baselines.background_subtraction(sigma_background, ink_scale)(_polarized(img, polarity))
+    return (bg + baselines.texture_energy(sigma, scale)(img)) / 2.0
 
 
 METHODS: dict[str, tuple[Callable, Callable[..., float]]] = {
@@ -305,7 +321,7 @@ def evaluate(data: WindowData, frozen: dict, out: Path | str | None = None) -> d
     for method, c in frozen["selected"].items():
         s = score_map(data.volume, c, cache)
         row = binary_scores(s > c["threshold"], data.ink, test_eval)
-        row["ap"] = average_precision(data.ink[test_eval], s[test_eval]) if n_ink else None
+        row["ap"] = average_precision_tied(data.ink[test_eval], s[test_eval]) if n_ink else None
         row["config"] = {k: c[k] for k in ("layers", "params", "threshold", "tune_f05")}
         scores[method] = row
     n = int(test_eval.sum())

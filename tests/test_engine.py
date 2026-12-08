@@ -165,3 +165,39 @@ def test_template_config_is_valid():
     cfg = json.loads((ROOT / "experiments" / "templates" / "real-window.config.json").read_text())
     cands = engine.expand_grid(cfg["grid"])
     assert cfg["split"]["gap"] >= max(engine.context_radius(c) for c in cands)
+
+
+def test_glm_background_polarity(window):
+    img = engine.layer_mean01(window.volume, (2, 6))
+    dark = {"method": "glm_background", "layers": [2, 6], "params": {"sigma_background": 3.0, "ink_scale": 0.05}}
+    bright = {**dark, "params": {**dark["params"], "polarity": 1}}
+    from herculaneum import baselines
+    # default (-1) is the native GLM behaviour; +1 is the same method on the inverted image
+    np.testing.assert_array_equal(engine.score_map(window.volume, dark),
+                                  baselines.background_subtraction(3.0, 0.05)(img))
+    np.testing.assert_allclose(engine.score_map(window.volume, bright),
+                               baselines.background_subtraction(3.0, 0.05)(1.0 - img))
+    with pytest.raises(ValueError, match="polarity"):
+        engine.score_map(window.volume, {**dark, "params": {**dark["params"], "polarity": 0}})
+
+
+def test_freeze_picks_bright_polarity_when_ink_is_brighter(tmp_path):
+    p = make_window(tmp_path / "w.npz")
+    d = dict(np.load(p))
+    d["volume"] = (255 - d["volume"]).astype(np.uint8)  # ink now brighter than papyrus
+    np.savez(p, **d)
+    cfg = {**CONFIG, "grid": [{"method": "glm_background", "layers": [[2, 6]],
+                               "params": {"sigma_background": [3.0], "ink_scale": [0.05], "polarity": [-1, 1]}}]}
+    frozen = engine.freeze(engine.load_npz(p), cfg)
+    assert frozen["selected"]["glm_background"]["params"]["polarity"] == 1
+
+
+def test_engine_ap_is_tie_aware(window, tmp_path):
+    from herculaneum.metrics import average_precision_tied
+    frozen = engine.freeze(window, CONFIG)
+    res = engine.evaluate(window, frozen)
+    _, test = engine._split(window.shape, CONFIG["split"])
+    m = engine.tiles_mask(window.shape, test) & window.supervision
+    c = frozen["selected"]["B1"]
+    s = engine.score_map(window.volume, c)
+    assert res["scores"]["B1"]["ap"] == average_precision_tied(window.ink[m], s[m])

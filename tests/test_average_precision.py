@@ -214,3 +214,45 @@ def test_ap_on_the_demo_score_maps_stays_in_range():
         scores = blockwise.predict_blockwise(fn, img, (48, 48), (24, 24))
         ap = average_precision(label, scores)
         assert 0.0 <= ap <= 1.0
+
+
+# --- tie-aware AP (used by the real-data engine) -----------------------------
+
+
+def test_tied_ap_hand_example():
+    from herculaneum.metrics import average_precision, average_precision_tied
+
+    y = np.array([1, 0, 1, 0])
+    s = np.array([1.0, 1.0, 0.5, 0.5])
+    # groups {1.0}: P = 1/2, recall +1/2 ; {0.5}: P = 2/4, recall +1/2
+    assert average_precision_tied(y, s) == pytest.approx(0.5)
+    # index-order tie breaking gives a different, order-dependent value
+    assert average_precision(y, s) == pytest.approx((1 + 2 / 3) / 2)
+    assert average_precision(y[::-1], s[::-1]) != average_precision(y, s)
+
+
+def test_tied_ap_does_not_depend_on_pixel_order():
+    from herculaneum.metrics import average_precision_tied
+
+    rng = np.random.default_rng(3)
+    y = rng.random(5000) < 0.1
+    s = np.round(rng.random(5000) + 0.3 * y, 1)  # heavily quantized
+    perm = rng.permutation(y.size)
+    assert average_precision_tied(y, s) == pytest.approx(average_precision_tied(y[perm], s[perm]))
+
+
+def test_tied_ap_equals_ap_without_ties():
+    from herculaneum.metrics import average_precision, average_precision_tied
+
+    rng = np.random.default_rng(4)
+    y = rng.random(2000) < 0.2
+    s = rng.random(2000) + 0.5 * y
+    assert np.unique(s).size == s.size
+    assert average_precision_tied(y, s) == pytest.approx(average_precision(y, s), abs=1e-12)
+
+
+def test_tied_ap_rejects_no_positive():
+    from herculaneum.metrics import average_precision_tied
+
+    with pytest.raises(ValueError, match="no positive"):
+        average_precision_tied(np.zeros(4), np.arange(4.0))
