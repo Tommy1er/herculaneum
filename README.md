@@ -8,7 +8,7 @@ Our focus is **reproducible, resource-efficient ink-detection experiments and us
 
 ## Current results and evidence
 
-Status as of 8 December 2026, based on the merged work of 3 December 2026.
+Status as of 8 December 2026, based on work merged on 3–4 December 2026 (PRs #5–#7).
 
 ### H001 — CPU-accessible ink-detection baseline
 

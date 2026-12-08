@@ -6,7 +6,7 @@
   "source_mask_uri": "https://huggingface.co/buckets/scrollprize/datasets/resolve/ink/phercparis4/w00_20231016151002/w00_20231016151002_inklabels.zarr/0",
   "source_validity_mask_uri": "https://huggingface.co/buckets/scrollprize/datasets/resolve/ink/phercparis4/w00_20231016151002/w00_20231016151002_supervision_mask.zarr/0",
   "source_index": "https://scrollprize.org/tutorial5",
-  "license_and_attribution": "Vesuvius Challenge open data; check scrollprize.org data terms before redistribution",
+  "license_and_attribution": "CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), per https://scrollprize.org/data. PHerc. Paris 4 (Scroll 1) is part of the EduceLab-Scrolls dataset, copyright EduceLab/University of Kentucky, used under the permission granted to Vesuvius Challenge. Cite: Parsons, S., Parker, C. S., Chapman, C., Hayashida, M., & Seales, W. B. (2023). EduceLab-Scrolls: Verifiable Recovery of Text from Herculaneum Papyri using X-ray CT. arXiv:2304.02084. Derived files in this folder (alignment_tune*.png) carry the same terms and are not covered by the repository MIT license.",
   "access_date_utc": "2026-11-26T17:20:01+00:00",
   "source_array_shape_zyx": [
     65,
