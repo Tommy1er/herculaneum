@@ -30,7 +30,7 @@ Les étiquettes sont de **grands contours lisses** (zones de lettres, pas des tr
 ## Découpage et gel
 
 - `spatial_split` : tuiles de 128 px, bande de test à droite (25 % des colonnes), marge de 32 px de chaque côté de la frontière (rayon maximal de C1 : 3 × 8 = 24 px).
-- Réglage : 272 tuiles, prévalence de l'encre 21,6 %. Test : 80 tuiles, 1 310 720 pixels, prévalence 17,8 %.
+- Réglage : 272 tuiles, prévalence de l'encre 21,6 %. Test : 80 tuiles, 1 310 720 pixels, prévalence 17,746 %.
 - 40 configurations candidates listées dans l'ordre (5 fenêtres de couches × 2 polarités pour B1 ; × 3 tailles de filtre pour C1), seuil choisi parmi les centiles 1 à 99 des scores de réglage, critère F0.5 sur le réglage.
 - Configurations gelées dans [`frozen.json`](frozen.json), **commit `ac373c4`, avant tout score de test**. Le test a été évalué une seule fois ensuite.
 
@@ -39,7 +39,7 @@ Les étiquettes sont de **grands contours lisses** (zones de lettres, pas des tr
 | Méthode | Configuration retenue | Précision | Rappel | F1 | F0.5 |
 |---------|-----------------------|----------:|-------:|---:|-----:|
 | B0 tout « pas encre » | — | 0 | 0 | 0 | 0 |
-| B0 tout « encre » | — | 0,178 | 1,000 | 0,301 | 0,212 |
+| B0 tout « encre » | — | 0,177 | 1,000 | 0,301 | 0,212 |
 | **B1** seuil global | couches 24–40, encre plus sombre | **0,198** | 0,842 | 0,321 | **0,234** |
 | C1 contraste local | couches 30–34, σ = 8, encre plus claire | 0,178 | 0,992 | 0,302 | 0,213 |
 
@@ -47,8 +47,8 @@ Effectifs complets (VP, FP, FN, VN) : [`scores.json`](scores.json). B0 « pas en
 
 ## Lecture
 
-- B1 marque encore 84 % des pixels comme encre : il est proche de « tout encre ». Sa précision dépasse la prévalence de 2 points, donc il contient un **faible** signal (encre légèrement plus sombre en moyenne sur les couches 24–40).
-- C1 choisit un seuil qui déclare presque tout « encre » : aucun signal utile.
+- B1 marque 75,46 % des pixels comme encre (989 084 / 1 310 720) ; 84,22 % est son rappel, pas sa proportion de pixels prédits positifs. Sa précision dépasse la prévalence de 2,06 points, donc il contient un **faible** signal (encre légèrement plus sombre en moyenne sur les couches 24–40).
+- C1 déclare 99,03 % des pixels « encre » (1 297 963 / 1 310 720) : aucun signal utile démontré.
 - Ces chiffres décrivent **cette bande de ce fragment** ; ils ne se généralisent pas.
 - Le critère F0.5 avec des seuils au centile pousse vers « presque tout encre » quand la méthode est faible. C'est un constat sur le protocole, pas une raison de modifier ce résultat : toute variante doit être évaluée sur une **nouvelle** région réservée.
 
@@ -75,3 +75,9 @@ Codex a repéré un défaut dans `run_h001.py` : lors du gel, le meilleur candid
 - Chaque transition de la chaîne des meilleurs des deux familles a une marge ≥ 2,4·10⁻⁵, soit environ 48 fois la granularité d'arrondi.
 
 Les configurations retenues (B1 ordre 5, C1 ordre 30) et tous les scores de `scores.json` restent donc valides. `frozen.json` n'est **pas** régénéré : le re-geler après la publication du test détruirait la garantie « gelé avant le test » ; le correctif vaut pour les gels futurs.
+
+## Relecture arithmétique du 8 décembre 2026
+
+Les quatre effectifs de chaque méthode dans `scores.json` totalisent 1 310 720 ; TP + FN = 232 600 dans tous les cas. Les proportions prédites positives sont recalculées ci-dessus à partir de (TP + FP) / N. Le gain de B1 sur B0 tout encre est de 0,02143595 en F0.5 (2,14 points sur une échelle 0–100), sans changement des scores archivés. Aucune nouvelle évaluation des données n'a été réalisée.
+
+Pour une prochaine région réservée, `herculaneum.spatial_uncertainty.paired_block_f05` permet de comparer les différences de F0.5 micro-agrégé par rééchantillonnage de blocs spatiaux appariés. Il faut conserver les quatre effectifs par bloc pour chaque méthode, sur exactement les mêmes pixels supervisés. Fixer la taille des blocs, la graine et le nombre de tirages avant ouverture du test ; vérifier la sensibilité à la taille des blocs. L'intervalle percentile est descriptif, conditionnel à la région et aux blocs ; des blocs adjacents peuvent rester corrélés et aucun intervalle ne démontre une généralisation à d'autres papyrus. Les effectifs globaux de H001 ne suffisent pas à calculer cet intervalle : aucun intervalle réel n'est revendiqué ici.
