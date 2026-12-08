@@ -9,6 +9,7 @@ import pytest
 from herculaneum.baselines import (
     background_subtraction,
     mean_combination,
+    normalized_contrast,
     texture_energy,
 )
 from herculaneum.synth import make_synthetic_slice
@@ -16,6 +17,7 @@ from herculaneum.synth import make_synthetic_slice
 FACTORIES = [
     lambda: background_subtraction(),
     lambda: texture_energy(),
+    lambda: normalized_contrast(),
     lambda: mean_combination(background_subtraction(), texture_energy()),
 ]
 
@@ -74,6 +76,59 @@ def test_texture_energy_detects_fibers_not_ink():
 def test_ink_scale_zero_raises():
     with pytest.raises(ValueError, match="ink_scale"):
         background_subtraction(sigma_background=6.0, ink_scale=0.0)
+
+
+# --- normalized contrast (T15 variant G1) -------------------------------------
+
+
+def test_normalized_contrast_flat_image_is_zero_no_nan():
+    """On a perfectly flat image residual and local std are both 0: the
+    std_floor guard must give an exact 0, never NaN."""
+    img = np.full((48, 48), 0.5, dtype=np.float32)
+    scores = normalized_contrast()(img)
+    assert np.isfinite(scores).all()
+    assert scores.max() == 0.0
+
+
+def test_dark_disk_gets_high_normalized_score():
+    disk = np.zeros((64, 64), dtype=bool)
+    disk[28:36, 28:36] = True
+    img = np.full((64, 64), 0.6, dtype=np.float32)
+    img[disk] = 0.3
+    scores = normalized_contrast(sigma_background=6.0, sigma_noise=2.0)(img)
+    # a 2-sigma darkening stays far below the saturation of the clip
+    assert 0.1 < scores.max() < 1.0
+    assert scores[disk].mean() > scores[~disk].mean() + 0.05
+
+
+def test_normalized_contrast_ink_pixels_score_above_background_pixels():
+    img, label = make_synthetic_slice(128, 128, seed=5)
+    scores = normalized_contrast()(img)
+    assert scores[label].mean() > scores[~label].mean()
+
+
+def test_normalized_contrast_is_scale_invariant():
+    """The z-score is dimensionless: multiplying the image intensity by a
+    constant rescales residual and local std by the same factor, so the
+    unsaturated score must not move. This is the property the fixed
+    ``ink_scale`` of ``background_subtraction`` lacks."""
+    img, _ = make_synthetic_slice(96, 96, seed=7)
+    z1 = normalized_contrast()(img)
+    z2 = normalized_contrast()(img * 0.5)
+    unsaturated = (z1 < 1.0) & (z2 < 1.0)  # outside the [0, 1] clip
+    assert unsaturated.mean() > 0.9  # most pixels are unsaturated
+    np.testing.assert_allclose(z1[unsaturated], z2[unsaturated], rtol=1e-6)
+
+
+def test_normalized_contrast_invalid_parameters_raise():
+    with pytest.raises(ValueError, match="sigma_background"):
+        normalized_contrast(sigma_background=0.0)
+    with pytest.raises(ValueError, match="sigma_noise"):
+        normalized_contrast(sigma_noise=-1.0)
+    with pytest.raises(ValueError, match="z_scale"):
+        normalized_contrast(z_scale=0.0)
+    with pytest.raises(ValueError, match="std_floor"):
+        normalized_contrast(std_floor=0.0)
 
 
 def test_sigma_background_zero_raises():
