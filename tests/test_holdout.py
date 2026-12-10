@@ -399,8 +399,9 @@ def test_zero_volume_chunks_offset_grid_source_alignment():
     # 64; offset 64 yields a leading PARTIAL block [0, 64) then a full block.
     vol = np.full((4, 192, 256), 9, dtype=np.uint8)
     assert holdout.zero_volume_chunks(vol, offset_y=64) == []
-    vol[:, 0:64, :] = 0  # tail of the previous source chunk, fully zero
-    assert holdout.zero_volume_chunks(vol, offset_y=64) == [(0, 0)]
+    vol[:, 0:64, :] = 0  # tail of the previous source chunk: spans BOTH
+    # x-blocks at by=0, so both partial edge blocks are flagged
+    assert holdout.zero_volume_chunks(vol, offset_y=64) == [(0, 0), (0, 1)]
     vol[:, 0:64, :] = 9
     vol[:, 64:192, 0:128] = 0  # one FULL source chunk silently zero-filled
     assert holdout.zero_volume_chunks(vol, offset_y=64) == [(1, 0)]
