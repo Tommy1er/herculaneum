@@ -6,11 +6,12 @@ jobs:
   reexec:
     runs-on: ubuntu-latest
     steps:
-      - name: Fetch patch a 0ebcac5 (raw, depot public)
-        run: |
-          mkdir -p herc/upstream/zarr-silent-zeros
-          curl -fsSL "https://raw.githubusercontent.com/Tommy1er/herculaneum/0ebcac54e35727a785274b427752a2a9f9951b5a/upstream/zarr-silent-zeros/villa-volreg-fix.patch" -o herc/upstream/zarr-silent-zeros/villa-volreg-fix.patch
-          wc -l herc/upstream/zarr-silent-zeros/villa-volreg-fix.patch
+      - name: Checkout herculaneum (patch a 0ebcac5)
+        uses: actions/checkout@v4
+        with:
+          repository: Tommy1er/herculaneum
+          ref: 0ebcac5d596eb121812abb791664d8390dc039f0
+          path: herc
       - name: Setup Python 3.12.16
         uses: actions/setup-python@v5
         with:
@@ -33,6 +34,7 @@ jobs:
           cd villa
           P=../herc/upstream/zarr-silent-zeros/villa-volreg-fix.patch
           echo "patch sha256:"; sha256sum "$P"
+          test "$(git hash-object "$P" | cut -c1-7)" = "3d4c785"
           test "$(git hash-object foundation/volume-registration/pipeline/volreg/cores/volumes.py | cut -c1-7)" = "bf52317"
           test "$(git hash-object foundation/volume-registration/pipeline/tests/test_volumes_ranged.py | cut -c1-7)" = "3aff571"
           git apply --check "$P"
