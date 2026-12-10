@@ -252,6 +252,12 @@ def best_threshold(scores: np.ndarray, labels: np.ndarray, n: int = 99) -> tuple
     return best_t, best_f
 
 
+def frozen_digest(frozen: dict) -> str:
+    """SHA-256 of the frozen selection as canonical JSON (binds scores to one exact freeze)."""
+    blob = json.dumps(frozen, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
+    return hashlib.sha256(blob.encode("ascii")).hexdigest()
+
+
 def git_hash() -> str:
     try:
         return subprocess.run(["git", "-C", str(ROOT), "rev-parse", "HEAD"], capture_output=True,
@@ -447,6 +453,7 @@ def evaluate(data: WindowData, frozen: dict, out: Path | str | None = None) -> d
         "experiment": frozen["experiment"],
         "data_sha256": data.sha256,
         "frozen_commit": frozen["code_commit_at_freeze"],
+        "frozen_sha256": frozen_digest(frozen),
         "code_commit_at_evaluation": git_hash(),
         "code_dirty_at_evaluation": git_dirty(),
         "test_pixels": n,
@@ -497,8 +504,9 @@ def uncertainty(frozen: dict, scores: dict, out: Path | str | None = None) -> di
     plan = validate_uncertainty_plan(frozen["config"])
     if plan is None:
         raise ValueError("the frozen config has no uncertainty plan: nothing was pre-registered")
-    if scores["data_sha256"] != frozen["data_sha256"] or scores["frozen_commit"] != frozen["code_commit_at_freeze"]:
-        raise ValueError("scores do not come from this frozen selection")
+    if (scores["data_sha256"] != frozen["data_sha256"]
+            or scores.get("frozen_sha256") != frozen_digest(frozen)):
+        raise ValueError("scores do not come from this frozen selection (frozen SHA-256 differs)")
     bc = scores["block_counts"]
     counts = {m: np.asarray(v, dtype=np.int64) for m, v in bc["counts"].items()}
     pairs = [("primary", plan["primary"])] + [("secondary", p) for p in plan.get("secondary", [])]
@@ -524,6 +532,7 @@ def uncertainty(frozen: dict, scores: dict, out: Path | str | None = None) -> di
         "experiment": frozen["experiment"],
         "data_sha256": frozen["data_sha256"],
         "frozen_commit": frozen["code_commit_at_freeze"],
+        "frozen_sha256": scores["frozen_sha256"],
         "code_commit_at_uncertainty": git_hash(),
         "code_dirty_at_uncertainty": git_dirty(),
         "plan": plan,

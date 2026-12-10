@@ -283,6 +283,10 @@ def test_uncertainty_runs_only_the_frozen_plan(tmp_path):
         engine.uncertainty(frozen, scores, out)
     with pytest.raises(ValueError, match="no uncertainty plan"):
         engine.uncertainty(engine.freeze(data, CONFIG), scores)
+    # same data, same commit, other selection: scores must not be accepted
+    other = engine.freeze(data, {**cfg, "threshold_percentiles": 9})
+    with pytest.raises(ValueError, match="frozen SHA-256"):
+        engine.uncertainty(other, scores)
 
 
 def test_check_window_reads_no_test_label(tmp_path):
