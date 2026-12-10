@@ -1,0 +1,47 @@
+{
+  "split_tune_equal": true,
+  "split_test_equal": true,
+  "n_tune_tiles": 272,
+  "n_test_tiles": 80,
+  "min_x_distance_tune_test_px": 256,
+  "n_candidates": 76,
+  "grid_order_equal": true,
+  "scale_pairs_same_f05": 10,
+  "scale_pairs_threshold_mismatch": [],
+  "selected_equal": {
+    "B1": true,
+    "C1": true,
+    "glm_background": true,
+    "glm_texture": true,
+    "glm_combination": true,
+    "rank": true
+  },
+  "independent_seconds": 48.1,
+  "engine_seconds": 28.1,
+  "synthetic_max_abs_df05": 0.0,
+  "synthetic_max_abs_dthreshold": 0.0,
+  "synthetic_rows_compared": 76,
+  "synthetic_worst_rows": [
+    {
+      "order": 0,
+      "method": "B1",
+      "df05": 0.0,
+      "dthr": 0.0
+    },
+    {
+      "order": 1,
+      "method": "B1",
+      "df05": 0.0,
+      "dthr": 0.0
+    },
+    {
+      "order": 2,
+      "method": "B1",
+      "df05": 0.0,
+      "dthr": 0.0
+    }
+  ],
+  "flip_test_labels_same_rows": true,
+  "numpy": "2.5.3",
+  "scipy": "1.18.1"
+}
