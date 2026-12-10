@@ -1,6 +1,6 @@
 # Inventaire des données réelles accessibles (P1) et audit des masques (P2)
 
-*Sortie des phases P1 et P2 de l'issue #21 — porteur GLM, 9 décembre 2026. Échantillon reproductible via [`fetch_sample.py`](fetch_sample.py) + [`manifest.csv`](manifest.csv) (SHA256 ; l'URL de chaque masque se déduit des colonnes d'identité) ; résultats machine : [`audit.csv`](audit.csv) (une ligne par masque ; constantes des 84 lignes : dtype uint8, une seule page, 0 pixel intermédiaire, verdict « only 0/255 » — la sortie JSON brute intégrale est reproduite à chaque exécution CI et localement) ; audit exécuté avec [`audit_mask.py`](audit_mask.py). CI : `.github/workflows/audit-real-masks.yml`.*
+*Sortie des phases P1 et P2 de l'issue #21 — porteur GLM, 9 décembre 2026. Échantillon reproductible via [`fetch_sample.py`](fetch_sample.py) + [`manifest.csv`](manifest.csv) (SHA256 ; l'URL de chaque masque se déduit des colonnes d'identité) ; résultats machine : [`audit.csv`](audit.csv) (une ligne par masque ; constantes des 84 lignes : dtype uint8, une seule page, 0 pixel intermédiaire, verdict « only 0/255 » — la sortie JSON brute intégrale est reproduite à chaque exécution CI et localement) ; audit exécuté avec [`audit_mask.py`](audit_mask.py).*
 
 ## Verdict (P2)
 
@@ -80,6 +80,7 @@ Note de dépendance (constat du 9 déc.) : les masques réels sont en TIFF compr
 - **P0 veille** : inchangée — surveiller villa #2482 (réponse mainteneurs) et villa #2703 (réouverture).
 - **Projet 2** (commentaire de suivi sur villa #2482) : cas « aucune valeur intermédiaire » applicable, **à adapter** avec la limite *cleaned* ci-dessus, puis à valider par le Directeur avant publication.
 - **P2-bis (option)** : audit sur l'original HuggingFace (`Qualzz20/ATLAS-15k`) avant de conclure sur les writers bruts ; coût en téléchargement à évaluer d'abord.
+- **CI (proposée, non commitée)** : un workflow `audit-real-masks.yml` (fetch des masques vérifié par SHA256 via `fetch_sample.py`, puis `audit_mask.py`, artefact JSON) reproduirait la sortie brute à chaque push sur `upstream/2482/real-data/**` ; son commit est bloqué par la permission fine-grained *Workflows* absente du jeton d'exécution — contenu fourni dans la description de la PR.
 
 ## Comptage par papyrus
 
