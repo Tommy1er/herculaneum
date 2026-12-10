@@ -1,0 +1,99 @@
+{
+  "issue": "ScrollPrize/villa#2923",
+  "mesh": "PHercParis4/segments/20260623143441-w038-045/mesh/20260623143441-on-20260411134726-2.4um.tifxyz",
+  "shape_hw": [
+    2376,
+    9268
+  ],
+  "dtype": "float32",
+  "total_8wide_interior_cells": 717456,
+  "unique_8wide_starts": 103,
+  "all_8wide_starts_mod4": {
+    "2": 103
+  },
+  "full_height_stripes_count": 43,
+  "full_height_stripes_cells": 715536,
+  "full_height_stripes_range_x": [
+    4670,
+    8142
+  ],
+  "source_grid_linear_fit": {
+    "formula": "c_src(k) = round(slope * k + intercept), where c_src = (s - 2) // 4 + 1",
+    "slope": 20.676533,
+    "intercept": 1167.9091,
+    "max_abs_residual_cols": 0.4989,
+    "implied_stretch_ratio": 1.050822
+  },
+  "shared_row_bridges_y_ge_200": {
+    "unique_patterns_across_43_stripes": 1,
+    "bridge_count": 26,
+    "bridge_starts_mod4": {
+      "2": 26
+    },
+    "first_10_bridges_y0_y1": [
+      [
+        222,
+        226
+      ],
+      [
+        242,
+        246
+      ],
+      [
+        442,
+        446
+      ],
+      [
+        462,
+        466
+      ],
+      [
+        482,
+        486
+      ],
+      [
+        606,
+        610
+      ],
+      [
+        862,
+        866
+      ],
+      [
+        882,
+        886
+      ],
+      [
+        902,
+        906
+      ],
+      [
+        922,
+        926
+      ]
+    ]
+  },
+  "mid_row_3d_steps": {
+    "left": {
+      "median_col_step_vx": 20.009,
+      "p5_p95_vx": [
+        19.14,
+        20.52
+      ]
+    },
+    "striped": {
+      "median_col_step_vx": 20.047,
+      "p5_p95_vx": [
+        18.66,
+        20.67
+      ]
+    },
+    "right": {
+      "median_col_step_vx": 19.778,
+      "p5_p95_vx": [
+        18.93,
+        20.35
+      ]
+    }
+  }
+}
