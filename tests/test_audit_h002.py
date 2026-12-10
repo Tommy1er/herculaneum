@@ -1,17 +1,18 @@
-"""CI test for the independent H002 statistical audit (AURA).
+"""CI tests for the independent H002 statistical audit (AURA).
 
-Generates a small synthetic frozen/scores/uncertainty with the real engine,
-then runs scripts/audit_h002.py and asserts it passes; a tampered count must
-make it fail. The audit re-implements the bootstrap independently (numpy only).
+Generates synthetic frozen/scores/uncertainty with the real engine, runs
+scripts/audit_h002.py (must pass), then mutation tests: a deleted analysis,
+a modified plan, a negative count and a duplicated analysis must each fail.
+Addresses the completeness weakness flagged in review (missing analyses must
+not pass silently).
 """
 from __future__ import annotations
+import copy
 import importlib.util
 import json
-import sys
 from pathlib import Path
 
 import numpy as np
-import pytest
 
 from herculaneum import engine
 
@@ -56,13 +57,26 @@ def _artifacts(tmp_path):
     scores = engine.evaluate(data, frozen, tmp_path / "scores.json")
     unc = engine.uncertainty(frozen, scores, tmp_path / "unc.json")
     json.dump(frozen, open(tmp_path / "frozen.json", "w"))
-    json.dump({"npz_file_sha256": sha}, open(tmp_path / "manifest.json", "w"))
-    return [str(tmp_path / n) for n in ("frozen.json", "scores.json", "unc.json", "manifest.json")]
+    json.dump({"npz_file_sha256": sha,
+               "split_preview": {"test_tile_count": len(scores["block_counts"]["tiles_yxyx"]),
+                                 "test_supervised_px": scores["test_pixels"]}},
+              open(tmp_path / "manifest.json", "w"))
+    return {"frozen": str(tmp_path / "frozen.json"), "scores": str(tmp_path / "scores.json"),
+            "unc": str(tmp_path / "unc.json"), "manifest": str(tmp_path / "manifest.json")}
 
 
-def _run(paths):
-    return audit.main(["--frozen", paths[0], "--scores", paths[1],
-                       "--uncertainty", paths[2], "--manifest", paths[3]])
+def _run(p):
+    return audit.main(["--frozen", p["frozen"], "--scores", p["scores"],
+                       "--uncertainty", p["unc"], "--manifest", p["manifest"]])
+
+
+def _mutate(p, key, fn):
+    obj = json.load(open(p[key]))
+    fn(obj)
+    out = str(Path(p[key]).with_name("mut_" + Path(p[key]).name))
+    json.dump(obj, open(out, "w"))
+    q = dict(p); q[key] = out
+    return q
 
 
 def test_audit_passes_on_engine_output(tmp_path):
@@ -70,8 +84,30 @@ def test_audit_passes_on_engine_output(tmp_path):
 
 
 def test_audit_fails_on_tampered_count(tmp_path):
-    paths = _artifacts(tmp_path)
-    sc = json.load(open(paths[1]))
-    sc["scores"]["B1"]["tp"] += 1  # break counts sum + pairing
-    json.dump(sc, open(paths[1], "w"))
-    assert _run(paths) == 1
+    p = _artifacts(tmp_path)
+    q = _mutate(p, "scores", lambda o: o["scores"]["B1"].__setitem__("tp", o["scores"]["B1"]["tp"] + 1))
+    assert _run(q) == 1
+
+
+def test_audit_fails_on_deleted_analysis(tmp_path):
+    p = _artifacts(tmp_path)
+    q = _mutate(p, "unc", lambda o: o["analyses"].pop())
+    assert _run(q) == 1
+
+
+def test_audit_fails_on_modified_plan(tmp_path):
+    p = _artifacts(tmp_path)
+    q = _mutate(p, "unc", lambda o: o["plan"].__setitem__("n_resamples", 999))
+    assert _run(q) == 1
+
+
+def test_audit_fails_on_negative_count(tmp_path):
+    p = _artifacts(tmp_path)
+    q = _mutate(p, "scores", lambda o: o["scores"]["B1"].__setitem__("fp", -5))
+    assert _run(q) == 1
+
+
+def test_audit_fails_on_duplicate_analysis(tmp_path):
+    p = _artifacts(tmp_path)
+    q = _mutate(p, "unc", lambda o: o["analyses"].append(copy.deepcopy(o["analyses"][0])))
+    assert _run(q) == 1
