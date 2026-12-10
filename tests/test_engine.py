@@ -214,6 +214,7 @@ def test_template_config_is_valid():
     cfg = json.loads((ROOT / "experiments" / "templates" / "real-window.config.json").read_text())
     cands = engine.expand_grid(cfg["grid"])
     assert cfg["split"]["gap"] >= max(engine.context_radius(c) for c in cands)
+    assert engine.validate_uncertainty_plan(cfg)["primary"] == ["glm_combination", "B1"]
 
 
 def test_glm_background_polarity(window):
@@ -250,3 +251,100 @@ def test_engine_ap_is_tie_aware(window, tmp_path):
     c = frozen["selected"]["B1"]
     s = engine.score_map(window.volume, c)
     assert res["scores"]["B1"]["ap"] == average_precision_tied(window.ink[m], s[m])
+
+
+UNC = {"seed": 3, "n_resamples": 200, "block_tiles": [1, 2],
+       "primary": ["glm_combination", "B1"], "secondary": [["B1", "all_ink"]]}
+
+
+def test_block_counts_add_up_and_keep_negative_tiles(tmp_path):
+    p = make_window(tmp_path / "w.npz")
+    d = dict(np.load(p))
+    d["ink"][32:64, 224:] = False  # test tile (y=32, x=224) without ink
+    d["supervision"][0:32, 224:] = False  # test tile (y=0, x=224) unsupervised
+    np.savez(p, **d)
+    data = engine.load_npz(p)
+    res = engine.evaluate(data, engine.freeze(data, CONFIG))
+    bc = res["block_counts"]
+    assert bc["test_tiles_without_supervision"] == 1
+    assert bc["tiles_yxyx"] == [[32, 224, 64, 256], [64, 224, 96, 256]]
+    assert set(bc["counts"]) == set(res["scores"])
+    for m, rows in bc["counts"].items():
+        rows = np.asarray(rows)
+        assert rows.sum(axis=0).tolist() == [res["scores"][m][k] for k in ("tp", "fp", "fn", "tn")]
+        assert (rows[:, 0] + rows[:, 2] == 0).any()  # negative-only tile kept
+    pos = np.asarray(bc["counts"]["B1"])[:, [0, 2]].sum(axis=1)
+    for rows in bc["counts"].values():
+        assert np.array_equal(np.asarray(rows)[:, [0, 2]].sum(axis=1), pos)  # same truth per tile
+
+
+def test_uncertainty_plan_is_validated_at_freeze(window):
+    for bad in ({**UNC, "seed": 1.5}, {**UNC, "n_resamples": 10}, {**UNC, "block_tiles": []},
+                {**UNC, "primary": ["glm_combination", "nope"]}, {**UNC, "primary": ["B1", "B1"]},
+                {**UNC, "secondary": [["glm_combination", "B1"]]}):
+        with pytest.raises(ValueError, match="uncertainty"):
+            engine.freeze(window, {**CONFIG, "uncertainty": bad})
+
+
+def test_uncertainty_runs_only_the_frozen_plan(tmp_path):
+    big = tmp_path / "big.npz"
+    rng = np.random.default_rng(5)
+    h, w = 256, 1024
+    ink = np.zeros((h, w), bool)
+    for y in range(8, h - 8, 16):
+        ink[y:y + 4, 4:w - 4] = True
+    ink &= rng.random((h, w)) > 0.3
+    base = 150 + rng.normal(0, 8, (8, h, w))
+    base[2:6] -= 25 * ink
+    np.savez(big, volume=np.clip(base, 0, 255).astype(np.uint8), ink=ink, supervision=np.ones((h, w), bool))
+    data = engine.load_npz(big)
+    cfg = {**CONFIG, "uncertainty": UNC}
+    report = engine.check_window(data, cfg)
+    assert report["test_tiles"] == report["test_tiles_supervised"] == 56
+    frozen = engine.freeze(data, cfg)
+    scores = engine.evaluate(data, frozen)
+    out = tmp_path / "u.json"
+    res = engine.uncertainty(frozen, scores, out)
+    assert [(a["role"], a["block_tiles"]) for a in res["analyses"]] == [
+        ("primary", 1), ("secondary", 1), ("primary", 2), ("secondary", 2)]
+    a = res["analyses"][1]  # B1 - all_ink, one tile per block
+    assert a["n_blocks"] == 56 and "warning" not in a
+    s = scores["scores"]
+    assert a["delta_f05"] == pytest.approx(s["B1"]["f05"] - s["all_ink"]["f05"])
+    assert a["reading"] == "interval above zero"
+    assert res["analyses"][2]["n_blocks"] == 16 and "warning" in res["analyses"][2]
+    assert res == json.loads(out.read_text())
+    with pytest.raises(FileExistsError):
+        engine.uncertainty(frozen, scores, out)
+    with pytest.raises(ValueError, match="no uncertainty plan"):
+        engine.uncertainty(engine.freeze(data, CONFIG), scores)
+    # same data, same commit, other selection: scores must not be accepted
+    other = engine.freeze(data, {**cfg, "threshold_percentiles": 9})
+    with pytest.raises(ValueError, match="frozen SHA-256"):
+        engine.uncertainty(other, scores)
+
+
+def test_check_window_reads_no_test_label(tmp_path):
+    a = engine.load_npz(make_window(tmp_path / "a.npz"))
+    b = engine.load_npz(make_window(tmp_path / "b.npz", test_ink_flip=True))
+    ra, rb = engine.check_window(a, CONFIG), engine.check_window(b, CONFIG)
+    for r in (ra, rb):
+        r.pop("data_sha256"), r.pop("data_file")
+    assert ra == rb
+    with pytest.raises(ValueError, match="outside"):
+        engine.check_window(a, {**CONFIG, "grid": [{"method": "B1", "layers": [[0, 9]], "params": {}}]})
+
+
+def test_cli_check_and_uncertainty(tmp_path):
+    data = make_window(tmp_path / "w.npz")
+    cfg = tmp_path / "c.json"
+    cfg.write_text(json.dumps({**CONFIG, "uncertainty": UNC}))
+    run = lambda *a: subprocess.run([sys.executable, str(ROOT / "scripts/run_experiment.py"), *map(str, a)],
+                                    capture_output=True, text=True, check=True).stdout
+    assert '"test_tiles"' in run("check", "--config", cfg, "--data", data)
+    out = run("freeze", "--config", cfg, "--data", data, "--out", tmp_path / "f.json")
+    assert "warning: block_tiles=1" in out
+    run("evaluate", "--data", data, "--frozen", tmp_path / "f.json", "--out", tmp_path / "s.json")
+    out = run("uncertainty", "--frozen", tmp_path / "f.json", "--scores", tmp_path / "s.json",
+              "--out", tmp_path / "u.json")
+    assert "primary" in out and "glm_combination - B1" in out
