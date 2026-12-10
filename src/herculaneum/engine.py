@@ -53,6 +53,7 @@ import numpy as np
 from scipy.ndimage import gaussian_filter
 
 from . import baselines
+from .rank_method import rank_context_radius, rank_score
 from .metrics import as_binary, average_precision_tied, binary_scores
 from .tiles import spatial_split, tiles_mask
 
@@ -167,6 +168,7 @@ METHODS: dict[str, tuple[Callable, Callable[..., float]]] = {
     "glm_combination": (_glm_combination,
                         lambda sigma_background=6.0, sigma=2.0, **p:
                         SCIPY_TRUNCATE * max(sigma_background, sigma)),
+    "rank": (rank_score, rank_context_radius),
 }
 
 
