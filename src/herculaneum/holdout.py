@@ -263,8 +263,14 @@ def fetch_window_blockwise(
         if vol_blk.dtype != np.uint8:
             raise ValueError(f"volume block dtype expected uint8, got {vol_blk.dtype}")
         volume[:, dy:dy + bh, :] = vol_blk
-        ink_stack[:, dy:dy + bh, :] = np.asarray(ink_array[:, ys, xs], dtype=np.uint8)
-        sup_stack[:, dy:dy + bh, :] = np.asarray(supervision_array[:, ys, xs], dtype=np.uint8)
+        for name, source, destination in (
+            ("ink", ink_array, ink_stack),
+            ("supervision", supervision_array, sup_stack),
+        ):
+            block = np.asarray(source[:, ys, xs])
+            if block.dtype != np.uint8 and not np.isin(block, (0, 255)).all():
+                raise ValueError(f"{name}: expected binary source values 0 or 255")
+            destination[:, dy:dy + bh, :] = block
         n_blocks += 1
 
     ink_bool, ink_note = validate_label_plane(ink_stack, "ink")

@@ -69,6 +69,10 @@ Ce budget passe largement sur le Lenovo (12 Go RAM) et sur une instance Google C
 > **Important :** ne lancer `evaluate` qu'après (1) validation du lot H002 par ChatGPT, (2) gel de la configuration et du raccord T16 (comptages par blocs pour l'incertitude spatiale), et (3) commit du fichier `frozen.json`.
 
 ```bash
+# Préparer config.json depuis le modèle T18 de main incluant T16.
+# Reporter l'identifiant H002 dans le champ experiment et versionner les choix avant le test.
+cp experiments/templates/real-window.config.json experiments/H002-real-holdout/config.json
+
 # 1. Gel sur la zone de réglage uniquement (vérifie le SHA-256 T17)
 python scripts/run_experiment.py freeze \
   --config experiments/H002-real-holdout/config.json \

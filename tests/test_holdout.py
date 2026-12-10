@@ -248,3 +248,12 @@ def test_cli_smoke_end_to_end(tmp_path):
     assert "B1" in report["synthetic_scores_summary"]
     assert "glm_combination" in report["synthetic_scores_summary"]
     assert proc.returncode == 0
+
+
+@pytest.mark.parametrize("field", ["ink_array", "supervision_array"])
+def test_mask_values_checked_before_uint8_conversion(field):
+    volume = np.zeros((1, 2, 2), dtype=np.uint8)
+    sources = dict(volume_array=volume, ink_array=volume, supervision_array=volume)
+    sources[field] = np.array([[[256, 511], [0, 255]]], dtype=np.uint16)
+    with pytest.raises(ValueError, match="binary source values"):
+        holdout.fetch_window_blockwise(**sources, y0=0, x0=0, height=2, width=2)
