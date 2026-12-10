@@ -7,9 +7,11 @@ Code : `src/herculaneum/engine.py`, commande : `scripts/run_experiment.py`, mod�
 Il généralise le protocole H001 en deux étapes, pour toutes les méthodes du registre : B1 et C1 (H001), puis `glm_background`, `glm_texture` et `glm_combination` (prototype GLM, #12).
 
 ```
+python scripts/run_experiment.py check    --config CONFIG.json --data FENETRE.npz --sha256 <empreinte T17>
 python scripts/run_experiment.py freeze   --config CONFIG.json --data FENETRE.npz --sha256 <empreinte T17> --out results/frozen.json
 git add results/frozen.json && git commit -m "Freeze ..."   # avant toute évaluation
 python scripts/run_experiment.py evaluate --data FENETRE.npz --frozen results/frozen.json --out results/scores.json
+python scripts/run_experiment.py uncertainty --frozen results/frozen.json --scores results/scores.json --out results/uncertainty.json
 ```
 
 1. **Gel** sur la seule zone de réglage : pour chaque candidat de la grille, seuil aux centiles 1 à 99, critère F0,5 (T05), premier candidat gagnant en cas d'égalité.
@@ -38,4 +40,4 @@ Fenêtre de la taille de H001 (65 × 2 048 × 3 072, données simulées) et gril
 ## Limites
 
 - Les échelles fixes du prototype GLM (`ink_scale`, `scale`) avaient été choisies sur données synthétiques dans [0, 1]. Sur données réelles, l'image est ramenée dans [0, 1] par division par 255, et la grille propose plusieurs échelles, choisies sur la zone de réglage.
-- Une seule fenêtre donne une seule mesure : l'incertitude par blocs (T16, #14) reste à brancher sur les sorties du moteur.
+- Une seule fenêtre donne une seule mesure. L'incertitude par blocs (T16, #14) est branchée : `evaluate` enregistre les comptages par tuile de test, et la commande `uncertainty` applique le plan gelé. Le mode d'emploi complet se trouve dans [`execution-T18.md`](execution-T18.md).
