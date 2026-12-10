@@ -21,4 +21,15 @@ jobs:
           cache: pip
       - run: pip install -r requirements.txt
       - run: python scripts/check_env.py || true
-      - run: pytest -q
+      - name: Run tests (debug tee)
+        run: |
+          set -o pipefail
+          pytest -q --tb=long -rA 2>&1 | tee pytest-output.txt
+      - name: Commit pytest output on failure
+        if: failure()
+        run: |
+          git config user.name "ci-debug"
+          git config user.email "ci-debug@users.noreply.github.com"
+          git add pytest-output.txt
+          git commit -m "ci-debug: pytest output [skip ci]"
+          git push
