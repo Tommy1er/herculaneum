@@ -547,6 +547,37 @@ def _installed_versions(pkgs: tuple[str, ...]) -> dict[str, str]:
     return out
 
 
+def zero_volume_chunks(
+    volume: np.ndarray, chunk_h: int = 128, chunk_w: int = 128
+) -> list[tuple[int, int]]:
+    """Return (by, bx) indices of spatial chunks whose volume is entirely zero.
+
+    Volume-only check (never touches labels), so the result is safe to record
+    in the manifest before freeze. A fully zero chunk means the CT data for
+    that chunk-sized tile is missing or silently zero-filled (e.g. the zarr
+    2.x FSStore timeout defect, see upstream/zarr-silent-zeros/).
+    """
+    if volume.ndim != 3:
+        raise ValueError(f"volume must be 3D (Z, H, W), got {volume.shape}")
+    if chunk_h <= 0 or chunk_w <= 0:
+        raise ValueError("chunk sizes must be positive")
+    height, width = volume.shape[1], volume.shape[2]
+    if height % chunk_h != 0 or width % chunk_w != 0:
+        raise ValueError(
+            f"window shape {(height, width)} must be a multiple of the chunk grid {(chunk_h, chunk_w)}"
+        )
+    zero_chunks: list[tuple[int, int]] = []
+    for by in range(height // chunk_h):
+        for bx in range(width // chunk_w):
+            block = volume[
+                :,
+                by * chunk_h:(by + 1) * chunk_h,
+                bx * chunk_w:(bx + 1) * chunk_w,
+            ]
+            if not block.any():
+                zero_chunks.append((by, bx))
+    return zero_chunks
+
 def build_manifest(
     *,
     fragment_id: str,
@@ -593,9 +624,16 @@ def build_manifest(
 
     npz_path = Path(npz_path)
     npz_size_mb = round(npz_path.stat().st_size / (1024 * 1024), 2) if npz_path.exists() else None
+    zero_chunks = zero_volume_chunks(volume)
 
     return {
         "status": "holdout acquired; test labels NOT inspected; split and methods not yet frozen",
+        "volume_integrity": {
+            "chunk_hw": [128, 128],
+            "zero_chunk_count": len(zero_chunks),
+            "zero_chunks_byx": [list(c) for c in zero_chunks],
+            "note": "fully zero CT chunks (volume-only check, no label access); indicator of silent zero-fill (see upstream/zarr-silent-zeros/)",
+        },
         "fragment_id": fragment_id,
         "surface_id": surface_id,
         "source_volume_uri": f"{segment_url}/{surface_id}.zarr/0",

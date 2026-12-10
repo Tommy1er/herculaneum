@@ -282,3 +282,47 @@ def test_mask_values_checked_before_uint8_conversion(field):
     sources[field] = np.array([[[256, 511], [0, 255]]], dtype=np.uint16)
     with pytest.raises(ValueError, match="binary source values"):
         holdout.fetch_window_blockwise(**sources, y0=0, x0=0, height=2, width=2)
+
+
+def test_zero_volume_chunks_detects_silent_zero_fill():
+    vol = np.full((4, 256, 128), 7, dtype=np.uint8)
+    vol[:, 128:, :] = 0  # chunk (1, 0) fully zero
+    assert holdout.zero_volume_chunks(vol) == [(1, 0)]
+    # finer grid: the same zero region spans two 128x64 chunks
+    assert holdout.zero_volume_chunks(vol, chunk_h=128, chunk_w=64) == [(1, 0), (1, 1)]
+
+
+def test_zero_volume_chunks_partial_zero_not_flagged():
+    vol = np.full((4, 128, 128), 7, dtype=np.uint8)
+    vol[0, 0, 0] = 0  # a single zero voxel is not a zero chunk
+    assert holdout.zero_volume_chunks(vol) == []
+
+
+def test_zero_volume_chunks_rejects_invalid_input():
+    with pytest.raises(ValueError, match="3D"):
+        holdout.zero_volume_chunks(np.zeros((128, 128), dtype=np.uint8))
+    with pytest.raises(ValueError, match="multiple"):
+        holdout.zero_volume_chunks(np.zeros((4, 100, 128), dtype=np.uint8))
+
+
+def test_manifest_records_volume_integrity(tmp_path):
+    vol, ink_3d, sup_3d = _make_fake_arrays()
+    va, ia, sa, da = holdout.fetch_window_blockwise(
+        volume_array=vol, ink_array=ink_3d, supervision_array=sup_3d,
+        y0=0, x0=0, height=128, width=256, block_rows=64,
+    )
+    va_zeroed = va.copy()
+    va_zeroed[:, :, 128:256] = 0  # chunk (0, 1) silently zero-filled
+    sha = holdout.write_deterministic_npz(
+        tmp_path / "a.npz", volume=va_zeroed, ink=ia, supervision=sa
+    )
+    manifest = holdout.build_manifest(
+        fragment_id="SYNTH", surface_id="s0", segment_url="https://example.test",
+        y0=0, x0=0, volume=va_zeroed, ink=ia, supervision=sa,
+        split={"tile": 32, "test_fraction": 0.25, "axis": 1, "gap": 16},
+        selection_rule="test", excluded_rois_yxyx=[], diagnostics=da,
+        npz_path=tmp_path / "a.npz", npz_file_sha256=sha,
+    )
+    integrity = manifest["volume_integrity"]
+    assert integrity["zero_chunk_count"] == 1
+    assert integrity["zero_chunks_byx"] == [[0, 1]]
