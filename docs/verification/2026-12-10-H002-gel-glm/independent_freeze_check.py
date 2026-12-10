@@ -147,6 +147,8 @@ if len(sys.argv) > 4:
         f, t = best_f05(score(m, cache[L], p)[emask], yv)
         diffs.append({"order": r["order"], "method": m, "mine_f05": round(f, 6), "frozen_f05": r["tune_f05"],
                       "df05": abs(round(f, 6) - r["tune_f05"]), "dthr": abs(t - r["threshold"])})
+        print(f"[{len(diffs)}/{len(rows)}] {m} {L} dF05={diffs[-1]['df05']:.2g} "
+              f"t={time.time() - t0:.0f}s", file=sys.stderr, flush=True)
     report["real_independent_seconds"] = round(time.time() - t0, 1)
     report["real_rows_compared"] = len(diffs)
     report["real_max_abs_df05"] = max(d["df05"] for d in diffs)
@@ -156,6 +158,12 @@ if len(sys.argv) > 4:
     for d in diffs:
         if d["method"] not in sel_mine or d["mine_f05"] > sel_mine[d["method"]]["mine_f05"]: sel_mine[d["method"]] = d
     report["real_selected_equal"] = {m: sel_mine[m]["order"] == frozen["selected"][m]["order"] for m in sel_mine}
+    # save the independent result now, so it survives if the engine step is killed
+    report["real_engine_rows_equal_frozen"] = "not run yet"
+    json.dump(report, open(out_path, "w"), indent=2, default=str)
+    print(f"independent part done in {report['real_independent_seconds']} s, "
+          f"max dF05={report['real_max_abs_df05']}, written to {out_path}", file=sys.stderr, flush=True)
+    del cache, vol, ink, sup  # free memory before the engine loads the archive again
     # engine on the same archive must reproduce the committed frozen.json
     sys.path.insert(0, str(repo / "src"))
     from herculaneum import engine
