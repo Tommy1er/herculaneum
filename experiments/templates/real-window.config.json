@@ -1,0 +1,13 @@
+{
+  "experiment": "H002-template",
+  "comment": "Template for a real window (PHerc. Paris 4, 65 layers, surface at z = 32). Fix and commit the grid BEFORE freezing; never edit it after seeing test scores.",
+  "split": {"tile": 128, "test_fraction": 0.25, "axis": 1, "gap": 40},
+  "threshold_percentiles": 99,
+  "grid": [
+    {"method": "B1", "layers": [[30, 35], [24, 41]], "params": {"polarity": [1, -1]}},
+    {"method": "C1", "layers": [[30, 35], [24, 41]], "params": {"sigma": [2.0, 4.0, 8.0], "polarity": [1, -1]}},
+    {"method": "glm_background", "layers": [[30, 35], [24, 41]], "params": {"sigma_background": [4.0, 6.0, 8.0], "ink_scale": [0.02, 0.12], "polarity": [-1, 1]}},
+    {"method": "glm_texture", "layers": [[30, 35], [24, 41]], "params": {"sigma": [1.0, 2.0], "scale": [0.02, 0.10]}},
+    {"method": "glm_combination", "layers": [[30, 35], [24, 41]], "params": {"sigma_background": [6.0], "ink_scale": [0.02, 0.12], "sigma": [2.0], "scale": [0.02, 0.10], "polarity": [-1, 1]}}
+  ]
+}

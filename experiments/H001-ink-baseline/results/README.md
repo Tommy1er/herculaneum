@@ -76,6 +76,10 @@ Codex a repéré un défaut dans `run_h001.py` : lors du gel, le meilleur candid
 
 Les configurations retenues (B1 ordre 5, C1 ordre 30) et tous les scores de `scores.json` restent donc valides. `frozen.json` n'est **pas** régénéré : le re-geler après la publication du test détruirait la garantie « gelé avant le test » ; le correctif vaut pour les gels futurs.
 
+## Démonstration synthétique GLM (issue #3)
+
+Les résultats **synthétiques** du prototype GLM (`metrics_synthetic.json`, `scores_chart.svg`, `multiseed/`) sont décrits dans [`SYNTHETIC.md`](SYNTHETIC.md). Ils valident la chaîne de traitement (tuiles avec recouvrement, AP, critères de seuil) et ne disent rien des performances sur données réelles : ils ne se comparent pas aux scores B1/C1 ci-dessus.
+
 ## Relecture arithmétique du 8 décembre 2026
 
 Les quatre effectifs de chaque méthode dans `scores.json` totalisent 1 310 720 ; TP + FN = 232 600 dans tous les cas. Les proportions prédites positives sont recalculées ci-dessus à partir de (TP + FP) / N. Le gain de B1 sur B0 tout encre est de 0,02143595 en F0.5 (2,14 points sur une échelle 0–100), sans changement des scores archivés. Aucune nouvelle évaluation des données n'a été réalisée.
