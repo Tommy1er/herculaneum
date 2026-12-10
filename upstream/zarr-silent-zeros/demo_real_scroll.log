@@ -1,3 +1,5 @@
+# Preparation: /tmp/vol_before.py = ScrollPrize/villa@62b2fde3dd2e3f73c70c51be7a9d943bd8565173:foundation/volume-registration/pipeline/volreg/cores/volumes.py; /tmp/vol_after.py = same file after git apply upstream/zarr-silent-zeros/villa-volreg-fix.patch
+=== RUN 1 ===
 {
   "issue": "ScrollPrize/villa#2938",
   "real_scroll_source": "https://huggingface.co/buckets/scrollprize/datasets/resolve/ink/phercparis4/w00_20231016151002/w00_20231016151002.zarr",
@@ -61,3 +63,68 @@
     "bit_identical_to_reference": true
   }
 }
+=== RUN 2 ===
+{
+  "issue": "ScrollPrize/villa#2938",
+  "real_scroll_source": "https://huggingface.co/buckets/scrollprize/datasets/resolve/ink/phercparis4/w00_20231016151002/w00_20231016151002.zarr",
+  "license_and_attribution": "CC BY-NC 4.0 (EduceLab-Scrolls, PHerc. Paris 4 / Scroll 1; Parsons et al., 2023, arXiv:2304.02084)",
+  "box_zyx": {
+    "lo": [
+      0,
+      12928,
+      15360
+    ],
+    "hi": [
+      65,
+      13312,
+      15872
+    ],
+    "shape": [
+      65,
+      384,
+      512
+    ]
+  },
+  "target_chunk": "/0/0.102.121",
+  "by_z_range_compressed_ome_zarr": false,
+  "python_version": "3.12.16",
+  "pinned_deps": {
+    "zarr": "2.18.7",
+    "fsspec": "2025.7.0",
+    "aiohttp": "3.12.14"
+  },
+  "reference_clean_read": {
+    "patch_sha256": "091ebda15ddefd125b8234b7229afc1269f2f96b7de8b222b2bf16cd139a7d49",
+    "target_chunk_min_max": [
+      17,
+      214
+    ],
+    "target_chunk_mean": 68.22
+  },
+  "before_unpatched_62b2fde3": {
+    "requests_to_target_chunk": 1,
+    "retried": false,
+    "target_chunk_min_max": [
+      0,
+      0
+    ],
+    "target_chunk_zero_fraction": 1.0,
+    "corrupted_voxels_vs_ref": 1064960,
+    "max_abs_diff_vs_ref": 214,
+    "patch_sha256": "1e00a3763a47ec8cd4e0489d2ad6c74f2941866da1878c6ceb760cd2d43043bc"
+  },
+  "after_patched_fea5f99": {
+    "requests_to_target_chunk": 2,
+    "retried": true,
+    "target_chunk_min_max": [
+      17,
+      214
+    ],
+    "target_chunk_zero_fraction": 0.0,
+    "corrupted_voxels_vs_ref": 0,
+    "max_abs_diff_vs_ref": 0,
+    "patch_sha256": "091ebda15ddefd125b8234b7229afc1269f2f96b7de8b222b2bf16cd139a7d49",
+    "bit_identical_to_reference": true
+  }
+}
+=== DIFF(RUN1, RUN2): IDENTICAL (0 bytes diff) ===
