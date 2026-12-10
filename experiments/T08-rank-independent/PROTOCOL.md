@@ -32,7 +32,7 @@ Entrée : image moyenne des couches [z0, z1) remise dans [0,1] par 1/255 (même 
 Plan `uncertainty` dans la config, validé par `freeze` :
 - seed = 20261210 ; n_resamples = 10000.
 - block_tiles = [1, 2] (1 tuile = analyse principale ; 2×2 = sensibilité). IC percentile descriptif, conditionnel à la région.
-- primary = ["glm_background", "B1"] (**inchangé**, comparaison principale du projet) ; secondary = [["rank", "B1"], ["rank", "glm_background"], ["rank", "all_ink"]] (rank = comparaison secondaire pré-enregistrée).
+- primary = ["glm_combination", "B1"] (**inchangé**, comparaison principale du projet) ; secondary = les 4 existantes + [["rank", "B1"], ["rank", "glm_combination"], ["rank", "all_ink"]] (rank = comparaison secondaire pré-enregistrée). n_resamples = 10000 (arbitrage du 10 déc.).
 - Headline = l'IC le PLUS LARGE des deux tailles de blocs (tuiles voisines corrélées sur une bande). Avertissement moteur si < 20 blocs.
 
 ## 6. Critère de succès (pré-enregistré)

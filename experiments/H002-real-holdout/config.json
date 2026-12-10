@@ -1,6 +1,6 @@
 {
-  "experiment": "H002-real-holdout",
-  "comment": "H002 PHercParis4 w00_20231016151002 y=[12928,14976) x=[14592,17664). 76 candidats (64+12 rank). Primary glm_combination-B1 inchang\u00e9. rank secondary (AURA T08). Grid frozen BEFORE test.",
+  "experiment": "H002",
+  "comment": "H002 primary comparison on the supervised pixels of the reserved PHercParis4 window.",
   "split": {
     "tile": 128,
     "test_fraction": 0.25,
@@ -9,7 +9,7 @@
   },
   "threshold_percentiles": 99,
   "uncertainty": {
-    "comment": "T16 paired bootstrap. 10000 resamples, seed 20261210, block_tiles [1,2]. Primary unchanged. rank = secondary pre-registered. Headline = wider CI.",
+    "comment": "Paired spatial-block bootstrap (T16). Fix seed, resamples, block sizes and comparisons from geometry and tuning only, BEFORE freezing. First block size = main analysis, others = sensitivity. Primary comparison proposed on issue #16. rank added as pre-registered secondary (AURA T08); n_resamples 10000 per director arbitration 10 Dec.",
     "seed": 20261210,
     "n_resamples": 10000,
     "block_tiles": [
