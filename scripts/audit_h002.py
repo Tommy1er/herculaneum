@@ -61,6 +61,8 @@ def main(argv=None):
     ap.add_argument("--expect-tiles", type=int, default=None)
     ap.add_argument("--expect-pixels", type=int, default=None)
     ap.add_argument("--tol", type=float, default=1e-6)
+    ap.add_argument("--config", default=None, help="versioned pre-registered H002 config.json (independent reference)")
+    ap.add_argument("--require-h002", action="store_true", help="enforce 80 tiles, 1310720 px, mandatory freeze digests and --config")
     args = ap.parse_args(argv)
     frozen = json.load(open(args.frozen))
     scores = json.load(open(args.scores))
@@ -81,7 +83,7 @@ def main(argv=None):
     # --- counts domain + sum + global pairing ---
     for m, r in sm.items():
         vals = [r[k] for k in ("tp", "fp", "fn", "tn")]
-        chk(f"counts_int_nonneg[{m}]", all(isinstance(v, int) and v >= 0 for v in vals))
+        chk(f"counts_int_nonneg[{m}]", all(isinstance(v, int) and not isinstance(v, bool) and v >= 0 for v in vals))
         chk(f"counts_sum[{m}]", sum(vals) == N)
     pos = {m: r["tp"] + r["fn"] for m, r in sm.items()}
     neg = {m: r["fp"] + r["tn"] for m, r in sm.items()}
@@ -106,6 +108,8 @@ def main(argv=None):
     for m in methods_bc:
         rows = bc["counts"][m]
         chk(f"tile_count[{m}]", len(rows) == n_tiles)
+        raw_ok = all(len(row) == 4 for row in rows) and all(isinstance(v, int) and not isinstance(v, bool) and v >= 0 for row in rows for v in row)
+        chk(f"tile_raw_int_nonneg[{m}]", raw_ok)
         arr = np.asarray(rows, dtype=np.int64)
         chk(f"tile_int_nonneg[{m}]", bool((arr >= 0).all()))
         chk(f"tile_sum[{m}]", arr.sum(axis=0).tolist() == [sm[m][k] for k in ("tp", "fp", "fn", "tn")])
@@ -132,6 +136,19 @@ def main(argv=None):
         chk("scores_frozen_digest", scores["frozen_sha256"] == digest)
     if "frozen_sha256" in unc:
         chk("unc_frozen_digest", unc["frozen_sha256"] == digest)
+    if args.config:
+        ref = json.load(open(args.config))
+        fc = frozen["config"]
+        chk("config_grid_matches", fc["grid"] == ref["grid"])
+        chk("config_uncertainty_matches", fc["uncertainty"] == ref["uncertainty"])
+        chk("config_split_matches", fc["split"] == ref["split"])
+        chk("config_threshold_matches", fc.get("threshold_percentiles") == ref.get("threshold_percentiles"))
+    if args.require_h002:
+        chk("h002_tiles_80", n_tiles == 80)
+        chk("h002_pixels_1310720", N == 1310720)
+        chk("h002_scores_digest_present", "frozen_sha256" in scores)
+        chk("h002_unc_digest_present", "frozen_sha256" in unc)
+        chk("h002_config_provided", bool(args.config))
     # --- plan integrity ---
     chk("rank_is_secondary", "rank" not in plan["primary"])
     up = unc["plan"]

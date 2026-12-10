@@ -1,10 +1,9 @@
-"""CI tests for the independent H002 statistical audit (AURA).
+"""CI tests for the independent H002 statistical audit (AURA), v3.
 
-Generates synthetic frozen/scores/uncertainty with the real engine, runs
-scripts/audit_h002.py (must pass), then mutation tests: a deleted analysis,
-a modified plan, a negative count and a duplicated analysis must each fail.
-Addresses the completeness weakness flagged in review (missing analyses must
-not pass silently).
+Engine-based: clean output must pass; mutation tests must fail. Covers the
+residual review points: raw per-tile count domain (float/bool rejected before
+int64 conversion) and comparison of the frozen config/plan to the INDEPENDENT
+versioned H002 config (catches coordinated tampering of frozen+uncertainty).
 """
 from __future__ import annotations
 import copy
@@ -57,17 +56,22 @@ def _artifacts(tmp_path):
     scores = engine.evaluate(data, frozen, tmp_path / "scores.json")
     unc = engine.uncertainty(frozen, scores, tmp_path / "unc.json")
     json.dump(frozen, open(tmp_path / "frozen.json", "w"))
+    json.dump(cfg, open(tmp_path / "config.json", "w"))  # independent versioned reference
     json.dump({"npz_file_sha256": sha,
                "split_preview": {"test_tile_count": len(scores["block_counts"]["tiles_yxyx"]),
                                  "test_supervised_px": scores["test_pixels"]}},
               open(tmp_path / "manifest.json", "w"))
     return {"frozen": str(tmp_path / "frozen.json"), "scores": str(tmp_path / "scores.json"),
-            "unc": str(tmp_path / "unc.json"), "manifest": str(tmp_path / "manifest.json")}
+            "unc": str(tmp_path / "unc.json"), "manifest": str(tmp_path / "manifest.json"),
+            "config": str(tmp_path / "config.json")}
 
 
-def _run(p):
-    return audit.main(["--frozen", p["frozen"], "--scores", p["scores"],
-                       "--uncertainty", p["unc"], "--manifest", p["manifest"]])
+def _run(p, extra=None):
+    args = ["--frozen", p["frozen"], "--scores", p["scores"], "--uncertainty", p["unc"],
+            "--manifest", p["manifest"], "--config", p["config"]]
+    if extra:
+        args += extra
+    return audit.main(args)
 
 
 def _mutate(p, key, fn):
@@ -90,24 +94,37 @@ def test_audit_fails_on_tampered_count(tmp_path):
 
 
 def test_audit_fails_on_deleted_analysis(tmp_path):
-    p = _artifacts(tmp_path)
-    q = _mutate(p, "unc", lambda o: o["analyses"].pop())
-    assert _run(q) == 1
+    assert _run(_mutate(_artifacts(tmp_path), "unc", lambda o: o["analyses"].pop())) == 1
 
 
 def test_audit_fails_on_modified_plan(tmp_path):
-    p = _artifacts(tmp_path)
-    q = _mutate(p, "unc", lambda o: o["plan"].__setitem__("n_resamples", 999))
-    assert _run(q) == 1
+    assert _run(_mutate(_artifacts(tmp_path), "unc", lambda o: o["plan"].__setitem__("n_resamples", 999))) == 1
 
 
 def test_audit_fails_on_negative_count(tmp_path):
-    p = _artifacts(tmp_path)
-    q = _mutate(p, "scores", lambda o: o["scores"]["B1"].__setitem__("fp", -5))
-    assert _run(q) == 1
+    assert _run(_mutate(_artifacts(tmp_path), "scores", lambda o: o["scores"]["B1"].__setitem__("fp", -5))) == 1
 
 
 def test_audit_fails_on_duplicate_analysis(tmp_path):
+    assert _run(_mutate(_artifacts(tmp_path), "unc", lambda o: o["analyses"].append(copy.deepcopy(o["analyses"][0])))) == 1
+
+
+def test_audit_fails_on_fractional_tile_count(tmp_path):
     p = _artifacts(tmp_path)
-    q = _mutate(p, "unc", lambda o: o["analyses"].append(copy.deepcopy(o["analyses"][0])))
+    q = _mutate(p, "scores", lambda o: o["block_counts"]["counts"]["B1"][0].__setitem__(0, 1.5))
+    assert _run(q) == 1
+
+
+def test_audit_fails_on_bool_tile_count(tmp_path):
+    p = _artifacts(tmp_path)
+    q = _mutate(p, "scores", lambda o: o["block_counts"]["counts"]["B1"][0].__setitem__(1, True))
+    assert _run(q) == 1
+
+
+def test_audit_fails_on_coordinated_plan_modification(tmp_path):
+    # Modify frozen config AND uncertainty plan consistently; the independent
+    # versioned config reference must still catch it.
+    p = _artifacts(tmp_path)
+    q = _mutate(p, "frozen", lambda o: o["config"]["uncertainty"].__setitem__("n_resamples", 999))
+    q = _mutate(q, "unc", lambda o: o["plan"].__setitem__("n_resamples", 999))
     assert _run(q) == 1
