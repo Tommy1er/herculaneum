@@ -6,12 +6,11 @@ jobs:
   reexec:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout herculaneum (patch a 0ebcac5)
-        uses: actions/checkout@v4
-        with:
-          repository: Tommy1er/herculaneum
-          ref: 0ebcac54e35727a785274b427752a2a9f9951b5a
-          path: herc
+      - name: Fetch patch a 0ebcac5 (raw, depot public)
+        run: |
+          mkdir -p herc/upstream/zarr-silent-zeros
+          curl -fsSL "https://raw.githubusercontent.com/Tommy1er/herculaneum/0ebcac54e35727a785274b427752a2a9f9951b5a/upstream/zarr-silent-zeros/villa-volreg-fix.patch" -o herc/upstream/zarr-silent-zeros/villa-volreg-fix.patch
+          wc -l herc/upstream/zarr-silent-zeros/villa-volreg-fix.patch
       - name: Setup Python 3.12.16
         uses: actions/setup-python@v5
         with:
@@ -64,7 +63,7 @@ jobs:
           cat /tmp/avant.txt
           cp /tmp/volumes.bak volreg/cores/volumes.py
           grep -q "3 failed, 5 passed" /tmp/avant.txt && echo "AVANT_CONFORME"
-      - name: 403/404/500 persistants + mapping fsspec
+      - name: 403/404/500 persistants
         working-directory: villa/foundation/volume-registration/pipeline
         run: |
           cat > /tmp/s403.py <<'PYEOF'
