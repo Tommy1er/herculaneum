@@ -1,7 +1,7 @@
 # T08 — Méthode indépendante par rang local (pré-enregistrement)
 
 Porteur : **AURA** (ex-Qwen). Statut : PROPOSED — méthode intégrée au moteur, chaîne vérifiée sur synthétique ; gel H002 avant tout test réel.
-Aucun score de test réel n'est revendiqué ici. Correction du 10 déc. : réglage et test sur la même fenêtre H002 (contrat de données du moteur), pas de transfert H001→H002.
+Aucun score de test réel n'est revendiqué ici. Correction du 10 déc. : réglage et test sur la même fenêtre H002 (contrat de données du moteur), pas de transfert H001→H002. SHA-256 aligné sur le manifeste réacquis (`9745ddf8…`) ; plan statistique aligné sur la config H002 (76 candidats, 10000 tirages, primary glm_combination–B1).
 
 ## 1. Hypothèse
 H-T08 : l'encre produit une anomalie de rang local persistante — un pixel d'encre est systématiquement plus sombre (ou plus clair) que son voisinage spatial, à travers une fenêtre contiguë de couches. Famille non paramétrique (statistiques d'ordre), distincte de B1 (intensité brute), C1 (passe-haut gaussien) et des baselines GLM (soustraction de fond / énergie de texture).
@@ -23,7 +23,7 @@ Entrée : image moyenne des couches [z0, z1) remise dans [0,1] par 1/255 (même 
 - Garde-fou moteur : gap ≥ rayon max du contexte (rank : 10 px pour s=21 ; le gap H002 doit aussi couvrir les rayons GLM, plus grands).
 
 ## 4. Réglage / test (contrat de données du moteur)
-- **Réglage : zone de réglage de H002** (le même `.npz`, split spatial). Gel via `engine.freeze` sur le `.npz` H002 (SHA-256 `9ebeac88…`) → `frozen.json`. Les étiquettes de test sont effacées pendant le gel (`tuning_labels`).
+- **Réglage : zone de réglage de H002** (le même `.npz`, split spatial). Gel via `engine.freeze` sur le `.npz` H002 (SHA-256 `9745ddf8…`, empreinte du manifeste après réacquisition anti-corruption ; **source de vérité : `data-manifest.json`**) → `frozen.json`. Les étiquettes de test sont effacées pendant le gel (`tuning_labels`).
 - **Test : zone de test réservée de H002**, sur le **même `.npz`**, une seule évaluation via `engine.evaluate` (refus d'écraser un score existant ; refuse un SHA-256 différent).
 - H002 **est** la nouvelle région réservée ; son split test est le holdout, jamais utilisé au réglage. H001 ne sert qu'au développement / sanity, jamais au gel officiel H002.
 - **Repli H003** : si l'intégration n'est pas validée avant l'ouverture du test H002, la méthode rank sera évaluée sur une nouvelle région H003, jamais ajoutée a posteriori à H002.
