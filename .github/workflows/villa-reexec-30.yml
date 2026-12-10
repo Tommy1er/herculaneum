@@ -1,0 +1,84 @@
+name: villa-reexec-30
+on:
+  push:
+    branches: [ "aura/villa-reexec-30" ]
+jobs:
+  reexec:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout herculaneum (patch a d518ceb)
+        uses: actions/checkout@v4
+        with:
+          repository: Tommy1er/herculaneum
+          ref: d518cebebf13e2ec347a22747b4bc44a316675bf
+          path: herc
+      - name: Setup Python 3.12.16
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12.16"
+      - name: Checkout villa epingle 62b2fde3 (sparse pipeline)
+        run: |
+          git init -q villa && cd villa
+          git remote add origin https://github.com/ScrollPrize/villa.git
+          git config core.sparseCheckout true
+          echo "foundation/volume-registration/pipeline" > .git/info/sparse-checkout
+          git fetch --depth 1 --filter=blob:none origin 62b2fde3dd2e3f73c70c51be7a9d943bd8565173
+          git checkout -q FETCH_HEAD
+          echo "villa HEAD=$(git rev-parse HEAD)"
+      - name: Deps epinglees + versions
+        run: |
+          pip install zarr==2.18.7 fsspec==2025.7.0 aiohttp==3.12.14 numcodecs==0.15.1 numpy==2.3.1 pytest==9.2.0
+          python -c "import sys,zarr,fsspec,aiohttp,numcodecs,numpy,pytest;print('VERSIONS',sys.version.split()[0],'zarr',zarr.__version__,'fsspec',fsspec.__version__,'aiohttp',aiohttp.__version__,'numcodecs',numcodecs.__version__,'numpy',numpy.__version__,'pytest',pytest.__version__)"
+      - name: Blobs base + apply patch + blobs post
+        run: |
+          cd villa
+          P=../herc/upstream/zarr-silent-zeros/villa-volreg-fix.patch
+          echo "patch sha256:"; sha256sum "$P"
+          test "$(git hash-object foundation/volume-registration/pipeline/volreg/cores/volumes.py | cut -c1-7)" = "bf52317"
+          test "$(git hash-object foundation/volume-registration/pipeline/tests/test_volumes_ranged.py | cut -c1-7)" = "3aff571"
+          git apply --check "$P"
+          git apply "$P"
+          test "$(git hash-object foundation/volume-registration/pipeline/volreg/cores/volumes.py | cut -c1-7)" = "ef626ed"
+          test "$(git hash-object foundation/volume-registration/pipeline/tests/test_volumes_ranged.py | cut -c1-7)" = "7b5d633"
+          echo "BLOBS_OK base+post conformes"
+      - name: APRES — suite ciblee (attendu 7 passed)
+        working-directory: villa/foundation/volume-registration/pipeline
+        run: |
+          PYTHONPATH=$PWD python -m pytest tests/test_volumes_ranged.py -v -p no:cacheprovider --tb=short
+      - name: AVANT — ablation exceptions uniquement (attendu 2 failed, 5 passed)
+        working-directory: villa/foundation/volume-registration/pipeline
+        run: |
+          cp volreg/cores/volumes.py /tmp/volumes.bak
+          grep -v "exceptions=(KeyError, FileNotFoundError)," /tmp/volumes.bak > volreg/cores/volumes.py
+          PYTHONPATH=$PWD python -m pytest tests/test_volumes_ranged.py -q -p no:cacheprovider --tb=line > /tmp/avant.txt 2>&1 || true
+          cat /tmp/avant.txt
+          cp /tmp/volumes.bak volreg/cores/volumes.py
+          grep -q "2 failed, 5 passed" /tmp/avant.txt && echo "AVANT_CONFORME"
+      - name: 403/404/500 persistants + mapping fsspec
+        working-directory: villa/foundation/volume-registration/pipeline
+        run: |
+          cat > /tmp/s403.py <<'PYEOF'
+          import os, sys, importlib.util, tempfile, pathlib
+          V = os.getcwd(); sys.path.insert(0, V)
+          spec = importlib.util.spec_from_file_location("tvr", V + "/tests/test_volumes_ranged.py")
+          m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+          from volreg.cores import volumes
+          tmp = pathlib.Path(tempfile.mkdtemp()); m._make_compressed_ome_zarr(tmp)
+          def scenario(status):
+              httpd, url, counts = m._serve_zarr(tmp, lambda p, n: status if p.endswith("/0.0.1") else "ok")
+              try:
+                  lvl0 = volumes.open_volume_levels(url, storage_options={"timeout": 1.0})[0][0]
+                  try:
+                      patch = volumes.read_patch(lvl0, (0, 0, 0), (4, 16, 16), attempts=2)
+                      return "SILENCIEUX fill=%s req=%s" % (patch[0,0,8], counts["/vol.zarr/0/0.0.1"])
+                  except BaseException as e:
+                      return "LEVE %s status=%s req=%s" % (type(e).__name__, getattr(e,"status",None), counts["/vol.zarr/0/0.0.1"])
+              finally:
+                  httpd.shutdown(); httpd.server_close()
+          for st in (403, 404, 500):
+              print("HTTP %s persistant ->" % st, scenario(st))
+          import inspect, fsspec.implementations.http as fh
+          print("=== fsspec _raise_not_found_for_status ===")
+          print(inspect.getsource(fh.HTTPFileSystem._raise_not_found_for_status))
+          PYEOF
+          PYTHONPATH=$PWD python /tmp/s403.py
