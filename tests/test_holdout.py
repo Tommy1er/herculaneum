@@ -301,8 +301,61 @@ def test_zero_volume_chunks_partial_zero_not_flagged():
 def test_zero_volume_chunks_rejects_invalid_input():
     with pytest.raises(ValueError, match="3D"):
         holdout.zero_volume_chunks(np.zeros((128, 128), dtype=np.uint8))
-    with pytest.raises(ValueError, match="multiple"):
-        holdout.zero_volume_chunks(np.zeros((4, 100, 128), dtype=np.uint8))
+    with pytest.raises(ValueError, match="positive"):
+        holdout.zero_volume_chunks(np.zeros((4, 128, 128), dtype=np.uint8), chunk_h=0)
+
+
+def test_zero_volume_chunks_partial_edge_blocks():
+    # Non-multiple window (160 = 128 + 32): the bottom strip is four PARTIAL
+    # 32x128 edge blocks; fully zero ones must be reported, not rejected.
+    vol = np.full((4, 160, 512), 7, dtype=np.uint8)
+    vol[:, 128:160, :] = 0
+    assert holdout.zero_volume_chunks(vol) == [(1, 0), (1, 1), (1, 2), (1, 3)]
+    # A partial edge block with a single non-zero voxel is NOT flagged.
+    vol2 = np.full((4, 160, 512), 7, dtype=np.uint8)
+    vol2[:, 128:160, 0:128] = 0
+    vol2[0, 128, 0] = 7
+    assert holdout.zero_volume_chunks(vol2) == []
+    # Full-chunk detection still works inside a non-multiple window.
+    vol3 = np.full((4, 160, 512), 7, dtype=np.uint8)
+    vol3[:, 0:128, 256:384] = 0
+    assert holdout.zero_volume_chunks(vol3) == [(0, 2)]
+
+
+def test_manifest_non_multiple_window_160x512(tmp_path):
+    # Regression (Codex review of #28): a 160x512 window with 32-px tiles and a
+    # 16-px gap has valid tuning/test tiles; manifest generation must succeed
+    # (previously zero_volume_chunks raised ValueError AFTER the NPZ was written).
+    rng = np.random.default_rng(0)
+    z, h, w = 8, 160, 512
+    vol = rng.integers(80, 200, size=(z, h, w), dtype=np.uint8)
+    ink = np.zeros((z, h, w), dtype=np.uint8)
+    ink[4, 16:48, 16:480] = 255
+    sup = np.zeros((z, h, w), dtype=np.uint8)
+    sup[4] = 255
+    va, ia, sa, da = holdout.fetch_window_blockwise(
+        volume_array=vol, ink_array=ink, supervision_array=sup,
+        y0=0, x0=0, height=h, width=w, block_rows=32,
+    )
+    sha = holdout.write_deterministic_npz(tmp_path / "a.npz", volume=va, ink=ia, supervision=sa)
+    kwargs = dict(
+        fragment_id="SYNTH", surface_id="s0", segment_url="https://example.test",
+        y0=0, x0=0, ink=ia, supervision=sa,
+        split={"tile": 32, "test_fraction": 0.25, "axis": 1, "gap": 16},
+        selection_rule="test", excluded_rois_yxyx=[], diagnostics=da,
+        npz_path=tmp_path / "a.npz", npz_file_sha256=sha,
+    )
+    manifest = holdout.build_manifest(volume=va, **kwargs)
+    assert manifest["split_preview"]["tune_tile_count"] > 0
+    assert manifest["split_preview"]["test_tile_count"] > 0
+    assert manifest["volume_integrity"]["zero_chunk_count"] == 0
+    # Silent zero-fill of one full chunk (0,1) and one partial edge block (1,3).
+    va_zeroed = va.copy()
+    va_zeroed[:, 0:128, 128:256] = 0
+    va_zeroed[:, 128:160, 384:512] = 0
+    manifest2 = holdout.build_manifest(volume=va_zeroed, **kwargs)
+    assert manifest2["volume_integrity"]["zero_chunk_count"] == 2
+    assert manifest2["volume_integrity"]["zero_chunks_byx"] == [[0, 1], [1, 3]]
 
 
 def test_manifest_records_volume_integrity(tmp_path):

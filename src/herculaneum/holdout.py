@@ -556,23 +556,29 @@ def zero_volume_chunks(
     in the manifest before freeze. A fully zero chunk means the CT data for
     that chunk-sized tile is missing or silently zero-filled (e.g. the zarr
     2.x FSStore timeout defect, see upstream/zarr-silent-zeros/).
+
+    Window dimensions need NOT be multiples of the chunk grid: edge blocks are
+    then partial (clamped to the window) and a fully zero partial edge block is
+    reported as well. Behaviour is unchanged for multiple-of-chunk windows.
     """
     if volume.ndim != 3:
         raise ValueError(f"volume must be 3D (Z, H, W), got {volume.shape}")
     if chunk_h <= 0 or chunk_w <= 0:
         raise ValueError("chunk sizes must be positive")
     height, width = volume.shape[1], volume.shape[2]
-    if height % chunk_h != 0 or width % chunk_w != 0:
-        raise ValueError(
-            f"window shape {(height, width)} must be a multiple of the chunk grid {(chunk_h, chunk_w)}"
-        )
+    # Explicit edge handling: windows whose dimensions are not multiples of the
+    # chunk grid are valid acquisitions (e.g. 160x512). Iterate the ceil grid and
+    # clamp the last row/column of blocks; a fully zero PARTIAL edge block is
+    # reported just like a full one (fail-closed diagnostic, never a rejection).
+    n_by = (height + chunk_h - 1) // chunk_h
+    n_bx = (width + chunk_w - 1) // chunk_w
     zero_chunks: list[tuple[int, int]] = []
-    for by in range(height // chunk_h):
-        for bx in range(width // chunk_w):
+    for by in range(n_by):
+        for bx in range(n_bx):
             block = volume[
                 :,
-                by * chunk_h:(by + 1) * chunk_h,
-                bx * chunk_w:(bx + 1) * chunk_w,
+                by * chunk_h:min((by + 1) * chunk_h, height),
+                bx * chunk_w:min((bx + 1) * chunk_w, width),
             ]
             if not block.any():
                 zero_chunks.append((by, bx))
@@ -632,7 +638,7 @@ def build_manifest(
             "chunk_hw": [128, 128],
             "zero_chunk_count": len(zero_chunks),
             "zero_chunks_byx": [list(c) for c in zero_chunks],
-            "note": "fully zero CT chunks (volume-only check, no label access); indicator of silent zero-fill (see upstream/zarr-silent-zeros/)",
+            "note": "fully zero CT chunks (volume-only check, no label access); indicator of silent zero-fill (see upstream/zarr-silent-zeros/); edge blocks may be partial when window dimensions are not multiples of chunk_hw",
         },
         "fragment_id": fragment_id,
         "surface_id": surface_id,
