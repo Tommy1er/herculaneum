@@ -1,8 +1,8 @@
 diff --git a/foundation/volume-registration/pipeline/tests/test_volumes_ranged.py b/foundation/volume-registration/pipeline/tests/test_volumes_ranged.py
-index 3aff571..8232e31 100644
+index 3aff571..7b5d633 100644
 --- a/foundation/volume-registration/pipeline/tests/test_volumes_ranged.py
 +++ b/foundation/volume-registration/pipeline/tests/test_volumes_ranged.py
-@@ -37,3 +37,164 @@ def test_a_compressed_store_is_read_through_zarr(tmp_path):
+@@ -37,3 +37,167 @@ def test_a_compressed_store_is_read_through_zarr(tmp_path):
      array = zarr.create(shape=(8, 8, 8), chunks=(4, 4, 4), dtype="u1",
                          store=zarr.storage.FSStore(f"file://{tmp_path}/c.zarr"))
      assert not volumes.by_z_range(array)
@@ -146,15 +146,18 @@ index 3aff571..8232e31 100644
 +        httpd.shutdown()
 +        httpd.server_close()
 +
-+    # Persistent 500 -> retries and raises ClientResponseError (never silently zeros)
++    # Persistent 500 -> retries and raises ClientResponseError (never silently zeros).
++    # Note: the legacy HTTP 500 -> status=404 remapping in volumes.py:28-54 is
++    # intentionally left untouched by this timeout-focused patch.
 +    httpd2, url2, counts2 = _serve_zarr(
 +        tmp_path,
 +        lambda path, n: 500 if path.endswith("/0.0.1") else "ok",
 +    )
 +    try:
 +        lvl0_2 = volumes.open_volume_levels(url2, storage_options={"timeout": 1.0})[0][0]
-+        with pytest.raises(ClientResponseError):
++        with pytest.raises(ClientResponseError) as exc_info:
 +            volumes.read_patch(lvl0_2, (0, 0, 0), (4, 16, 16), attempts=2)
++        assert exc_info.value.status == 404
 +        assert counts2["/vol.zarr/0/0.0.1"] == 2
 +    finally:
 +        httpd2.shutdown()
@@ -168,10 +171,10 @@ index 3aff571..8232e31 100644
 +    assert np.all(patch[:, 0:8, 0:8] == 42)
 +    assert np.all(patch[:, 0:8, 8:16] == 7)
 diff --git a/foundation/volume-registration/pipeline/volreg/cores/volumes.py b/foundation/volume-registration/pipeline/volreg/cores/volumes.py
-index bf52317..6324bde 100644
+index bf52317..ef626ed 100644
 --- a/foundation/volume-registration/pipeline/volreg/cores/volumes.py
 +++ b/foundation/volume-registration/pipeline/volreg/cores/volumes.py
-@@ -76,7 +76,31 @@ def sanity_check_zarr_store(store):
+@@ -76,7 +76,29 @@ def sanity_check_zarr_store(store):
  
  
  
@@ -179,24 +182,22 @@ index bf52317..6324bde 100644
 +def _open_zarr_store(path: str, storage_options: dict | None = None):
 +    """Open an OME-Zarr store read-only without swallowing transport errors as missing chunks.
 +
-+    In zarr 2.x, ``FSStore.exceptions`` defaults to ``(KeyError, PermissionError, OSError)``.
-+    Since Python 3.11, ``asyncio.TimeoutError`` is ``TimeoutError`` (a subclass of ``OSError``),
-+    so ``FSStore.getitems`` silently treats timed-out or reset chunks as missing and fills them
-+    with ``fill_value`` instead of letting ``read_patch`` retry. Restricting ``exceptions`` to
-+    ``(KeyError, FileNotFoundError)`` preserves sparse-chunk 404 semantics while failing closed
-+    on transient transport failures.
++    In zarr 2.x (pinned at zarr==2.18.7), ``FSStore.exceptions`` defaults to
++    ``(KeyError, PermissionError, OSError)``. Since Python 3.11, ``asyncio.TimeoutError``
++    is ``TimeoutError`` (a subclass of ``OSError``), so ``FSStore.getitems`` silently
++    treats timed-out or reset chunks as missing and fills them with ``fill_value`` instead
++    of letting ``read_patch`` retry. Restricting ``exceptions`` to
++    ``(KeyError, FileNotFoundError)`` preserves sparse-chunk 404 semantics while failing
++    closed on transient transport failures.
 +    """
 +    if isinstance(path, str) and "://" in path:
-+        opts = dict(storage_options or {})
-+        if hasattr(zarr.storage, "FSStore"):
-+            fsstore = zarr.storage.FSStore(
-+                path,
-+                mode="r",
-+                exceptions=(KeyError, FileNotFoundError),
-+                **opts,
-+            )
-+            return zarr.open(fsstore, mode="r")
-+        return zarr.open(path, mode="r", storage_options=opts)
++        fsstore = zarr.storage.FSStore(
++            path,
++            mode="r",
++            exceptions=(KeyError, FileNotFoundError),
++            **(storage_options or {}),
++        )
++        return zarr.open(fsstore, mode="r")
 +    return zarr.open(path, mode="r")
 +
 +
@@ -204,7 +205,7 @@ index bf52317..6324bde 100644
      """Open every resolution level of an OME-Zarr volume, with its downsampling factor.
  
      Returns [(array, scale), ...] finest first, where `scale` is how many level-0 voxels
-@@ -84,7 +108,7 @@ def open_volume_levels(path: str) -> list:
+@@ -84,7 +106,7 @@ def open_volume_levels(path: str) -> list:
      and are dropped; a store with no readable multiscale metadata comes back as level 0
      alone, which is what the callers did before this existed.
      """
