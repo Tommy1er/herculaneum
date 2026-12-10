@@ -6,11 +6,11 @@ jobs:
   reexec:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout herculaneum (patch a d518ceb)
+      - name: Checkout herculaneum (patch a 0ebcac5)
         uses: actions/checkout@v4
         with:
           repository: Tommy1er/herculaneum
-          ref: d518cebebf13e2ec347a22747b4bc44a316675bf
+          ref: 0ebcac54e35727a785274b427752a2a9f9951b5a
           path: herc
       - name: Setup Python 3.12.16
         uses: actions/setup-python@v5
@@ -39,13 +39,23 @@ jobs:
           git apply --check "$P"
           git apply "$P"
           test "$(git hash-object foundation/volume-registration/pipeline/volreg/cores/volumes.py | cut -c1-7)" = "ef626ed"
-          test "$(git hash-object foundation/volume-registration/pipeline/tests/test_volumes_ranged.py | cut -c1-7)" = "7b5d633"
-          echo "BLOBS_OK base+post conformes"
-      - name: APRES — suite ciblee (attendu 7 passed)
+          test "$(git hash-object foundation/volume-registration/pipeline/tests/test_volumes_ranged.py | cut -c1-7)" = "f716685"
+          echo "BLOBS_OK base+post conformes (0ebcac5)"
+      - name: PRISTINE — nouveau test sur volumes.py non corrige (attendu DID NOT RAISE, pas TypeError)
+        working-directory: villa/foundation/volume-registration/pipeline
+        run: |
+          cp volreg/cores/volumes.py /tmp/volumes.patched
+          git show FETCH_HEAD:foundation/volume-registration/pipeline/volreg/cores/volumes.py > volreg/cores/volumes.py
+          PYTHONPATH=$PWD python -m pytest tests/test_volumes_ranged.py -q -p no:cacheprovider -k unreachable --tb=line > /tmp/pristine.txt 2>&1 || true
+          cat /tmp/pristine.txt
+          cp /tmp/volumes.patched volreg/cores/volumes.py
+          grep -q "DID NOT RAISE" /tmp/pristine.txt && echo "PRISTINE_FAIL_OK"
+          ! grep -q "TypeError" /tmp/pristine.txt && echo "PAS_DE_TYPEERROR"
+      - name: APRES — suite ciblee (attendu 8 passed)
         working-directory: villa/foundation/volume-registration/pipeline
         run: |
           PYTHONPATH=$PWD python -m pytest tests/test_volumes_ranged.py -v -p no:cacheprovider --tb=short
-      - name: AVANT — ablation exceptions uniquement (attendu 2 failed, 5 passed)
+      - name: AVANT — ablation exceptions uniquement (attendu 3 failed, 5 passed)
         working-directory: villa/foundation/volume-registration/pipeline
         run: |
           cp volreg/cores/volumes.py /tmp/volumes.bak
@@ -53,7 +63,7 @@ jobs:
           PYTHONPATH=$PWD python -m pytest tests/test_volumes_ranged.py -q -p no:cacheprovider --tb=line > /tmp/avant.txt 2>&1 || true
           cat /tmp/avant.txt
           cp /tmp/volumes.bak volreg/cores/volumes.py
-          grep -q "2 failed, 5 passed" /tmp/avant.txt && echo "AVANT_CONFORME"
+          grep -q "3 failed, 5 passed" /tmp/avant.txt && echo "AVANT_CONFORME"
       - name: 403/404/500 persistants + mapping fsspec
         working-directory: villa/foundation/volume-registration/pipeline
         run: |
@@ -77,8 +87,5 @@ jobs:
                   httpd.shutdown(); httpd.server_close()
           for st in (403, 404, 500):
               print("HTTP %s persistant ->" % st, scenario(st))
-          import inspect, fsspec.implementations.http as fh
-          print("=== fsspec _raise_not_found_for_status ===")
-          print(inspect.getsource(fh.HTTPFileSystem._raise_not_found_for_status))
           PYEOF
           PYTHONPATH=$PWD python /tmp/s403.py
