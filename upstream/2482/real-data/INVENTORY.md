@@ -1,6 +1,6 @@
 # Inventaire des données réelles accessibles (P1) et audit des masques (P2)
 
-*Sortie des phases P1 et P2 de l'issue #21 — porteur GLM, 9 décembre 2026. Échantillon reproductible via [`fetch_sample.py`](fetch_sample.py) + [`manifest.csv`](manifest.csv) (SHA256 ; l'URL de chaque masque se déduit des colonnes d'identité) ; résultats machine : [`audit.csv`](audit.csv) (une ligne par masque ; constantes des 84 lignes : dtype uint8, une seule page, 0 pixel intermédiaire, verdict « only 0/255 » — la sortie JSON brute intégrale est reproduite à chaque exécution CI et localement) ; audit exécuté avec [`audit_mask.py`](audit_mask.py).*
+*Sortie des phases P1 et P2 de l'issue #21 — porteur GLM, 9 décembre 2026. Échantillon reproductible via [`fetch_sample.py`](fetch_sample.py) + [`manifest.csv`](manifest.csv) (SHA256 ; l'URL de chaque masque se déduit des colonnes d'identité) ; résultats machine : [`audit.csv`](audit.csv) (une ligne par masque ; constantes des 84 lignes : dtype uint8, une seule page, 0 pixel intermédiaire, verdict « only 0/255 » — la sortie JSON brute intégrale est reproduite à chaque exécution CI et localement) ; audit exécuté avec [`audit_mask.py`](audit_mask.py). Mise à jour du 10 déc. : sémantique des comptages précisée (contrôle #21) — voir « Biais documenté ».*
 
 ## Verdict (P2)
 
@@ -29,9 +29,11 @@ Chaque masque pèse 646–2 640 octets compressé (134 136 octets pour les 84 é
 
 `fix_results.csv` (racine du dataset) documente le nettoyage des 14 678 surfaces : `valid_before` 714 433 018 → `valid_after` 658 637 982 sommets (−7,81 %), `cut` 55 795 036, `smooth` 15 996 740, 0 erreur. Chaque `meta.json` porte un champ `fixed` (ex. PHerc0125-x01259-y04039-z09564 : `valid_nodes` 42 396 → 44 800). Le nettoyage a donc **reconstruit** surfaces et masques ; rien ne garantit la préservation des valeurs brutes d'un writer. Suivi possible (P2-bis) : audit sur l'original HuggingFace pour distinguer « les writers émettent du binaire » de « le nettoyage binarise ».
 
+Sémantique des comptages (constat du 10 déc., [réponse au contrôle #21](https://github.com/Tommy1er/herculaneum/issues/21#issuecomment-7583355746)) : sur les 84 surfaces échantillonnées, `valid_nodes` du `meta.json` *cleaned* vaut la **taille de grille** rows×cols (84/84 ; `valid_fraction` 1.0) et le nombre de pixels 255 du `mask.tif` vaut **`fixed.valid_nodes`** (84/84) — masque et métadonnées décrivent deux validités distinctes, le masque servi encodant la validité d'avant nettoyage. Exemple revérifié sur données brutes (SHA256 recoupée avec le manifeste) : PHerc0125-x01259-y04039-z09564 — grille 200×224, masque {0 : 2 404, 255 : 42 396}, meta.json `valid_nodes` 44 800 / `fixed.valid_nodes` 42 396. Convention de nommage retenue : **`nodes_total`** = taille de grille (= `valid_nodes` du jeu *cleaned*) et **`nodes_mask_valid`** = pixels 255 du masque (= `fixed_valid_nodes` du manifeste) ; les colonnes du manifeste gardent leurs noms d'origine pour ne pas casser la reproductibilité de `fetch_sample.py`.
+
 ## Échantillon (règle déterministe)
 
-Pour chacun des 28 papyrus : première acquisition (triée), puis les 3 premières surfaces (triées) — 84 masques. [`manifest.csv`](manifest.csv) donne pour chaque masque : papyrus, acquisition, uuid, taille, SHA256, `valid_nodes` (après nettoyage) et `fixed_valid_nodes` (avant nettoyage, champ `fixed` du `meta.json`).
+Pour chacun des 28 papyrus : première acquisition (triée), puis les 3 premières surfaces (triées) — 84 masques. [`manifest.csv`](manifest.csv) donne pour chaque masque : papyrus, acquisition, uuid, taille, SHA256, `valid_nodes` (après nettoyage) et `fixed_valid_nodes` (avant nettoyage, champ `fixed` du `meta.json`). Lecture (voir « Biais documenté ») : `valid_nodes` = `nodes_total` (taille de grille) ; `fixed_valid_nodes` = `nodes_mask_valid` (pixels 255 du masque).
 
 | Papyrus | Acquisition | Surfaces | Échantillon (3 uuids, sans préfixe du papyrus) |
 |---|---|---|---|
