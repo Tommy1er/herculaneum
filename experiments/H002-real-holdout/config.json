@@ -1,0 +1,207 @@
+{
+  "experiment": "H002-real-holdout",
+  "comment": "H002 PHercParis4 w00_20231016151002 y=[12928,14976) x=[14592,17664). 76 candidats (64+12 rank). Primary glm_combination-B1 inchang\u00e9. rank secondary (AURA T08). Grid frozen BEFORE test.",
+  "split": {
+    "tile": 128,
+    "test_fraction": 0.25,
+    "axis": 1,
+    "gap": 40
+  },
+  "threshold_percentiles": 99,
+  "uncertainty": {
+    "comment": "T16 paired bootstrap. 10000 resamples, seed 20261210, block_tiles [1,2]. Primary unchanged. rank = secondary pre-registered. Headline = wider CI.",
+    "seed": 20261210,
+    "n_resamples": 10000,
+    "block_tiles": [
+      1,
+      2
+    ],
+    "primary": [
+      "glm_combination",
+      "B1"
+    ],
+    "secondary": [
+      [
+        "glm_background",
+        "B1"
+      ],
+      [
+        "glm_texture",
+        "B1"
+      ],
+      [
+        "C1",
+        "B1"
+      ],
+      [
+        "B1",
+        "all_ink"
+      ],
+      [
+        "rank",
+        "B1"
+      ],
+      [
+        "rank",
+        "glm_combination"
+      ],
+      [
+        "rank",
+        "all_ink"
+      ]
+    ]
+  },
+  "grid": [
+    {
+      "method": "B1",
+      "layers": [
+        [
+          30,
+          35
+        ],
+        [
+          24,
+          41
+        ]
+      ],
+      "params": {
+        "polarity": [
+          1,
+          -1
+        ]
+      }
+    },
+    {
+      "method": "C1",
+      "layers": [
+        [
+          30,
+          35
+        ],
+        [
+          24,
+          41
+        ]
+      ],
+      "params": {
+        "sigma": [
+          2.0,
+          4.0,
+          8.0
+        ],
+        "polarity": [
+          1,
+          -1
+        ]
+      }
+    },
+    {
+      "method": "glm_background",
+      "layers": [
+        [
+          30,
+          35
+        ],
+        [
+          24,
+          41
+        ]
+      ],
+      "params": {
+        "sigma_background": [
+          4.0,
+          6.0,
+          8.0
+        ],
+        "ink_scale": [
+          0.02,
+          0.12
+        ],
+        "polarity": [
+          -1,
+          1
+        ]
+      }
+    },
+    {
+      "method": "glm_texture",
+      "layers": [
+        [
+          30,
+          35
+        ],
+        [
+          24,
+          41
+        ]
+      ],
+      "params": {
+        "sigma": [
+          1.0,
+          2.0
+        ],
+        "scale": [
+          0.02,
+          0.1
+        ]
+      }
+    },
+    {
+      "method": "glm_combination",
+      "layers": [
+        [
+          30,
+          35
+        ],
+        [
+          24,
+          41
+        ]
+      ],
+      "params": {
+        "sigma_background": [
+          6.0
+        ],
+        "ink_scale": [
+          0.02,
+          0.12
+        ],
+        "sigma": [
+          2.0
+        ],
+        "scale": [
+          0.02,
+          0.1
+        ],
+        "polarity": [
+          -1,
+          1
+        ]
+      }
+    },
+    {
+      "method": "rank",
+      "layers": [
+        [
+          30,
+          35
+        ],
+        [
+          24,
+          41
+        ]
+      ],
+      "params": {
+        "size": [
+          9,
+          15,
+          21
+        ],
+        "polarity": [
+          1,
+          -1
+        ]
+      }
+    }
+  ]
+}

@@ -15,10 +15,10 @@ Entrée : image moyenne des couches [z0, z1) remise dans [0,1] par 1/255 (même 
 - Code : `src/herculaneum/rank_method.py` (NumPy pur, CPU, déterministe, sans RNG). Rayon de contexte = (s−1)/2 px.
 
 ## 3. Grille de candidats (figée a priori)
-- Fenêtres de couches : celles de la config H002 (alignées sur la grille principale au gel).
+- Fenêtres de couches : [[30,35],[24,41]] (les 2 mêmes que la grille principale H002).
 - Tailles s ∈ {9, 15, 21} (rayons 4, 7, 10 px).
 - Polarités {+1, −1}.
-- = 5 × 3 × 2 = 30 candidats, ordre listé (départage des égalités : premier listé).
+- = 2 × 3 × 2 = 12 candidats, ordre listé (départage des égalités : premier listé).
 - Seuils : percentiles 1..99 des scores de réglage, prédiction = score > t, critère F0.5 pleine précision sur le réglage (règle T05, identique à H001).
 - Garde-fou moteur : gap ≥ rayon max du contexte (rank : 10 px pour s=21 ; le gap H002 doit aussi couvrir les rayons GLM, plus grands).
 
