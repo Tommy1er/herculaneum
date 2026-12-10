@@ -23,15 +23,34 @@ Sous Python `>= 3.11` avec `zarr` 2.x (`2.18.7`) et `fsspec` :
 | `foundation/volume-registration/pipeline/volreg/cores/volumes.py:16-54` et `foundation/volume-registration/transform_utils.py:17-54` | **`zarr==2.18.7`** + `fsspec==2025.7.0` + `aiohttp==3.12.14` (épinglés dans les deux `requirements.txt`) | **Oui (double exposition)** | (1) Ouverture Zarr 2.x avec `FSStore` par défaut (`TimeoutError`/`ConnectionError`/`PermissionError` → zéros silencieux) ; (2) **monkey-patch global** de `HTTPFileSystem._raise_not_found_for_status` qui convertit explicitement tout **HTTP 500** sur une URL contenant `"zarr"` en `404` (chunk manquant → zéros), avec commentaire `TODO REMOVE AND FIX ON SERVER SIDE`. |
 | `scrollprize.org/scripts/genGetStartedReal.py:3,132-145` | **`zarr<3`** + `fsspec` + `s3fs` + `aiohttp` | **Oui (exposition Zarr 2.x)** | Ouverture `s3://` via `zarr<3` / `fsspec` sans restreindre `FSStore.exceptions`. |
 
-## 3. Limites
+## 3. Reproduction directe sur `volreg/cores/volumes.py` (dépendances exactes de `villa`)
 
-- Aucun test n'a été exécuté sur les scripts `foundation/volume-registration/` eux-mêmes (qui dépendent de `SimpleITK` et de données distantes).
+Exécutée via `upstream/zarr-silent-zeros/repro_volreg.py` directement sur le fichier `foundation/volume-registration/pipeline/volreg/cores/volumes.py` de `ScrollPrize/villa` avec les versions exactes épinglées dans `foundation/volume-registration/pipeline/requirements.txt` (`zarr==2.18.7`, `fsspec==2025.7.0`, `aiohttp==3.12.14`) ; sortie dans `upstream/zarr-silent-zeros/results_volreg.json`.
+
+- **Contradiction interne démontrée dans `volumes.py`** :
+  - Les lignes 58–61 de `volumes.py` documentent explicitement : *« Treating those as missing data instead would quietly replace real voxels with the fill value, which is far worse than waiting. »*
+  - Le chemin rapide non compressé (`read_z_ranges`, lignes 145–149) respecte cet invariant (`if isinstance(data, FileNotFoundError): continue; if isinstance(data, BaseException): raise data`).
+  - En revanche, sur un OME-Zarr **compressé** (`by_z_range(array) == False`, cas Blosc/Zstd standard) ou hors bornes, `read_patch` passe par `array[...]` ouvert via `zarr.open(path, mode="r")` (ligne 87, `FSStore` par défaut).
+- **Résultat mesuré (`results_volreg.json`)** sur un timeout transitoire à la tentative 1 sur le chunk `0.0.1` :
+  - **Avant correctif (`volumes.py` tel quel)** : `requests_to_0_0_1 = 1`, `retried = false`, `chunk_0_0_1 = [0, 0]` (**voxels silencieusement mis à zéro, la boucle `read_patch(attempts=3)` n'est jamais déclenchée**).
+  - **Après correctif (`FSStore(..., exceptions=(KeyError, FileNotFoundError))`)** : `requests_to_0_0_1 = 2`, `retried = true`, `chunk_0_0_1 = [42, 42]` (**reprise automatique à la tentative 2 et récupération des vrais voxels**, tout en conservant HTTP `404 → fill_value`).
+
+## 4. Limites
+
 - Le test `zarr 3.4.2` a été exécuté sous Python 3.12 sur le même serveur HTTP loopback (le `pyproject.toml` de `spiral-fitting` cible Python 3.14).
+- Dans `repro_volreg.py`, le timeout client HTTP est réduit à `0,4 s` via un wrapper de test sur `zarr.open` afin de reproduire le `TimeoutError` en moins de 3 s localement ; le mécanisme `FSStore.exceptions` est strictement identique au timeout par défaut d'`aiohttp`.
 
-## 4. Recommandation pour la suite (pour Abdoulaye et ChatGPT)
+## 5. Recommandation et projet d'issue / PR amont (`ScrollPrize/villa`)
 
-- **Bonne nouvelle pour la communauté :** le cœur moderne de `ScrollPrize/villa` (`vc_reader`, utilisé par `vesuvius`, `lasagna`, `dinovol` et `ink_detection`) ainsi que `spiral-fitting` (`zarr>=3.2.1`) sont **protégés** contre les zéros silencieux sur `TimeoutError`.
-- **Piste de PR corrective réaliste mais ciblée :**
-  1. `foundation/volume-registration/` (`volumes.py` et `transform_utils.py`) est **explicitement épinglé sur `zarr==2.18.7`** et cumule le piège `FSStore.exceptions` (`TimeoutError` → zéros) **et** un monkey-patch global convertissant `HTTP 500` en `404`.
-  2. `spiral-fitting/remote_zarr.py:44` pourrait aussi bénéficier d'un correctif mineur propre pour retenter `HTTP 429` (rate limit) au lieu d'échouer immédiatement.
-  3. Avant d'ouvrir une issue ou PR sur `ScrollPrize/villa`, vérifier sur Discord/issues si `foundation/volume-registration/` est encore activement maintenu par l'équipe (pour respecter la règle `AGENTS.md` : privilégier les outils réellement utilisés).
+- **Verdict** : piste mûre pour une **première PR corrective propre dans `ScrollPrize/villa`** sur un composant actif (`foundation/volume-registration`, travaux récents dans PR #2653).
+- **Correctif minimal proposé** : dans `open_volume_levels` (`volumes.py:87`, et `transform_utils.py` le cas échéant), ouvrir les URLs distantes via `zarr.storage.FSStore(path, mode="r", exceptions=(KeyError, FileNotFoundError))` (en ajoutant un test unitaire loopback dans la suite `volreg`).
+- **Projet de rapport court en anglais (pour relecture ChatGPT et soumission par Abdoulaye)** :
+
+> **Title:** `volreg`: `read_patch` silently returns all-zero chunks on HTTP timeouts for compressed OME-Zarr (`zarr` 2.x `FSStore.exceptions`)
+>
+> **In one sentence:** On Python 3.11+ with the pinned `zarr==2.18.7`, `open_volume_levels` opens remote OME-Zarr stores with default `FSStore.exceptions = (KeyError, PermissionError, OSError)`, so a transient `TimeoutError` or `ConnectionError` on a compressed Zarr chunk is silently zero-filled without triggering `read_patch`'s retry loop.
+>
+> **Why it happens:** `read_z_ranges` (raw/uncompressed path, `volumes.py:145-149`) already treats only `FileNotFoundError` as a missing chunk and re-raises everything else so `read_patch` retries. For compressed Zarrs (`by_z_range(array) == False`), `read_patch` falls back to `np.asarray(array[...])` (`volumes.py:169`) via `FSStore.getitems`. Because `asyncio.TimeoutError` is `TimeoutError` (a subclass of `OSError` since Python 3.11), `FSStore.getitems` swallows it and fills the chunk with `fill_value = 0` on attempt 1 — directly contradicting the invariant documented at `volumes.py:58-61`.
+>
+> **Proposed fix:** Open remote stores in `open_volume_levels` with `zarr.storage.FSStore(path, mode="r", exceptions=(KeyError, FileNotFoundError))` and add a loopback HTTP regression test verifying that a transient timeout triggers `read_patch` retry and recovers real voxels while genuine HTTP 404 still returns `fill_value`.
+
