@@ -19,19 +19,19 @@ Sous Python `>= 3.11` avec `zarr` 2.x (`2.18.7`) et `fsspec` :
 | Composant `ScrollPrize/villa` | Lecteur / version Zarr | Vulnérable ? | Preuve précise |
 |---|---|---|---|
 | `vc_reader` (`vesuvius`, `lasagna`, `dinovol`, `ink_detection`) | C++ `HttpClient` (`vc_reader/src/cpp/http.hpp:230-241`) | **Non (fail-closed)** | Retourne `false` uniquement sur HTTP `404` ; reprend avec backoff sur erreurs réseau, stalls, `429` et `5xx` ; lève sur `401/403` et toute autre erreur. |
-| `spiral-fitting` (`extract_surface_tracks.py:77-85`, `remote_zarr.py:32-55`) | `zarr>=3.2.1` (`spiral-fitting/pyproject.toml`) + `requests` | **Non testé sur Zarr 3** | `pyproject.toml` impose `zarr>=3.2.1` (et `python>=3.14`), pas `zarr` 2.x. `remote_zarr.py:44` est fail-closed mais ne retente pas `HTTP 429` (`status_code < 500: break`). |
+| `spiral-fitting` (`extract_surface_tracks.py:77-85`, `remote_zarr.py:32-55`) | `zarr>=3.2.1` (`spiral-fitting/pyproject.toml`) + `requests` | **Non (fail-closed vérifié sous `zarr 3.4.2`)** | Testé directement via `uv run --with "zarr>=3.2.1"` (`zarr 3.4.2`) sur le même serveur local lent : `zarr.open_array` lève bien `TimeoutError` (pas de zéros silencieux). `remote_zarr.py:44` est également fail-closed (mais ne retente pas `HTTP 429`). |
 | `foundation/volume-registration/pipeline/volreg/cores/volumes.py:16-54` et `foundation/volume-registration/transform_utils.py:17-54` | **`zarr==2.18.7`** + `fsspec==2025.7.0` + `aiohttp==3.12.14` (épinglés dans les deux `requirements.txt`) | **Oui (double exposition)** | (1) Ouverture Zarr 2.x avec `FSStore` par défaut (`TimeoutError`/`ConnectionError`/`PermissionError` → zéros silencieux) ; (2) **monkey-patch global** de `HTTPFileSystem._raise_not_found_for_status` qui convertit explicitement tout **HTTP 500** sur une URL contenant `"zarr"` en `404` (chunk manquant → zéros), avec commentaire `TODO REMOVE AND FIX ON SERVER SIDE`. |
 | `scrollprize.org/scripts/genGetStartedReal.py:3,132-145` | **`zarr<3`** + `fsspec` + `s3fs` + `aiohttp` | **Oui (exposition Zarr 2.x)** | Ouverture `s3://` via `zarr<3` / `fsspec` sans restreindre `FSStore.exceptions`. |
 
 ## 3. Limites
 
-- L'audit de `spiral-fitting` n'a pas réexécuté `zarr>=3.2.1` (environnement local en `zarr==2.18.7` / Python 3.12) ; le comportement de `FsspecStore` en Zarr 3 sur `TimeoutError` n'a pas été testé ici.
 - Aucun test n'a été exécuté sur les scripts `foundation/volume-registration/` eux-mêmes (qui dépendent de `SimpleITK` et de données distantes).
+- Le test `zarr 3.4.2` a été exécuté sous Python 3.12 sur le même serveur HTTP loopback (le `pyproject.toml` de `spiral-fitting` cible Python 3.14).
 
 ## 4. Recommandation pour la suite (pour Abdoulaye et ChatGPT)
 
-- **Bonne nouvelle pour la communauté :** le cœur moderne de `ScrollPrize/villa` (`vc_reader`, utilisé par `vesuvius`, `lasagna`, `dinovol` et `ink_detection`) est **déjà protégé** contre cette corruption silencieuse.
+- **Bonne nouvelle pour la communauté :** le cœur moderne de `ScrollPrize/villa` (`vc_reader`, utilisé par `vesuvius`, `lasagna`, `dinovol` et `ink_detection`) ainsi que `spiral-fitting` (`zarr>=3.2.1`) sont **protégés** contre les zéros silencieux sur `TimeoutError`.
 - **Piste de PR corrective réaliste mais ciblée :**
   1. `foundation/volume-registration/` (`volumes.py` et `transform_utils.py`) est **explicitement épinglé sur `zarr==2.18.7`** et cumule le piège `FSStore.exceptions` (`TimeoutError` → zéros) **et** un monkey-patch global convertissant `HTTP 500` en `404`.
-  2. `spiral-fitting/remote_zarr.py:44` pourrait aussi bénéficier d'un correctif mineur propre pour retenter `HTTP 429` (rate limit) au lieu d'échouer immédiatement, et il reste à vérifier si `zarr>=3.2.1` dans `spiral-fitting/extract_surface_tracks.py` gère `TimeoutError` en fail-closed.
+  2. `spiral-fitting/remote_zarr.py:44` pourrait aussi bénéficier d'un correctif mineur propre pour retenter `HTTP 429` (rate limit) au lieu d'échouer immédiatement.
   3. Avant d'ouvrir une issue ou PR sur `ScrollPrize/villa`, vérifier sur Discord/issues si `foundation/volume-registration/` est encore activement maintenu par l'équipe (pour respecter la règle `AGENTS.md` : privilégier les outils réellement utilisés).
