@@ -7,7 +7,7 @@
   "source_validity_mask_uri": "https://huggingface.co/buckets/scrollprize/datasets/resolve/ink/phercparis4/w00_20231016151002/w00_20231016151002_supervision_mask.zarr/0",
   "source_index": "https://scrollprize.org/tutorial5",
   "license_and_attribution": "CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), per https://scrollprize.org/data. PHerc. Paris 4 (Scroll 1) is part of the EduceLab-Scrolls dataset, copyright EduceLab/University of Kentucky, used under the permission granted to Vesuvius Challenge. Cite: Parsons, S., Parker, C. S., Chapman, C., Hayashida, M., & Seales, W. B. (2023). EduceLab-Scrolls: Verifiable Recovery of Text from Herculaneum Papyri using X-ray CT. arXiv:2304.02084. Derived preview files (alignment_tune*.png) carry the same terms and are not covered by the repository MIT license.",
-  "access_date_utc": "2026-12-10T10:31:05+00:00",
+  "access_date_utc": "2026-12-10T12:08:55+00:00",
   "source_array_shape_zyx": [
     65,
     32249,
@@ -89,6 +89,19 @@
     "zoom_file": "alignment_tune_zoom.png",
     "test_labels_accessed": false
   },
+  "ct_zero_block_diagnostic": {
+    "tile_px": 128,
+    "tune_all_zero_blocks": 0,
+    "gap_all_zero_blocks": 0,
+    "test_all_zero_blocks": 0,
+    "total_all_zero_blocks": 0,
+    "all_zero_rects_local_yxyx": {
+      "tune": [],
+      "gap": [],
+      "test": []
+    },
+    "ink_labels_accessed": false
+  },
   "split_preview": {
     "tile": 128,
     "test_fraction": 0.25,
@@ -110,19 +123,19 @@
     "ink_in_supervised": null,
     "ink_in_supervised_note": "omitted before freeze to prevent deriving test ink count from (total - tune)"
   },
-  "npz_file_sha256": "9ebeac885ed10bb9ff9384e43ad8d30e066c6f5cfe4dce63fbd63b68ba0b1189",
-  "tune_only_npz_sha256": "72fabd9ccff12fcf07163083ba90ede3958675e1b2128e1c300ebb2e684247a3",
+  "npz_file_sha256": "9745ddf858fee5ad39522e32139912f6fd55a40cf2da701f7f55567958347cf5",
+  "tune_only_npz_sha256": "d10017bcd1b6982ba1a4ef9879b148f93229e36fde4cc89b53c7906976bac1fb",
   "checksums_sha256": {
-    "volume": "5829bd1c87597ef5a13cae586d7f1c8904a12abdeea04748bf4bb8eb301a9278",
+    "volume": "139c5cec75194e774ae845b9a2b4942c7f62397999011c98e5f5e50804cb3fc3",
     "ink": "7d4db3023d8599c62195fd8bd23322a3272b1c631e79a17fb750ed5d2b91641c",
     "supervision": "856a7d62e6bf8b1e8cd815bd086af8cd63158e81eeaacf2228e7179fe5f9dc7c"
   },
   "resource_usage": {
     "block_rows": 256,
     "blocks_fetched": 8,
-    "fetch_elapsed_seconds": 105.75,
-    "peak_rss_mb": 1786.7,
-    "npz_size_mb": 266.49,
+    "fetch_elapsed_seconds": 376.24,
+    "peak_rss_mb": 1744.7,
+    "npz_size_mb": 277.76,
     "cpu_count": 2
   },
   "dependency_versions": {

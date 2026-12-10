@@ -174,10 +174,153 @@ def write_deterministic_npz(
             buf = io.BytesIO()
             np.lib.format.write_array(buf, arr, allow_pickle=False)
             info = zipfile.ZipInfo(filename=member_name, date_time=FIXED_ZIP_DATE)
+            info.create_system = 3  # Unix/Linux, fixed across platforms (Codex P2)
             info.compress_type = compression
             info.external_attr = 0o644 << 16
             zf.writestr(info, buf.getvalue())
     return file_sha256(path)
+
+
+from collections.abc import MutableMapping
+
+
+class StrictHTTPZarrStore(MutableMapping):
+    """Fail-closed read-only HTTP Zarr store with automatic retries.
+
+    ``zarr`` 2.x with ``fsspec`` defaults to ``on_error="omit"`` during batched
+    chunk reads, silently replacing transient HTTP 429/5xx/timeout errors with
+    ``fill_value = 0``. This store uses ``requests.Session`` with retries and
+    raises ``KeyError`` ONLY on genuine HTTP 404 (unwritten chunk); any other
+    HTTP status or transport error raises ``RuntimeError``.
+    """
+
+    def __init__(
+        self,
+        base_url: str,
+        *,
+        timeout: float = 30.0,
+        max_retries: int = 5,
+        max_workers: int = 8,
+    ) -> None:
+        import requests
+        from requests.adapters import HTTPAdapter
+        from urllib3.util.retry import Retry
+
+        self.base_url = base_url.rstrip("/")
+        self.timeout = timeout
+        self.max_workers = max_workers
+        self._session = requests.Session()
+        retry = Retry(
+            total=max_retries,
+            connect=max_retries,
+            read=max_retries,
+            status=max_retries,
+            backoff_factor=0.5,
+            status_forcelist=(429, 500, 502, 503, 504),
+            allowed_methods=frozenset({"GET", "HEAD"}),
+        )
+        adapter = HTTPAdapter(max_retries=retry, pool_connections=max_workers * 2, pool_maxsize=max_workers * 2)
+        self._session.mount("https://", adapter)
+        self._session.mount("http://", adapter)
+
+    def __getitem__(self, key: str) -> bytes:
+        url = f"{self.base_url}/{key.lstrip('/')}"
+        resp = self._session.get(url, timeout=self.timeout)
+        if resp.status_code == 404:
+            raise KeyError(key)
+        if resp.status_code != 200:
+            raise RuntimeError(f"HTTP {resp.status_code} fetching Zarr key {key!r} from {url}")
+        return resp.content
+
+    def getitems(self, keys, *, contexts=None) -> dict[str, bytes]:
+        """Fetch multiple Zarr keys concurrently while failing closed on non-404 errors."""
+        from concurrent.futures import ThreadPoolExecutor
+
+        def _fetch_one(k: str) -> tuple[str, bytes | None]:
+            try:
+                return k, self[k]
+            except KeyError:
+                return k, None
+
+        out: dict[str, bytes] = {}
+        with ThreadPoolExecutor(max_workers=self.max_workers) as pool:
+            for k, val in pool.map(_fetch_one, keys):
+                if val is not None:
+                    out[k] = val
+        return out
+
+    def __setitem__(self, key: str, value: bytes) -> None:
+        raise PermissionError("StrictHTTPZarrStore is read-only")
+
+    def __delitem__(self, key: str) -> None:
+        raise PermissionError("StrictHTTPZarrStore is read-only")
+
+    def __contains__(self, key: object) -> bool:
+        if not isinstance(key, str):
+            return False
+        url = f"{self.base_url}/{key.lstrip('/')}"
+        resp = self._session.head(url, timeout=self.timeout, allow_redirects=True)
+        if resp.status_code == 404:
+            return False
+        if resp.status_code != 200:
+            raise RuntimeError(f"HTTP {resp.status_code} checking Zarr key {key!r} at {url}")
+        return True
+
+    def __iter__(self):
+        return iter(())
+
+    def __len__(self) -> int:
+        return 0
+
+
+def open_strict_http_zarr(url: str, *, timeout: float = 30.0, max_retries: int = 5) -> Any:
+    """Open a remote Zarr array over HTTP with fail-closed chunk error handling."""
+    import zarr
+
+    return zarr.open_array(StrictHTTPZarrStore(url, timeout=timeout, max_retries=max_retries), mode="r")
+
+
+def ct_zero_block_diagnostic(
+    volume: np.ndarray,
+    split: dict[str, Any],
+) -> dict[str, Any]:
+    """Count all-zero tile blocks across all Z layers using CT volume ONLY.
+
+    Never reads ink labels; safe to run before freeze to detect silent chunk
+    corruption or empty CT regions.
+    """
+    from .tiles import grid_tiles
+
+    shape = volume.shape[1:]
+    tile_px = int(split["tile"])
+    tune, test = spatial_split(
+        shape,
+        tile_px,
+        test_fraction=split["test_fraction"],
+        axis=split["axis"],
+        gap=split["gap"],
+    )
+    all_tiles = grid_tiles(shape, tile_px)
+    tune_set, test_set = set(tune), set(test)
+    gap_tiles = [t for t in all_tiles if t not in tune_set and t not in test_set]
+
+    def _zero_rects(tiles: list[Tile]) -> list[list[int]]:
+        return [
+            [int(t.y0), int(t.y1), int(t.x0), int(t.x1)]
+            for t in tiles
+            if int(volume[:, t.y0:t.y1, t.x0:t.x1].max()) == 0
+        ]
+
+    tz, gz, ez = _zero_rects(tune), _zero_rects(gap_tiles), _zero_rects(test)
+    return {
+        "tile_px": tile_px,
+        "tune_all_zero_blocks": len(tz),
+        "gap_all_zero_blocks": len(gz),
+        "test_all_zero_blocks": len(ez),
+        "total_all_zero_blocks": len(tz) + len(gz) + len(ez),
+        "all_zero_rects_local_yxyx": {"tune": tz, "gap": gz, "test": ez},
+        "ink_labels_accessed": False,
+    }
 
 
 def validate_label_plane(stack: np.ndarray, name: str) -> tuple[np.ndarray, str]:
@@ -487,6 +630,7 @@ def build_manifest(
         },
         "label_registration_transform": "none: labels and volume share the same zarr grid and chunking",
         "registration_evidence": alignment_info,
+        "ct_zero_block_diagnostic": ct_zero_block_diagnostic(volume, split),
         "split_preview": {
             **split,
             "tune_tile_count": len(tune_tiles),

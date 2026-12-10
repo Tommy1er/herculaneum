@@ -27,6 +27,15 @@ wins ties. Test reports P/R/F1/F0.5 with raw counts, AP and trivial baselines.
 AP is tie-aware (``metrics.average_precision_tied``): uint8 layers give
 heavily quantized scores, and index-order tie breaking would make AP depend
 on where the ink lies in the raster.
+
+Uncertainty (T16): ``evaluate`` also stores TP/FP/FN/TN per supervised test
+tile and per method, on the same tiles and supervision mask for every method
+(negative-only tiles kept), and checks that they add up to the global counts.
+The optional ``uncertainty`` section of the config (seed, number of
+resamples, block sizes in tiles, primary and secondary comparisons) is
+validated by ``freeze`` and therefore frozen before the test is read;
+``uncertainty`` then runs the paired block bootstrap of
+``herculaneum.spatial_uncertainty`` on those counts, as pre-registered.
 """
 
 from __future__ import annotations
@@ -57,6 +66,9 @@ __all__ = [
     "tuning_labels",
     "freeze",
     "evaluate",
+    "check_window",
+    "validate_uncertainty_plan",
+    "uncertainty",
 ]
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -240,6 +252,12 @@ def best_threshold(scores: np.ndarray, labels: np.ndarray, n: int = 99) -> tuple
     return best_t, best_f
 
 
+def frozen_digest(frozen: dict) -> str:
+    """SHA-256 of the frozen selection as canonical JSON (binds scores to one exact freeze)."""
+    blob = json.dumps(frozen, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
+    return hashlib.sha256(blob.encode("ascii")).hexdigest()
+
+
 def git_hash() -> str:
     try:
         return subprocess.run(["git", "-C", str(ROOT), "rev-parse", "HEAD"], capture_output=True,
@@ -262,9 +280,92 @@ def _versions() -> dict:
     return {p: metadata.version(p) for p in ("numpy", "scipy")}
 
 
+BASELINES = ("all_ink", "all_no_ink")
+MIN_BLOCKS_WARNING = 20
+
+
+def validate_uncertainty_plan(config: dict) -> dict | None:
+    """Check the optional ``uncertainty`` section before anything is frozen.
+
+    ``{"seed": int, "n_resamples": int >= 100, "block_tiles": [1, 2, ...],
+       "primary": [candidate, reference], "secondary": [[candidate, reference], ...]}``
+    ``block_tiles``: a block is k x k split tiles (first value = main analysis,
+    others = sensitivity). Method names must be in the grid or be a trivial
+    baseline (``all_ink``, ``all_no_ink``).
+    """
+    plan = config.get("uncertainty")
+    if plan is None:
+        return None
+    known = {b["method"] for b in config["grid"]} | set(BASELINES)
+    seed, n = plan.get("seed"), plan.get("n_resamples")
+    if not isinstance(seed, int) or isinstance(seed, bool) or seed < 0:
+        raise ValueError("uncertainty.seed must be a nonnegative integer")
+    if not isinstance(n, int) or isinstance(n, bool) or n < 100:
+        raise ValueError("uncertainty.n_resamples must be an integer >= 100")
+    sizes = plan.get("block_tiles")
+    if (not isinstance(sizes, list) or not sizes or len(set(sizes)) != len(sizes)
+            or not all(isinstance(k, int) and not isinstance(k, bool) and k >= 1 for k in sizes)):
+        raise ValueError("uncertainty.block_tiles must be a non-empty list of distinct integers >= 1")
+    pairs = [plan.get("primary")] + list(plan.get("secondary", []))
+    for pair in pairs:
+        if (not isinstance(pair, list) or len(pair) != 2 or pair[0] == pair[1]
+                or not set(pair) <= known):
+            raise ValueError(f"uncertainty comparison {pair!r}: expected two distinct methods "
+                             f"among {sorted(known)}")
+    if len({tuple(p) for p in pairs}) != len(pairs):
+        raise ValueError("uncertainty comparisons must not repeat")
+    return plan
+
+
+def check_window(data: WindowData, config: dict) -> dict:
+    """Pre-flight check of a window against a config, without reading test labels.
+
+    Validates the grid, layers, gap and uncertainty plan exactly as ``freeze``
+    would, and reports the split geometry. Only tuning labels are counted.
+    """
+    candidates = expand_grid(config["grid"])
+    for c in candidates:
+        z0, z1 = c["layers"]
+        if not 0 <= z0 < z1 <= data.volume.shape[0]:
+            raise ValueError(f"candidate {c['order']}: layers {c['layers']} outside Z = {data.volume.shape[0]}")
+    split = config["split"]
+    radius = max(context_radius(c) for c in candidates)
+    if split["gap"] < radius:
+        raise ValueError(f"split gap {split['gap']} px < largest context radius {radius:g} px")
+    plan = validate_uncertainty_plan(config)
+    tune, test = _split(data.shape, split)
+    labels_tune, tune_mask = tuning_labels(data, split)
+    test_sup = [int(data.supervision[t.slice()].sum()) for t in test]
+    warnings = []
+    if not labels_tune.any():
+        warnings.append("tuning tiles contain no annotated ink: freeze will refuse")
+    if plan is not None:
+        for k in plan["block_tiles"]:
+            n_blocks = len(_group_tiles(_rects([t for t, n in zip(test, test_sup) if n]),
+                                        split["tile"], k))
+            if n_blocks < MIN_BLOCKS_WARNING:
+                warnings.append(f"block_tiles={k}: only {n_blocks} supervised test blocks "
+                                f"(< {MIN_BLOCKS_WARNING}); the percentile interval will be crude")
+    return {
+        "data_file": data.name,
+        "data_sha256": data.sha256,
+        "volume_shape": list(data.volume.shape),
+        "candidates": len(candidates),
+        "max_context_radius_px": radius,
+        "tune_tiles": len(tune),
+        "test_tiles": len(test),
+        "test_tiles_supervised": sum(1 for n in test_sup if n),
+        "tune_supervised_px": int(tune_mask.sum()),
+        "tune_ink_px": int(labels_tune.sum()),
+        "test_supervised_px": int(sum(test_sup)),
+        "warnings": warnings,
+    }
+
+
 def freeze(data: WindowData, config: dict) -> dict:
     """Select, per method, a configuration and threshold on tuning pixels only."""
     split = config["split"]
+    validate_uncertainty_plan(config)
     candidates = expand_grid(config["grid"])
     radius = max(context_radius(c) for c in candidates)
     if split["gap"] < radius:
@@ -324,22 +425,35 @@ def evaluate(data: WindowData, frozen: dict, out: Path | str | None = None) -> d
         raise ValueError("test set is empty: no score (protocol)")
     n_ink = int((data.ink & test_eval).sum())
 
-    scores = {
-        "all_no_ink": binary_scores(np.zeros(data.shape, bool), data.ink, test_eval),
-        "all_ink": binary_scores(np.ones(data.shape, bool), data.ink, test_eval),
-    }
+    # Per-tile counts for the paired block bootstrap (T16): same tiles and
+    # supervision mask for every method; negative-only tiles are kept.
+    blocks = [t for t in test if data.supervision[t.slice()].any()]
+    preds = {"all_no_ink": np.zeros(data.shape, bool), "all_ink": np.ones(data.shape, bool)}
+    scores = {k: binary_scores(p, data.ink, test_eval) for k, p in preds.items()}
     cache: dict = {}
     for method, c in frozen["selected"].items():
         s = score_map(data.volume, c, cache)
-        row = binary_scores(s > c["threshold"], data.ink, test_eval)
+        preds[method] = s > c["threshold"]
+        row = binary_scores(preds[method], data.ink, test_eval)
         row["ap"] = average_precision_tied(data.ink[test_eval], s[test_eval]) if n_ink else None
         row["config"] = {k: c[k] for k in ("layers", "params", "threshold", "tune_f05")}
         scores[method] = row
+    block_counts = {}
+    for method, pred in preds.items():
+        rows = []
+        for t in blocks:
+            r = binary_scores(pred[t.slice()], data.ink[t.slice()], test_eval[t.slice()])
+            rows.append([int(r[k]) for k in ("tp", "fp", "fn", "tn")])
+        total = np.asarray(rows, dtype=np.int64).sum(axis=0).tolist()
+        if total != [int(scores[method][k]) for k in ("tp", "fp", "fn", "tn")]:
+            raise AssertionError(f"{method}: per-tile counts do not add up to the global counts")
+        block_counts[method] = rows
     n = int(test_eval.sum())
     result = {
         "experiment": frozen["experiment"],
         "data_sha256": data.sha256,
         "frozen_commit": frozen["code_commit_at_freeze"],
+        "frozen_sha256": frozen_digest(frozen),
         "code_commit_at_evaluation": git_hash(),
         "code_dirty_at_evaluation": git_dirty(),
         "test_pixels": n,
@@ -347,11 +461,84 @@ def evaluate(data: WindowData, frozen: dict, out: Path | str | None = None) -> d
         "test_prevalence": round(n_ink / n, 6),
         "zero_denominator_cases": [k for k, v in scores.items() if v["tp"] + v["fp"] == 0],
         "scores": scores,
+        "block_counts": {
+            "columns": ["tp", "fp", "fn", "tn"],
+            "tile_px": split["tile"],
+            "tiles_yxyx": _rects(blocks),
+            "test_tiles_without_supervision": len(test) - len(blocks),
+            "counts": block_counts,
+        },
         "dependency_versions": _versions(),
     }
-    if out is not None:
-        out = Path(out)
-        out.parent.mkdir(parents=True, exist_ok=True)
-        with open(out, "x", encoding="utf-8") as f:  # "x": fail if created meanwhile
-            json.dump(result, f, indent=2)
+    _write_once(result, out)
+    return result
+
+
+def _write_once(obj: dict, out: Path | str | None) -> None:
+    if out is None:
+        return
+    out = Path(out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with open(out, "x", encoding="utf-8") as f:  # "x": fail if it exists or was created meanwhile
+        json.dump(obj, f, indent=2)
+
+
+def _group_tiles(rects: list, tile: int, k: int) -> list[list[int]]:
+    """Group tile indices into blocks of k x k tiles (absolute tile grid)."""
+    groups: dict = {}
+    for i, (y0, x0, _, _) in enumerate(rects):
+        groups.setdefault((y0 // (tile * k), x0 // (tile * k)), []).append(i)
+    return [groups[g] for g in sorted(groups)]
+
+
+def uncertainty(frozen: dict, scores: dict, out: Path | str | None = None) -> dict:
+    """Run the pre-registered paired block bootstrap on the stored per-tile counts.
+
+    Everything (seed, resamples, block sizes, comparisons) comes from the
+    frozen config: nothing can be chosen after the test has been read.
+    """
+    from .spatial_uncertainty import paired_block_f05  # T16 module
+
+    if out is not None and Path(out).exists():
+        raise FileExistsError(f"{out} already exists")
+    plan = validate_uncertainty_plan(frozen["config"])
+    if plan is None:
+        raise ValueError("the frozen config has no uncertainty plan: nothing was pre-registered")
+    if (scores["data_sha256"] != frozen["data_sha256"]
+            or scores.get("frozen_sha256") != frozen_digest(frozen)):
+        raise ValueError("scores do not come from this frozen selection (frozen SHA-256 differs)")
+    bc = scores["block_counts"]
+    counts = {m: np.asarray(v, dtype=np.int64) for m, v in bc["counts"].items()}
+    pairs = [("primary", plan["primary"])] + [("secondary", p) for p in plan.get("secondary", [])]
+    analyses = []
+    for k in plan["block_tiles"]:
+        groups = _group_tiles(bc["tiles_yxyx"], bc["tile_px"], k)
+        for role, (cand, ref) in pairs:
+            row = {"role": role, "candidate": cand, "reference": ref, "block_tiles": k,
+                   "block_px": k * bc["tile_px"], "n_blocks": len(groups)}
+            if len(groups) < 2:
+                row["skipped"] = "fewer than two blocks"
+            else:
+                a = np.stack([counts[cand][g].sum(axis=0) for g in groups])
+                b = np.stack([counts[ref][g].sum(axis=0) for g in groups])
+                row.update(paired_block_f05(a, b, seed=plan["seed"], n_resamples=plan["n_resamples"]))
+                lo, hi = row["percentile_95"]
+                row["reading"] = ("interval above zero" if lo > 0 else
+                                  "interval below zero" if hi < 0 else "interval contains zero")
+            if len(groups) < MIN_BLOCKS_WARNING:
+                row["warning"] = f"fewer than {MIN_BLOCKS_WARNING} blocks: crude interval"
+            analyses.append(row)
+    result = {
+        "experiment": frozen["experiment"],
+        "data_sha256": frozen["data_sha256"],
+        "frozen_commit": frozen["code_commit_at_freeze"],
+        "frozen_sha256": scores["frozen_sha256"],
+        "code_commit_at_uncertainty": git_hash(),
+        "code_dirty_at_uncertainty": git_dirty(),
+        "plan": plan,
+        "scope": "descriptive, conditional on this window and block definition; "
+                 "says nothing about other fragments or scrolls",
+        "analyses": analyses,
+    }
+    _write_once(result, out)
     return result

@@ -32,6 +32,7 @@ from herculaneum.holdout import (  # noqa: E402
     H001_WINDOW_YXYX,
     build_manifest,
     fetch_window_blockwise,
+    open_strict_http_zarr,
     peak_rss_mb,
     render_tune_alignment,
     select_disjoint_window,
@@ -55,12 +56,10 @@ def _selection_rule_text(height: int, width: int, step: int, clearance: int) -> 
 
 
 def _cmd_select(args: argparse.Namespace) -> int:
-    import zarr
-
     sup5_uri = f"{args.segment}/{args.segment_id}_supervision_mask.zarr/5"
     sup0_uri = f"{args.segment}/{args.segment_id}_supervision_mask.zarr/0"
-    sup0 = zarr.open(sup0_uri, mode="r")
-    sup5 = zarr.open(sup5_uri, mode="r")
+    sup0 = open_strict_http_zarr(sup0_uri)
+    sup5 = open_strict_http_zarr(sup5_uri)
     full_h, full_w = int(sup0.shape[1]), int(sup0.shape[2])
     coarse = np.asarray(sup5[32])
 
@@ -90,18 +89,16 @@ def _cmd_select(args: argparse.Namespace) -> int:
 
 
 def _cmd_fetch(args: argparse.Namespace) -> int:
-    import zarr
-
     sid = args.segment_id
     uris = {
         "volume": f"{args.segment}/{sid}.zarr/0",
         "ink": f"{args.segment}/{sid}_inklabels.zarr/0",
         "supervision": f"{args.segment}/{sid}_supervision_mask.zarr/0",
     }
-    arrays = {k: zarr.open(u, mode="r") for k, u in uris.items()}
+    arrays = {k: open_strict_http_zarr(u) for k, u in uris.items()}
 
     if args.y0 is None or args.x0 is None:
-        sup5 = zarr.open(f"{args.segment}/{sid}_supervision_mask.zarr/5", mode="r")
+        sup5 = open_strict_http_zarr(f"{args.segment}/{sid}_supervision_mask.zarr/5")
         full_h, full_w = int(arrays["volume"].shape[1]), int(arrays["volume"].shape[2])
         y0, x0 = select_disjoint_window(
             np.asarray(sup5[32]),

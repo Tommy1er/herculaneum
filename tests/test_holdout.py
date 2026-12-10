@@ -114,6 +114,31 @@ def test_write_deterministic_npz_identical_sha_and_engine_compatible(tmp_path):
     assert np.array_equal(loaded.ink, ink)
     assert np.array_equal(loaded.supervision, sup)
 
+    # Cross-platform ZIP metadata regression check (Codex P2: fixed create_system=3)
+    import zipfile
+
+    with zipfile.ZipFile(p1, "r") as zf:
+        infos = zf.infolist()
+        assert [i.filename for i in infos] == ["volume.npy", "ink.npy", "supervision.npy"]
+        for info in infos:
+            assert info.create_system == 3
+            assert info.date_time == holdout.FIXED_ZIP_DATE
+            assert info.external_attr == 0o644 << 16
+
+
+def test_ct_zero_block_diagnostic():
+    vol = np.full((8, 128, 256), 100, dtype=np.uint8)
+    # Zero out one 32x32 block in tune (x=[0,32)) and one in test (x=[224,256))
+    vol[:, 0:32, 0:32] = 0
+    vol[:, 0:32, 224:256] = 0
+    split = {"tile": 32, "test_fraction": 0.25, "axis": 1, "gap": 16}
+    diag = holdout.ct_zero_block_diagnostic(vol, split)
+    assert diag["tune_all_zero_blocks"] == 1
+    assert diag["test_all_zero_blocks"] == 1
+    assert diag["gap_all_zero_blocks"] == 0
+    assert diag["total_all_zero_blocks"] == 2
+    assert diag["ink_labels_accessed"] is False
+
 
 def test_fetch_window_blockwise_validates_grid_and_domains():
     vol, ink_3d, sup_3d = _make_fake_arrays()
