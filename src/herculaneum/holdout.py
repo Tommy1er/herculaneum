@@ -548,39 +548,53 @@ def _installed_versions(pkgs: tuple[str, ...]) -> dict[str, str]:
 
 
 def zero_volume_chunks(
-    volume: np.ndarray, chunk_h: int = 128, chunk_w: int = 128
+    volume: np.ndarray,
+    chunk_h: int = 128,
+    chunk_w: int = 128,
+    offset_y: int = 0,
+    offset_x: int = 0,
 ) -> list[tuple[int, int]]:
-    """Return (by, bx) indices of spatial chunks whose volume is entirely zero.
+    """Return (by, bx) indices of CT blocks that are entirely zero.
 
     Volume-only check (never touches labels), so the result is safe to record
-    in the manifest before freeze. A fully zero chunk means the CT data for
-    that chunk-sized tile is missing or silently zero-filled (e.g. the zarr
-    2.x FSStore timeout defect, see upstream/zarr-silent-zeros/).
+    in the manifest before freeze. A fully zero block means the CT data for
+    that tile is missing or silently zero-filled (e.g. the zarr 2.x FSStore
+    timeout defect, see upstream/zarr-silent-zeros/).
 
-    Window dimensions need NOT be multiples of the chunk grid: edge blocks are
-    then partial (clamped to the window) and a fully zero partial edge block is
-    reported as well. Behaviour is unchanged for multiple-of-chunk windows.
+    The grid is anchored to the SOURCE chunk grid: pass
+    ``offset_y = (-(y0 % chunk_h)) % chunk_h`` (and the x equivalent) so that
+    blocks line up with the source chunks of the window ``[y0, y0 + H)``. The
+    leading partial segment (tail of a source chunk that started before the
+    window) and the trailing partial segment are clamped to the window; a
+    fully zero PARTIAL block is reported as well (fail-closed diagnostic,
+    never a rejection). With aligned, multiple-of-chunk windows this is
+    exactly the plain 128-px grid. (by, bx) index the emitted grid.
     """
     if volume.ndim != 3:
         raise ValueError(f"volume must be 3D (Z, H, W), got {volume.shape}")
     if chunk_h <= 0 or chunk_w <= 0:
         raise ValueError("chunk sizes must be positive")
+    if not 0 <= offset_y < chunk_h or not 0 <= offset_x < chunk_w:
+        raise ValueError("offsets must satisfy 0 <= offset < chunk size")
     height, width = volume.shape[1], volume.shape[2]
-    # Explicit edge handling: windows whose dimensions are not multiples of the
-    # chunk grid are valid acquisitions (e.g. 160x512). Iterate the ceil grid and
-    # clamp the last row/column of blocks; a fully zero PARTIAL edge block is
-    # reported just like a full one (fail-closed diagnostic, never a rejection).
-    n_by = (height + chunk_h - 1) // chunk_h
-    n_bx = (width + chunk_w - 1) // chunk_w
+
+    def _edges(total: int, chunk: int, offset: int) -> list[tuple[int, int]]:
+        edges: list[tuple[int, int]] = []
+        start = offset - chunk  # leading partial segment (tail of previous chunk)
+        while start < total:
+            lo = max(start, 0)
+            hi = min(start + chunk, total)
+            if hi > lo:
+                edges.append((lo, hi))
+            start += chunk
+        return edges
+
     zero_chunks: list[tuple[int, int]] = []
-    for by in range(n_by):
-        for bx in range(n_bx):
-            block = volume[
-                :,
-                by * chunk_h:min((by + 1) * chunk_h, height),
-                bx * chunk_w:min((bx + 1) * chunk_w, width),
-            ]
-            if not block.any():
+    y_edges = _edges(height, chunk_h, offset_y)
+    x_edges = _edges(width, chunk_w, offset_x)
+    for by, (y_lo, y_hi) in enumerate(y_edges):
+        for bx, (x_lo, x_hi) in enumerate(x_edges):
+            if not volume[:, y_lo:y_hi, x_lo:x_hi].any():
                 zero_chunks.append((by, bx))
     return zero_chunks
 
@@ -630,17 +644,29 @@ def build_manifest(
 
     npz_path = Path(npz_path)
     npz_size_mb = round(npz_path.stat().st_size / (1024 * 1024), 2) if npz_path.exists() else None
-    zero_chunks = zero_volume_chunks(volume)
+    # Detection grid follows the SOURCE chunk grid (clamped to 128 px) so that
+    # a silently zero-filled source chunk is flagged even when the window is
+    # not aligned to it (counter-review of 2e6fd86, limit 1).
+    src_chunks = diagnostics.get("source_chunks_zyx") or []
+    src_h = int(src_chunks[1]) if len(src_chunks) == 3 and int(src_chunks[1]) > 0 else 128
+    src_w = int(src_chunks[2]) if len(src_chunks) == 3 and int(src_chunks[2]) > 0 else 128
+    det_h, det_w = min(src_h, 128), min(src_w, 128)
+    offset_y = (-(int(y0) % det_h)) % det_h
+    offset_x = (-(int(x0) % det_w)) % det_w
+    zero_chunks = zero_volume_chunks(
+        volume, chunk_h=det_h, chunk_w=det_w, offset_y=offset_y, offset_x=offset_x
+    )
 
     return {
         "status": "holdout acquired; test labels NOT inspected; split and methods not yet frozen",
         "volume_integrity": {
-            "chunk_hw": [128, 128],
+            "chunk_hw": [det_h, det_w],
+            "grid_offsets_yx": [offset_y, offset_x],
+            "source_grid_aligned": bool(diagnostics.get("chunk_grid_aligned")),
             "zero_chunk_count": len(zero_chunks),
             "zero_chunks_byx": [list(c) for c in zero_chunks],
-            "note": "fully zero CT chunks (volume-only check, no label access); indicator of silent zero-fill (see upstream/zarr-silent-zeros/); edge blocks may be partial when window dimensions are not multiples of chunk_hw",
-        },
-        "fragment_id": fragment_id,
+            "note": "fully zero CT blocks on a grid of min(source chunk, 128) px anchored to source-chunk boundaries (volume-only check, no label access); indicator of silent zero-fill (see upstream/zarr-silent-zeros/); edge blocks may be partial (clamped) and are flagged only when fully zero; with source_grid_aligned false, block indices do not correspond one-to-one to source chunks",
+        },        "fragment_id": fragment_id,
         "surface_id": surface_id,
         "source_volume_uri": f"{segment_url}/{surface_id}.zarr/0",
         "source_mask_uri": f"{segment_url}/{surface_id}_inklabels.zarr/0",

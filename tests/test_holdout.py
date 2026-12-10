@@ -379,3 +379,67 @@ def test_manifest_records_volume_integrity(tmp_path):
     integrity = manifest["volume_integrity"]
     assert integrity["zero_chunk_count"] == 1
     assert integrity["zero_chunks_byx"] == [[0, 1]]
+
+
+class _ChunkedArray:
+    """Minimal zarr-like wrapper exposing .chunks (used by fetch diagnostics)."""
+
+    def __init__(self, arr, chunks):
+        self._arr = arr
+        self.shape = arr.shape
+        self.chunks = chunks
+        self.dtype = arr.dtype
+
+    def __getitem__(self, item):
+        return self._arr[item]
+
+
+def test_zero_volume_chunks_offset_grid_source_alignment():
+    # Window 192 tall at global y0=64: source chunk boundaries fall at local
+    # 64; offset 64 yields a leading PARTIAL block [0, 64) then a full block.
+    vol = np.full((4, 192, 256), 9, dtype=np.uint8)
+    assert holdout.zero_volume_chunks(vol, offset_y=64) == []
+    vol[:, 0:64, :] = 0  # tail of the previous source chunk, fully zero
+    assert holdout.zero_volume_chunks(vol, offset_y=64) == [(0, 0)]
+    vol[:, 0:64, :] = 9
+    vol[:, 64:192, 0:128] = 0  # one FULL source chunk silently zero-filled
+    assert holdout.zero_volume_chunks(vol, offset_y=64) == [(1, 0)]
+    with pytest.raises(ValueError, match="offsets must satisfy"):
+        holdout.zero_volume_chunks(vol, offset_y=128)
+
+
+def test_manifest_volume_integrity_follows_source_chunks(tmp_path):
+    # Counter-review limit 1: a misaligned window must still flag a fully
+    # zero-filled SOURCE chunk, because the detection grid follows the source
+    # chunk grid with the proper offset.
+    z, h, w = 4, 192, 256
+    vol = np.full((z, h, w), 9, dtype=np.uint8)
+    ink = np.zeros((z, h, w), dtype=np.uint8)
+    ink[2, 32:64, 32:224] = 255
+    sup = np.zeros((z, h, w), dtype=np.uint8)
+    sup[2] = 255
+    va, ia, sa, da = holdout.fetch_window_blockwise(
+        volume_array=_ChunkedArray(vol, (z, 128, 128)),
+        ink_array=_ChunkedArray(ink, (z, 128, 128)),
+        supervision_array=_ChunkedArray(sup, (z, 128, 128)),
+        y0=64, x0=0, height=h, width=w, block_rows=64,
+    )
+    assert da["chunk_grid_aligned"] is False
+    va_zeroed = va.copy()
+    va_zeroed[:, 64:192, 0:128] = 0  # one full source chunk, silently zero
+    sha = holdout.write_deterministic_npz(
+        tmp_path / "a.npz", volume=va_zeroed, ink=ia, supervision=sa
+    )
+    manifest = holdout.build_manifest(
+        fragment_id="SYNTH", surface_id="s0", segment_url="https://example.test",
+        y0=64, x0=0, volume=va_zeroed, ink=ia, supervision=sa,
+        split={"tile": 32, "test_fraction": 0.25, "axis": 1, "gap": 16},
+        selection_rule="test", excluded_rois_yxyx=[], diagnostics=da,
+        npz_path=tmp_path / "a.npz", npz_file_sha256=sha,
+    )
+    integrity = manifest["volume_integrity"]
+    assert integrity["chunk_hw"] == [128, 128]
+    assert integrity["grid_offsets_yx"] == [64, 0]
+    assert integrity["source_grid_aligned"] is False
+    assert integrity["zero_chunk_count"] == 1
+    assert integrity["zero_chunks_byx"] == [[1, 0]]
