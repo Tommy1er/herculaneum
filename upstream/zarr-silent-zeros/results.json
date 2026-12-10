@@ -1,0 +1,28 @@
+{
+  "python_version": "3.12.16",
+  "zarr_version": "2.18.7",
+  "fsspec_version": "2026.9.0",
+  "aiohttp_version": "3.14.5",
+  "default_fsstore_exceptions": [
+    "KeyError",
+    "PermissionError",
+    "OSError"
+  ],
+  "timeout_is_subclass_of_oserror": true,
+  "default_http_zarr_read": {
+    "raised": false,
+    "chunk_0_0_0_min_max": [
+      42,
+      42
+    ],
+    "chunk_0_0_1_stalled_min_max": [
+      0,
+      0
+    ],
+    "chunk_0_0_1_zero_fraction": 1.0
+  },
+  "strict_fsstore_read": {
+    "raised": true,
+    "error_type": "TimeoutError"
+  }
+}
