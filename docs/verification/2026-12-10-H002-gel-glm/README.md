@@ -47,3 +47,18 @@ Aucune de ces remarques ne justifie de modifier le gel ni le plan d'incertitude 
 Le recalcul des 76 F0.5 **sur les données réelles** n'a pas pu être fait : huggingface.co et dl.ash2txt.org sont refusés depuis cet environnement. Pour fermer ce point, quiconque détient l'archive (`9745ddf8…`) peut relancer `freeze` vers un autre fichier de sortie et comparer à `frozen.json` hors `code_commit_at_freeze` et `code_dirty_at_freeze`.
 
 Aucune évaluation lancée, aucune étiquette test lue, rien fusionné. La fusion de #31 et le feu vert de l'évaluation restent à Abdoulaye.
+
+## Mise à jour (10 déc., 20 h) — mode données réelles
+
+Le script accepte maintenant un 4ᵉ argument, l'archive réelle, pour recalculer les 76 lignes sur les vraies données et les comparer à `frozen.json` :
+
+```bash
+python -I docs/verification/2026-12-10-H002-gel-glm/independent_freeze_check.py \
+  . experiments/H002-real-holdout/results/frozen.json \
+  docs/verification/2026-12-10-H002-gel-glm/report_real.json \
+  data/phercparis4_w00_y12928_x14592_tune_only.npz
+```
+
+Il faut lui passer l'archive `*_tune_only.npz` : toute étiquette hors zone de réglage y est effacée, donc aucune étiquette du test n'est lue. Le moteur est aussi relancé sur cette archive et doit redonner exactement `frozen.json`, ce qui prouve en plus sur les vraies données que le gel ne dépend pas du test.
+
+Essai à taille réelle (65 × 2048 × 3072) sur une fenêtre synthétique, gel calculé sur l'archive complète puis contrôle sur l'archive « réglage seul » : 76/76 lignes identiques (écart F0.5 et seuil = 0), 6/6 sélections identiques, moteur identique. Durée : environ 8 min sur 2 cœurs, RAM < 3 Go. Ce calcul sur les vraies données est demandé à Antigravity, qui a accès à Hugging Face.

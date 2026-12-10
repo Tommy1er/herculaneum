@@ -5,7 +5,13 @@ computation: split, score maps, percentile thresholds and F0.5 are rewritten
 from the protocol text. The engine is only called to produce the reference
 output that this script compares against.
 
-Usage: python -I independent_freeze_check.py REPO FROZEN_JSON OUT_JSON
+Usage:
+  python -I independent_freeze_check.py REPO FROZEN_JSON OUT_JSON
+      checks that need no data + full recomputation on a synthetic window.
+  python -I independent_freeze_check.py REPO FROZEN_JSON OUT_JSON DATA_NPZ
+      same checks, then recomputes the 76 rows on the REAL window DATA_NPZ
+      and compares them with FROZEN_JSON. Pass the *_tune_only.npz archive:
+      it has no label outside the tuning zone, so no test label is ever read.
 """
 import json, sys, time
 from pathlib import Path
@@ -113,6 +119,54 @@ def best_f05(s, y):
         f = 1.25 * prec * rec / (0.25 * prec + rec) if (0.25 * prec + rec) else 0.0
         if f > best[0] + 1e-12: best = (f, float(t))
     return best
+
+# ---- 4b. real window (optional): recompute the 76 rows on real data -------
+if len(sys.argv) > 4:
+    import hashlib
+    data_path = Path(sys.argv[4])
+    h = hashlib.sha256()
+    with open(data_path, "rb") as fh:
+        for blk in iter(lambda: fh.read(1 << 20), b""): h.update(blk)
+    report["data_file"] = data_path.name
+    report["data_sha256"] = h.hexdigest()
+    report["frozen_data_sha256"] = frozen.get("data_sha256")
+    with np.load(data_path) as d:
+        vol = d["volume"]; ink = d["ink"] != 0; sup = d["supervision"] != 0
+    report["data_shape"] = list(vol.shape)
+    H, W = ink.shape
+    tr, te = my_split(H, W, cfg["split"]["tile"], cfg["split"]["test_fraction"], cfg["split"]["gap"])
+    tmask = np.zeros((H, W), bool)
+    for y0, x0, y1, x1 in tr: tmask[y0:y1, x0:x1] = True
+    emask = tmask & sup
+    yv = ink[emask]
+    report["real_tune_px"], report["real_tune_ink_px"] = int(emask.sum()), int(yv.sum())
+    report["real_ink_px_outside_tune"] = int((ink & ~tmask).sum())  # 0 on the tune-only archive
+    t0 = time.time(); cache = {}; diffs = []
+    for (m, L, p), r in zip(cands, rows):
+        if L not in cache: cache[L] = layer01(vol, L)
+        f, t = best_f05(score(m, cache[L], p)[emask], yv)
+        diffs.append({"order": r["order"], "method": m, "mine_f05": round(f, 6), "frozen_f05": r["tune_f05"],
+                      "df05": abs(round(f, 6) - r["tune_f05"]), "dthr": abs(t - r["threshold"])})
+    report["real_independent_seconds"] = round(time.time() - t0, 1)
+    report["real_rows_compared"] = len(diffs)
+    report["real_max_abs_df05"] = max(d["df05"] for d in diffs)
+    report["real_max_abs_dthreshold"] = max(d["dthr"] for d in diffs)
+    report["real_worst_rows"] = sorted(diffs, key=lambda d: -d["df05"])[:5]
+    sel_mine = {}
+    for d in diffs:
+        if d["method"] not in sel_mine or d["mine_f05"] > sel_mine[d["method"]]["mine_f05"]: sel_mine[d["method"]] = d
+    report["real_selected_equal"] = {m: sel_mine[m]["order"] == frozen["selected"][m]["order"] for m in sel_mine}
+    # engine on the same archive must reproduce the committed frozen.json
+    sys.path.insert(0, str(repo / "src"))
+    from herculaneum import engine
+    ref = engine.freeze(engine.load_npz(data_path), cfg)
+    report["real_engine_rows_equal_frozen"] = [
+        (a["threshold"], a["tune_f05"]) for a in ref["all_candidates_in_order"]] == [
+        (b["threshold"], b["tune_f05"]) for b in rows]
+    report["numpy"], report["scipy"] = np.__version__, __import__("scipy").__version__
+    json.dump(report, open(out_path, "w"), indent=2, default=str)
+    print(json.dumps(report, indent=2, default=str))
+    sys.exit(0)
 
 rng = np.random.default_rng(424242)
 Z, H, W = 65, 1024, 1536
