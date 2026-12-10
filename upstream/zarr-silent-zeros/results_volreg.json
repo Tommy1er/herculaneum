@@ -1,0 +1,36 @@
+{
+  "target_file": "foundation/volume-registration/pipeline/volreg/cores/volumes.py",
+  "python_version": "3.12.16",
+  "pinned_deps": {
+    "zarr": "2.18.7",
+    "fsspec": "2025.7.0",
+    "aiohttp": "3.12.14"
+  },
+  "by_z_range_compressed_zarr": false,
+  "before_fix": {
+    "requests_to_0_0_1": 1,
+    "chunk_0_0_0_min_max": [
+      42,
+      42
+    ],
+    "chunk_0_0_1_min_max": [
+      0,
+      0
+    ],
+    "retried": false,
+    "silent_zero_corruption": true
+  },
+  "after_fix": {
+    "requests_to_0_0_1": 2,
+    "chunk_0_0_0_min_max": [
+      42,
+      42
+    ],
+    "chunk_0_0_1_min_max": [
+      42,
+      42
+    ],
+    "retried": true,
+    "recovered_real_voxels": true
+  }
+}
