@@ -1,0 +1,250 @@
+"""Tests for T17 holdout window selection, deterministic NPZ, and anti-leakage guarantees."""
+
+from __future__ import annotations
+
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+from herculaneum import engine, holdout
+from herculaneum.tiles import spatial_split
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def _make_fake_arrays(seed: int = 0, flip_test_ink: bool = False):
+    rng = np.random.default_rng(seed)
+    z, h, w = 8, 128, 256
+    vol = rng.integers(80, 200, size=(z, h, w), dtype=np.uint8)
+    ink_2d = np.zeros((h, w), dtype=np.uint8)
+    ink_2d[16:48, 16:240] = 255
+    if flip_test_ink:
+        # Flip right quarter (test band)
+        ink_2d[:, 3 * w // 4:] = 255 - ink_2d[:, 3 * w // 4:]
+    ink_3d = np.zeros((z, h, w), dtype=np.uint8)
+    ink_3d[4] = ink_2d
+    sup_3d = np.zeros((z, h, w), dtype=np.uint8)
+    sup_3d[4] = 255
+    return vol, ink_3d, sup_3d
+
+
+def test_boxes_clear_chebyshev():
+    a = (0, 100, 0, 100)
+    assert holdout.boxes_clear(a, (150, 250, 0, 100), clearance=50)
+    assert not holdout.boxes_clear(a, (149, 250, 0, 100), clearance=50)
+    assert holdout.boxes_clear(a, (0, 100, 150, 250), clearance=50)
+    assert not holdout.boxes_clear(a, (50, 150, 50, 150), clearance=0)
+
+
+def test_select_disjoint_window_row_major_and_clearance():
+    # Scale=32, full 512x1024 -> coarse 16x32
+    coarse = np.full((16, 32), 255, dtype=np.uint8)
+    # Exclude top-left 128x256 with clearance 128 -> x0 >= 384 or y0 >= 256
+    y0, x0 = holdout.select_disjoint_window(
+        coarse,
+        full_shape_hw=(512, 1024),
+        scale=32,
+        window_hw=(128, 256),
+        step=128,
+        excluded_boxes_yxyx=[(0, 128, 0, 256)],
+        clearance_px=128,
+    )
+    assert (y0, x0) == (0, 384)
+
+    # Zero out supervision in row 0..3 (y < 128) -> (128, 384) is first clear in row-major order
+    coarse[:4, :] = 0
+    y0_2, x0_2 = holdout.select_disjoint_window(
+        coarse,
+        full_shape_hw=(512, 1024),
+        scale=32,
+        window_hw=(128, 256),
+        step=128,
+        excluded_boxes_yxyx=[(0, 128, 0, 256)],
+        clearance_px=128,
+    )
+    assert (y0_2, x0_2) == (128, 384)
+
+    # Zero out supervision in row 0..7 (y < 256) -> (256, 0) is clear in y
+    coarse[:8, :] = 0
+    y0_3, x0_3 = holdout.select_disjoint_window(
+        coarse,
+        full_shape_hw=(512, 1024),
+        scale=32,
+        window_hw=(128, 256),
+        step=128,
+        excluded_boxes_yxyx=[(0, 128, 0, 256)],
+        clearance_px=128,
+    )
+    assert (y0_3, x0_3) == (256, 0)
+
+
+def test_select_disjoint_window_raises_when_none():
+    coarse = np.zeros((16, 32), dtype=np.uint8)
+    with pytest.raises(ValueError, match="no 100%-supervised window"):
+        holdout.select_disjoint_window(
+            coarse,
+            full_shape_hw=(512, 1024),
+            scale=32,
+            window_hw=(128, 256),
+            step=128,
+            excluded_boxes_yxyx=[],
+            clearance_px=0,
+        )
+
+
+def test_write_deterministic_npz_identical_sha_and_engine_compatible(tmp_path):
+    rng = np.random.default_rng(1)
+    vol = rng.integers(0, 256, size=(8, 64, 64), dtype=np.uint8)
+    ink = rng.random((64, 64)) > 0.8
+    sup = np.ones((64, 64), dtype=bool)
+
+    p1 = tmp_path / "a.npz"
+    p2 = tmp_path / "b.npz"
+    sha1 = holdout.write_deterministic_npz(p1, volume=vol, ink=ink, supervision=sup)
+    sha2 = holdout.write_deterministic_npz(p2, volume=vol, ink=ink, supervision=sup)
+    assert sha1 == sha2
+    assert p1.read_bytes() == p2.read_bytes()
+
+    loaded = engine.load_npz(p1, expected_sha256=sha1)
+    assert np.array_equal(loaded.volume, vol)
+    assert np.array_equal(loaded.ink, ink)
+    assert np.array_equal(loaded.supervision, sup)
+
+
+def test_fetch_window_blockwise_validates_grid_and_domains():
+    vol, ink_3d, sup_3d = _make_fake_arrays()
+    v, i, s, diag = holdout.fetch_window_blockwise(
+        volume_array=vol,
+        ink_array=ink_3d,
+        supervision_array=sup_3d,
+        y0=0,
+        x0=0,
+        height=128,
+        width=256,
+        block_rows=48,
+    )
+    assert np.array_equal(v, vol)
+    assert np.array_equal(i, ink_3d[4] == 255)
+    assert np.array_equal(s, sup_3d[4] == 255)
+    assert diag["blocks_fetched"] == 3
+    assert "layer 4 only" in diag["ink_layers"]
+
+    # Non-binary ink value must fail
+    bad_ink = ink_3d.copy()
+    bad_ink[4, 0, 0] = 128
+    with pytest.raises(ValueError, match="unexpected values"):
+        holdout.fetch_window_blockwise(
+            volume_array=vol,
+            ink_array=bad_ink,
+            supervision_array=sup_3d,
+            y0=0,
+            x0=0,
+            height=128,
+            width=256,
+            block_rows=64,
+        )
+
+    # Shape mismatch must fail
+    with pytest.raises(ValueError, match="do not share a grid"):
+        holdout.fetch_window_blockwise(
+            volume_array=vol[:, :64, :],
+            ink_array=ink_3d,
+            supervision_array=sup_3d,
+            y0=0,
+            x0=0,
+            height=64,
+            width=64,
+        )
+
+
+def test_manifest_tune_only_npz_and_alignment_never_leak_test_labels(tmp_path):
+    split = {"tile": 32, "test_fraction": 0.25, "axis": 1, "gap": 16}
+
+    vol_a, ink_a3, sup_a3 = _make_fake_arrays(seed=7, flip_test_ink=False)
+    vol_b, ink_b3, sup_b3 = _make_fake_arrays(seed=7, flip_test_ink=True)
+    assert not np.array_equal(ink_a3, ink_b3)
+
+    va, ia, sa, da = holdout.fetch_window_blockwise(
+        volume_array=vol_a, ink_array=ink_a3, supervision_array=sup_a3,
+        y0=0, x0=0, height=128, width=256, block_rows=64,
+    )
+    vb, ib, sb, db = holdout.fetch_window_blockwise(
+        volume_array=vol_b, ink_array=ink_b3, supervision_array=sup_b3,
+        y0=0, x0=0, height=128, width=256, block_rows=64,
+    )
+
+    sha_a = holdout.write_deterministic_npz(tmp_path / "a.npz", volume=va, ink=ia, supervision=sa)
+    sha_b = holdout.write_deterministic_npz(tmp_path / "b.npz", volume=vb, ink=ib, supervision=sb)
+    assert sha_a != sha_b
+
+    # Tune-only NPZs MUST be bit-for-bit identical even though test labels flipped!
+    tune_tiles, _ = spatial_split(ia.shape, split["tile"], test_fraction=split["test_fraction"],
+                                  axis=split["axis"], gap=split["gap"])
+    tsha_a = holdout.write_deterministic_npz(
+        tmp_path / "a_tune.npz", volume=va, ink=holdout.tune_only_ink(ia, tune_tiles), supervision=sa
+    )
+    tsha_b = holdout.write_deterministic_npz(
+        tmp_path / "b_tune.npz", volume=vb, ink=holdout.tune_only_ink(ib, tune_tiles), supervision=sb
+    )
+    assert tsha_a == tsha_b
+
+    ma = holdout.build_manifest(
+        fragment_id="SYNTH", surface_id="s0", segment_url="https://example.test",
+        y0=0, x0=0, volume=va, ink=ia, supervision=sa, split=split,
+        selection_rule="test", excluded_rois_yxyx=[], diagnostics=da,
+        npz_path=tmp_path / "a.npz", npz_file_sha256=sha_a, tune_only_npz_sha256=tsha_a,
+    )
+    mb = holdout.build_manifest(
+        fragment_id="SYNTH", surface_id="s0", segment_url="https://example.test",
+        y0=0, x0=0, volume=vb, ink=ib, supervision=sb, split=split,
+        selection_rule="test", excluded_rois_yxyx=[], diagnostics=db,
+        npz_path=tmp_path / "b.npz", npz_file_sha256=sha_b, tune_only_npz_sha256=tsha_b,
+    )
+
+    assert ma["split_preview"]["test_ink_px"] is None
+    assert ma["counts"]["ink_in_supervised"] is None
+    assert ma["split_preview"] == mb["split_preview"]
+    assert ma["counts"] == mb["counts"]
+
+    # Alignment PNGs (if Pillow is installed) MUST be identical across flipped test labels.
+    PIL = pytest.importorskip("PIL")
+    _ = PIL
+    holdout.render_tune_alignment(
+        va, ia, sa, split,
+        overview_path=tmp_path / "a_ov.png", zoom_path=tmp_path / "a_zm.png", z_slice=(2, 6), zoom_size=64
+    )
+    holdout.render_tune_alignment(
+        vb, ib, sb, split,
+        overview_path=tmp_path / "b_ov.png", zoom_path=tmp_path / "b_zm.png", z_slice=(2, 6), zoom_size=64
+    )
+    assert (tmp_path / "a_ov.png").read_bytes() == (tmp_path / "b_ov.png").read_bytes()
+    assert (tmp_path / "a_zm.png").read_bytes() == (tmp_path / "b_zm.png").read_bytes()
+
+
+def test_cli_smoke_end_to_end(tmp_path):
+    out = tmp_path / "smoke.json"
+    proc = subprocess.run(
+        [
+            sys.executable,
+            str(ROOT / "scripts" / "acquire_holdout.py"),
+            "smoke",
+            "--layers", "8",
+            "--height", "128",
+            "--width", "384",
+            "--seed", "42",
+            "--out", str(out),
+        ],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    report = json.loads(out.read_text(encoding="utf-8"))
+    assert report["deterministic_npz_verified"] is True
+    assert report["candidates_evaluated"] > 0
+    assert "B1" in report["synthetic_scores_summary"]
+    assert "glm_combination" in report["synthetic_scores_summary"]
+    assert proc.returncode == 0

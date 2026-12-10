@@ -1,0 +1,56 @@
+{
+  "kind": "synthetic_smoke_test_only",
+  "note": "Measures T17->T18 pipeline determinism, runtime, and RAM on synthetic data; no real holdout test labels touched.",
+  "seed": 42,
+  "shape_zyx": [
+    65,
+    512,
+    768
+  ],
+  "deterministic_npz_verified": true,
+  "npz_file_sha256": "d799961190186cb3d479c2c7ea94514daa171c5e95b660769ae9a0a4ae83875b",
+  "npz_size_mb": 16.83,
+  "candidates_evaluated": 20,
+  "timing_seconds": {
+    "write_deterministic_npz_x2": 2.563,
+    "load_and_freeze": 1.302,
+    "evaluate": 0.214
+  },
+  "peak_rss_mb": 478.3,
+  "cpu_count": 2,
+  "synthetic_scores_summary": {
+    "all_no_ink": {
+      "f05": 0.0,
+      "ap": null
+    },
+    "all_ink": {
+      "f05": 0.1314,
+      "ap": null
+    },
+    "B1": {
+      "f05": 0.9935,
+      "ap": 0.9996
+    },
+    "C1": {
+      "f05": 0.9488,
+      "ap": 0.9818
+    },
+    "glm_background": {
+      "f05": 0.9727,
+      "ap": 0.9936
+    },
+    "glm_texture": {
+      "f05": 0.6428,
+      "ap": 0.6326
+    },
+    "glm_combination": {
+      "f05": 0.9952,
+      "ap": 0.9999
+    }
+  },
+  "code_commit": "feae3d3f389513415f6f10accd785402a23b197d",
+  "dependency_versions": {
+    "numpy": "2.5.5",
+    "scipy": "1.18.1"
+  }
+}

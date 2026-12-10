@@ -1,0 +1,136 @@
+{
+  "status": "holdout acquired; test labels NOT inspected; split and methods not yet frozen",
+  "fragment_id": "PHercParis4",
+  "surface_id": "w00_20231016151002",
+  "source_volume_uri": "https://huggingface.co/buckets/scrollprize/datasets/resolve/ink/phercparis4/w00_20231016151002/w00_20231016151002.zarr/0",
+  "source_mask_uri": "https://huggingface.co/buckets/scrollprize/datasets/resolve/ink/phercparis4/w00_20231016151002/w00_20231016151002_inklabels.zarr/0",
+  "source_validity_mask_uri": "https://huggingface.co/buckets/scrollprize/datasets/resolve/ink/phercparis4/w00_20231016151002/w00_20231016151002_supervision_mask.zarr/0",
+  "source_index": "https://scrollprize.org/tutorial5",
+  "license_and_attribution": "CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), per https://scrollprize.org/data. PHerc. Paris 4 (Scroll 1) is part of the EduceLab-Scrolls dataset, copyright EduceLab/University of Kentucky, used under the permission granted to Vesuvius Challenge. Cite: Parsons, S., Parker, C. S., Chapman, C., Hayashida, M., & Seales, W. B. (2023). EduceLab-Scrolls: Verifiable Recovery of Text from Herculaneum Papyri using X-ray CT. arXiv:2304.02084. Derived preview files (alignment_tune*.png) carry the same terms and are not covered by the repository MIT license.",
+  "access_date_utc": "2026-12-10T10:31:05+00:00",
+  "source_array_shape_zyx": [
+    65,
+    32249,
+    51380
+  ],
+  "source_chunks_zyx": [
+    65,
+    128,
+    128
+  ],
+  "grid_verification": {
+    "chunks_match_across_arrays": true,
+    "chunk_grid_aligned": true,
+    "volume_dtype": "uint8"
+  },
+  "selected_roi_zyx": {
+    "z": [
+      0,
+      65
+    ],
+    "y": [
+      12928,
+      14976
+    ],
+    "x": [
+      14592,
+      17664
+    ]
+  },
+  "excluded_rois": [
+    {
+      "name": "H001-ink-baseline",
+      "surface_id": "w00_20231016151002",
+      "y": [
+        3584,
+        5632
+      ],
+      "x": [
+        24192,
+        27264
+      ],
+      "min_clearance_px": 512
+    }
+  ],
+  "roi_selection_rule": "first 2048x3072 window aligned to the 128-px block grid, in row-major order (y0, x0), disjoint from H001 window y=[3584, 5632), x=[24192, 27264) with minimum Chebyshev clearance >= 512 px, with 100% supervision coverage at 1/32 scale (pyramid level 5, verified at level 0); ink labels not accessed.",
+  "image_shape_zyx": [
+    65,
+    2048,
+    3072
+  ],
+  "axes_orientation": "z = layer index of the flattened surface volume (65 layers), y/x = surface pixels",
+  "intensity_preprocessing": "none (raw uint8)",
+  "mask_semantics": {
+    "ink": "255 = ink annotated; 0 = no ink (meaningful only where supervision = 255)",
+    "supervision": "255 = pixel annotated and usable for scoring; 0 = excluded",
+    "ink_layers": "stored on layer 32 only (all 64 other layers are 0)",
+    "supervision_layers": "stored on layer 32 only (all 64 other layers are 0)",
+    "provenance": "annotations come from the reading work on this scroll; no separate validation mask is provided"
+  },
+  "label_registration_transform": "none: labels and volume share the same zarr grid and chunking",
+  "registration_evidence": {
+    "tune_bbox_local_yxyx": [
+      0,
+      2048,
+      0,
+      2176
+    ],
+    "zoom_bbox_local_yxyx": [
+      768,
+      1280,
+      832,
+      1344
+    ],
+    "layers_displayed": [
+      30,
+      35
+    ],
+    "overview_file": "alignment_tune.png",
+    "zoom_file": "alignment_tune_zoom.png",
+    "test_labels_accessed": false
+  },
+  "split_preview": {
+    "tile": 128,
+    "test_fraction": 0.25,
+    "axis": 1,
+    "gap": 40,
+    "tune_tile_count": 272,
+    "test_tile_count": 80,
+    "tune_supervised_px": 4456448,
+    "test_supervised_px": 1310720,
+    "tune_ink_px": 1185840,
+    "tune_ink_prevalence": 0.266095,
+    "test_ink_px": null,
+    "test_ink_note": "NOT inspected before freeze (protocol T05 / issue #16); populated only by run_experiment.py evaluate"
+  },
+  "counts": {
+    "pixels": 6291456,
+    "supervised": 6291456,
+    "supervision_coverage": 1.0,
+    "ink_in_supervised": null,
+    "ink_in_supervised_note": "omitted before freeze to prevent deriving test ink count from (total - tune)"
+  },
+  "npz_file_sha256": "9ebeac885ed10bb9ff9384e43ad8d30e066c6f5cfe4dce63fbd63b68ba0b1189",
+  "tune_only_npz_sha256": "72fabd9ccff12fcf07163083ba90ede3958675e1b2128e1c300ebb2e684247a3",
+  "checksums_sha256": {
+    "volume": "5829bd1c87597ef5a13cae586d7f1c8904a12abdeea04748bf4bb8eb301a9278",
+    "ink": "7d4db3023d8599c62195fd8bd23322a3272b1c631e79a17fb750ed5d2b91641c",
+    "supervision": "856a7d62e6bf8b1e8cd815bd086af8cd63158e81eeaacf2228e7179fe5f9dc7c"
+  },
+  "resource_usage": {
+    "block_rows": 256,
+    "blocks_fetched": 8,
+    "fetch_elapsed_seconds": 105.75,
+    "peak_rss_mb": 1786.7,
+    "npz_size_mb": 266.49,
+    "cpu_count": 2
+  },
+  "dependency_versions": {
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "zarr": "2.18.7",
+    "fsspec": "2026.9.0",
+    "pillow": "13.0.0"
+  },
+  "output_file": "data/phercparis4_w00_y12928_x14592.npz"
+}
