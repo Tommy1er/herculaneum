@@ -1,8 +1,8 @@
 diff --git a/foundation/volume-registration/pipeline/tests/test_volumes_ranged.py b/foundation/volume-registration/pipeline/tests/test_volumes_ranged.py
-index 3aff571..7b5d633 100644
+index 3aff571..f716685 100644
 --- a/foundation/volume-registration/pipeline/tests/test_volumes_ranged.py
 +++ b/foundation/volume-registration/pipeline/tests/test_volumes_ranged.py
-@@ -37,3 +37,167 @@ def test_a_compressed_store_is_read_through_zarr(tmp_path):
+@@ -37,3 +37,183 @@ def test_a_compressed_store_is_read_through_zarr(tmp_path):
      array = zarr.create(shape=(8, 8, 8), chunks=(4, 4, 4), dtype="u1",
                          store=zarr.storage.FSStore(f"file://{tmp_path}/c.zarr"))
      assert not volumes.by_z_range(array)
@@ -170,6 +170,22 @@ index 3aff571..7b5d633 100644
 +    patch = volumes.read_patch(lvl0, (0, 0, 0), (4, 16, 16), attempts=2)
 +    assert np.all(patch[:, 0:8, 0:8] == 42)
 +    assert np.all(patch[:, 0:8, 8:16] == 7)
++
++
++def test_remote_compressed_zarr_unreachable_server_raises_instead_of_zeros(tmp_path):
++    # Uses only the existing open_volume_levels(url) signature, so it also runs on the
++    # unpatched module: there the read returns an all-fill box without raising, because
++    # aiohttp's ClientConnectorError is an OSError and FSStore drops it as a missing chunk.
++    import pytest
++    from aiohttp import ClientConnectorError
++
++    _make_compressed_ome_zarr(tmp_path)
++    httpd, url, _counts = _serve_zarr(tmp_path, lambda path, n: "ok")
++    lvl0 = volumes.open_volume_levels(url)[0][0]
++    httpd.shutdown()
++    httpd.server_close()
++    with pytest.raises(ClientConnectorError):
++        volumes.read_patch(lvl0, (0, 0, 0), (4, 16, 16), attempts=2)
 diff --git a/foundation/volume-registration/pipeline/volreg/cores/volumes.py b/foundation/volume-registration/pipeline/volreg/cores/volumes.py
 index bf52317..ef626ed 100644
 --- a/foundation/volume-registration/pipeline/volreg/cores/volumes.py
