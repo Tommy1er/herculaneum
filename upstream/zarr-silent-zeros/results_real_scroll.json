@@ -43,9 +43,9 @@
       0
     ],
     "target_chunk_zero_fraction": 1.0,
-    "corrupted_voxels_vs_ref": 4259840,
-    "max_abs_diff_vs_ref": 244,
-    "patch_sha256": "940d5b3c06dcac7d58092e3e5915b52e70489c8b66f0c8b720674f940877f90a"
+    "corrupted_voxels_vs_ref": 1064960,
+    "max_abs_diff_vs_ref": 214,
+    "patch_sha256": "1e00a3763a47ec8cd4e0489d2ad6c74f2941866da1878c6ceb760cd2d43043bc"
   },
   "after_patched_fea5f99": {
     "requests_to_target_chunk": 2,

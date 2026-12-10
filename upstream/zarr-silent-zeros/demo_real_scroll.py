@@ -10,13 +10,14 @@ with the exact pinned dependencies of ``foundation/volume-registration/pipeline/
 Data: real Blosc-Zstd compressed OME-Zarr v2 from PHerc. Paris 4 (Scroll 1,
 EduceLab-Scrolls, CC BY-NC 4.0):
     https://huggingface.co/buckets/scrollprize/datasets/resolve/ink/phercparis4/w00_20231016151002/w00_20231016151002.zarr
-Window: z=[0, 65), y=[12800, 13184), x=[15232, 15744) (65 x 384 x 512, 12 real chunks),
-centered on real chunk ``0/0.101.120`` (y=[12928, 13056), x=[15360, 15488)) — one of the
-chunks that silently zero-filled during our real H002 acquisition.
+Window: z=[0, 65), y=[12928, 13312), x=[15360, 15872) (65 x 384 x 512, 12 real chunks),
+centered on real chunk ``0/0.102.121`` (y=[13056, 13184), x=[15488, 15616)). Our own
+acquisition script (not volreg) hit the same zarr 2.x behaviour on real chunks; the
+failure in this demo is injected.
 
 A transparent loopback HTTP proxy forwards real bytes from HuggingFace (caching
 fetched chunks in memory after the first remote GET) and injects a single transient
-timeout on attempt 1 of chunk ``0/0.101.120``. No ink labels are accessed (CT only).
+timeout on attempt 1 of chunk ``0/0.102.121``. No ink labels are accessed (CT only).
 
 Usage:
     uv run --with "zarr==2.18.7" --with "fsspec==2025.7.0" --with "aiohttp==3.12.14" \\
@@ -182,8 +183,8 @@ def run_demo(
     before_volumes_py: Path,
     after_volumes_py: Path,
     *,
-    timeout_s: float = 0.4,
-    stall_s: float = 1.5,
+    timeout_s: float = 2.0,
+    stall_s: float = 6.0,
     out_json: Path | None = None,
     out_png: Path | None = None,
 ) -> dict:
