@@ -27,7 +27,7 @@ from typing import Callable
 import numpy as np
 from scipy.ndimage import gaussian_filter
 
-__all__ = ["background_subtraction", "texture_energy", "mean_combination"]
+__all__ = ["background_subtraction", "texture_energy", "normalized_contrast", "mean_combination"]
 
 
 def _check_2d_tile(x: np.ndarray) -> np.ndarray:
@@ -76,6 +76,49 @@ def texture_energy(sigma: float = 2.0, scale: float = 0.10) -> Callable:
         m2 = gaussian_filter(x * x, sigma=sigma, mode="reflect")
         std = np.sqrt(np.clip(m2 - m * m, 0.0, None))
         return np.clip(std / scale, 0.0, 1.0)
+
+    return predict
+
+
+def normalized_contrast(
+    sigma_background: float = 6.0,
+    sigma_noise: float = 2.0,
+    z_scale: float = 8.0,
+    std_floor: float = 1e-4,
+) -> Callable:
+    """Ink = local darkening measured in units of local noise (local z-score).
+
+    Motivation (T15 proposal, see
+    ``experiments/H001-ink-baseline/G1-normalized-contrast.md``):
+    ``background_subtraction`` divides its residual by a FIXED ``ink_scale``
+    chosen on synthetic data. On a real window the absolute brightness and
+    contrast differ from one scan to the next, so the same constant lands on
+    a different part of the dynamic range. Dividing the residual by the LOCAL
+    standard deviation instead makes the score dimensionless ("how many noise
+    sigmas darker is this pixel than its neighbourhood?") and self-calibrating
+    per window, without any per-tile recalibration: every parameter here is
+    fixed, so the blockwise result stays identical to the whole-image
+    computation (same contract as the other baselines).
+
+    ``z_scale`` only sets where the ``[0, 1]`` clip saturates: below it the
+    score is a monotone transform of the z-score, so it does not re-introduce
+    a fixed contrast scale. ``std_floor`` is a numerical guard for
+    near-constant regions (residual and std are both ~0 there, giving 0/0).
+    For a Gaussian filter of sigma ``s`` use ``overlap >= 4 * s``.
+    """
+    if sigma_background <= 0 or sigma_noise <= 0:
+        raise ValueError("sigma_background and sigma_noise must be > 0.")
+    if z_scale <= 0 or std_floor <= 0:
+        raise ValueError("z_scale and std_floor must be > 0.")
+
+    def predict(tile) -> np.ndarray:
+        x = _check_2d_tile(tile)
+        background = gaussian_filter(x, sigma=sigma_background, mode="reflect")
+        m = gaussian_filter(x, sigma=sigma_noise, mode="reflect")
+        m2 = gaussian_filter(x * x, sigma=sigma_noise, mode="reflect")
+        std = np.sqrt(np.clip(m2 - m * m, 0.0, None))
+        z = (background - x) / np.maximum(std, std_floor)
+        return np.clip(z / z_scale, 0.0, 1.0)
 
     return predict
 

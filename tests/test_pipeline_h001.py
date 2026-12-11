@@ -39,6 +39,7 @@ needs_matplotlib = pytest.mark.skipif(matplotlib_spec is None, reason="matplotli
 @pytest.mark.parametrize("name,factory", [
     ("background", lambda: baselines.background_subtraction(sigma_background=6.0, ink_scale=0.12)),
     ("texture", lambda: baselines.texture_energy(sigma=2.0, scale=0.10)),
+    ("normalized_contrast", lambda: baselines.normalized_contrast(sigma_background=6.0, sigma_noise=2.0)),
 ])
 def test_blockwise_equivalent_to_whole_image(name, factory):
     img, _ = synth.make_synthetic_slice(160, 200, seed=3)

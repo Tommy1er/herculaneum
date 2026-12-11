@@ -159,6 +159,13 @@ def _glm_combination(img, sigma_background: float = 6.0, ink_scale: float = 0.12
     return (bg + baselines.texture_energy(sigma, scale)(img)) / 2.0
 
 
+def _glm_norm_contrast(img, sigma_background: float = 6.0, sigma_noise: float = 2.0,
+                       z_scale: float = 8.0, std_floor: float = 1e-4, polarity: int = -1):
+    return baselines.normalized_contrast(sigma_background, sigma_noise, z_scale, std_floor)(
+        _polarized(img, polarity)
+    )
+
+
 METHODS: dict[str, tuple[Callable, Callable[..., float]]] = {
     "B1": (_b1, lambda **p: 0.0),
     "C1": (_c1, lambda sigma, **p: C1_TRUNCATE * sigma),
@@ -168,6 +175,9 @@ METHODS: dict[str, tuple[Callable, Callable[..., float]]] = {
     "glm_combination": (_glm_combination,
                         lambda sigma_background=6.0, sigma=2.0, **p:
                         SCIPY_TRUNCATE * max(sigma_background, sigma)),
+    "glm_norm_contrast": (_glm_norm_contrast,
+                          lambda sigma_background=6.0, sigma_noise=2.0, **p:
+                          SCIPY_TRUNCATE * max(sigma_background, sigma_noise)),
     "rank": (rank_score, rank_context_radius),
 }
 

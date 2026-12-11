@@ -4,7 +4,7 @@ Code : `src/herculaneum/engine.py`, commande : `scripts/run_experiment.py`, mod�
 
 ## Ce que fait le moteur
 
-Il généralise le protocole H001 en deux étapes, pour toutes les méthodes du registre : B1 et C1 (H001), puis `glm_background`, `glm_texture` et `glm_combination` (prototype GLM, #12).
+Il généralise le protocole H001 en deux étapes, pour toutes les méthodes du registre : B1 et C1 (H001), puis `glm_background`, `glm_texture` et `glm_combination` (prototype GLM, #12) et `glm_norm_contrast` (variante T15, voir `experiments/H001-ink-baseline/G1-normalized-contrast.md`).
 
 ```
 python scripts/run_experiment.py check    --config CONFIG.json --data FENETRE.npz --sha256 <empreinte T17>
@@ -27,7 +27,7 @@ python scripts/run_experiment.py uncertainty --frozen results/frozen.json --scor
 - Le gel refuse un écart (`gap`) inférieur au plus grand rayon de filtre de la grille.
 - L'évaluation vérifie le SHA-256 des données et le découpage, et refuse d'écraser un fichier de scores existant.
 - Le fichier gelé et le fichier de scores notent le commit **et** si des fichiers suivis étaient modifiés (`code_dirty_at_freeze`, `code_dirty_at_evaluation`) : un résultat n'est reproductible depuis son commit que si cette valeur est `false`.
-- Les trois méthodes GLM du moteur donnent exactement les mêmes cartes que `herculaneum.baselines`.
+- Les quatre méthodes GLM du moteur donnent exactement les mêmes cartes que `herculaneum.baselines`.
 
 ## Frontière avec T17 (Antigravity, issue #16)
 
@@ -36,6 +36,8 @@ Le moteur ne télécharge rien. T17 livre la fenêtre réservée au format H001 
 ## Coût mesuré
 
 Fenêtre de la taille de H001 (65 × 2 048 × 3 072, données simulées) et grille du modèle (64 candidats, polarité GLM comprise), sur 4 cœurs : gel en 53 s, évaluation en 4 s, mémoire maximale 0,9 Go. Le Lenovo (12 Go) suffit largement.
+
+Le bloc `glm_norm_contrast` du modèle ajoute 24 candidats. La méthode coûte les mêmes 3 filtres gaussiens par candidat que `glm_combination` : mesuré à ~0,9 s par candidat sur une couche pleine 2 048 × 3 072 (environnement CI, 4 cœurs), soit environ +21 s au gel sur la grille du modèle.
 
 ## Limites
 

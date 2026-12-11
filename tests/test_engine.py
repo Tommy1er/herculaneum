@@ -67,6 +67,8 @@ def test_context_radius():
     assert engine.context_radius({"method": "C1", "params": {"sigma": 4.0}}) == 12
     assert engine.context_radius({"method": "glm_combination",
                                   "params": {"sigma_background": 6.0, "sigma": 2.0}}) == 24
+    assert engine.context_radius({"method": "glm_norm_contrast",
+                                  "params": {"sigma_background": 8.0, "sigma_noise": 2.0}}) == 32
 
 
 def test_freeze_selects_dark_ink_and_evaluate_beats_trivial(window, tmp_path):
@@ -143,15 +145,48 @@ def test_glm_methods_match_the_integrated_baselines(window):
     from herculaneum import baselines
     img = engine.layer_mean01(window.volume, (2, 6))
     bg, tx = baselines.background_subtraction(3.0, 0.05), baselines.texture_energy(1.0, 0.05)
+    nc = baselines.normalized_contrast(3.0, 1.0)
     cases = [
         ("glm_background", {"sigma_background": 3.0, "ink_scale": 0.05}, bg),
         ("glm_texture", {"sigma": 1.0, "scale": 0.05}, tx),
         ("glm_combination", {"sigma_background": 3.0, "ink_scale": 0.05, "sigma": 1.0, "scale": 0.05},
          baselines.mean_combination(bg, tx)),
+        ("glm_norm_contrast", {"sigma_background": 3.0, "sigma_noise": 1.0}, nc),
     ]
     for method, params, fn in cases:
         c = {"method": method, "layers": [2, 6], "params": params}
         np.testing.assert_array_equal(engine.score_map(window.volume, c), fn(img), err_msg=method)
+
+
+def test_glm_norm_contrast_polarity_plus_one_runs_on_inverted_image(window):
+    from herculaneum import baselines
+    img = engine.layer_mean01(window.volume, (2, 6))
+    c = {"method": "glm_norm_contrast",
+         "layers": [2, 6], "params": {"sigma_background": 3.0, "sigma_noise": 1.0, "polarity": 1}}
+    np.testing.assert_array_equal(
+        engine.score_map(window.volume, c),
+        baselines.normalized_contrast(3.0, 1.0)(1.0 - img),
+    )
+
+
+def test_freeze_can_select_the_normalized_contrast_variant(window, tmp_path):
+    """End-to-end: a grid containing glm_norm_contrast freezes and evaluates
+    like any other method (no protocol change, tuning pixels only)."""
+    config = {
+        "experiment": "g1-smoke",
+        "split": CONFIG["split"],
+        "threshold_percentiles": 99,
+        "grid": [
+            {"method": "glm_norm_contrast", "layers": [[2, 6]],
+             "params": {"sigma_background": [4.0], "sigma_noise": [2.0], "polarity": [-1, 1]}},
+        ],
+    }
+    frozen = engine.freeze(window, config)
+    assert set(frozen["selected"]) == {"glm_norm_contrast"}
+    out = tmp_path / "g1-scores.json"
+    result = engine.evaluate(window, frozen, out)
+    assert result["scores"]["glm_norm_contrast"]["tp"] >= 0
+    assert out.exists()
 
 
 def test_frozen_and_scores_record_whether_the_tree_was_dirty(window, tmp_path):
