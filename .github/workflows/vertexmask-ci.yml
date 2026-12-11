@@ -1,0 +1,43 @@
+name: vertexmask-ci
+on:
+  push:
+    branches: [ "aura/vertexmask-ci" ]
+jobs:
+  vm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with: { repository: ScrollPrize/villa, ref: 2448d492f88da02415791a8c689cc06309d0550d, path: base }
+      - uses: actions/checkout@v4
+        with: { repository: daskaersan/villa, ref: e6fde23a61c42647f173fd896dc38d7236ddd3bc, path: mask }
+      - name: deps
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq build-essential cmake ninja-build nlohmann-json3-dev libopencv-dev libtiff-dev libcurl4-openssl-dev libssl-dev zlib1g-dev libboost-all-dev libeigen3-dev libfmt-dev libspdlog-dev
+      - name: fetch test
+        run: |
+          curl -fsSL "https://raw.githubusercontent.com/Tommy1er/herculaneum/5f8ed6d/upstream/mask-255-vertexmask/vertexmask_matrix.cpp" -o /tmp/vm.cpp
+          curl -fsSL "https://raw.githubusercontent.com/Tommy1er/herculaneum/5f8ed6d/upstream/mask-255-vertexmask/CMAKE-SNIPPET.txt" -o /tmp/snippet.txt
+          for T in base mask; do
+            cp /tmp/vm.cpp $T/volume-cartographer/benchmarks/vertexmask_matrix.cpp
+            cat /tmp/snippet.txt >> $T/volume-cartographer/benchmarks/CMakeLists.txt
+          done
+      - name: build+run base
+        continue-on-error: true
+        run: |
+          cmake -S base/volume-cartographer -B base/build -G Ninja -DCMAKE_BUILD_TYPE=Release > /tmp/base_cfg.log 2>&1 || tail -40 /tmp/base_cfg.log
+          cmake --build base/build --target vertexmask_matrix -j 2 > /tmp/base_build.log 2>&1 || tail -40 /tmp/base_build.log
+          B=$(find base/build -name vertexmask_matrix -type f | head -1); echo "base bin=$B"
+          [ -x "$B" ] && "$B" /tmp/base_out > /tmp/matrix_base.json 2>&1 || echo "BASE_BUILD_FAILED"
+      - name: build+run mask
+        continue-on-error: true
+        run: |
+          cmake -S mask/volume-cartographer -B mask/build -G Ninja -DCMAKE_BUILD_TYPE=Release > /tmp/mask_cfg.log 2>&1 || tail -40 /tmp/mask_cfg.log
+          cmake --build mask/build --target vertexmask_matrix -j 2 > /tmp/mask_build.log 2>&1 || tail -40 /tmp/mask_build.log
+          M=$(find mask/build -name vertexmask_matrix -type f | head -1); echo "mask bin=$M"
+          [ -x "$M" ] && "$M" /tmp/mask_out > /tmp/matrix_mask255.json 2>&1 || echo "MASK_BUILD_FAILED"
+      - name: report
+        run: |
+          echo "=== base head ==="; head -c 600 /tmp/matrix_base.json 2>/dev/null || echo none
+          echo "=== mask head ==="; head -c 600 /tmp/matrix_mask255.json 2>/dev/null || echo none
