@@ -1,0 +1,310 @@
+{
+  "experiment": "H002",
+  "data_sha256": "9745ddf858fee5ad39522e32139912f6fd55a40cf2da701f7f55567958347cf5",
+  "frozen_commit": "d9ed70d57499fcb5f26b800e4e2d53c54955f66c",
+  "frozen_sha256": "3264b038d644cb868bc53bf48cae1a7c3f9f1aceafeb33e76c81461148962eb7",
+  "code_commit_at_uncertainty": "2f3dce0004355de9eb7a832804bba56d118b22fc",
+  "code_dirty_at_uncertainty": false,
+  "plan": {
+    "comment": "Paired spatial-block bootstrap (T16). Fix seed, resamples, block sizes and comparisons from geometry and tuning only, BEFORE freezing. First block size = main analysis, others = sensitivity. Primary comparison proposed on issue #16. rank added as pre-registered secondary (AURA T08); n_resamples 10000 per director arbitration 10 Dec.",
+    "seed": 20261210,
+    "n_resamples": 10000,
+    "block_tiles": [
+      1,
+      2
+    ],
+    "primary": [
+      "glm_combination",
+      "B1"
+    ],
+    "secondary": [
+      [
+        "glm_background",
+        "B1"
+      ],
+      [
+        "glm_texture",
+        "B1"
+      ],
+      [
+        "C1",
+        "B1"
+      ],
+      [
+        "B1",
+        "all_ink"
+      ],
+      [
+        "rank",
+        "B1"
+      ],
+      [
+        "rank",
+        "glm_combination"
+      ],
+      [
+        "rank",
+        "all_ink"
+      ]
+    ]
+  },
+  "scope": "descriptive, conditional on this window and block definition; says nothing about other fragments or scrolls",
+  "analyses": [
+    {
+      "role": "primary",
+      "candidate": "glm_combination",
+      "reference": "B1",
+      "block_tiles": 1,
+      "block_px": 128,
+      "n_blocks": 80,
+      "delta_f05": 0.0025907635250882466,
+      "percentile_95": [
+        -0.027693490229640357,
+        0.032685242663447425
+      ],
+      "n_resamples": 10000,
+      "seed": 20261210,
+      "reading": "interval contains zero"
+    },
+    {
+      "role": "secondary",
+      "candidate": "glm_background",
+      "reference": "B1",
+      "block_tiles": 1,
+      "block_px": 128,
+      "n_blocks": 80,
+      "delta_f05": -0.005484238254422763,
+      "percentile_95": [
+        -0.03622529033890826,
+        0.023952930957529973
+      ],
+      "n_resamples": 10000,
+      "seed": 20261210,
+      "reading": "interval contains zero"
+    },
+    {
+      "role": "secondary",
+      "candidate": "glm_texture",
+      "reference": "B1",
+      "block_tiles": 1,
+      "block_px": 128,
+      "n_blocks": 80,
+      "delta_f05": 0.006850426431062692,
+      "percentile_95": [
+        -0.024815735365026764,
+        0.037861458437529825
+      ],
+      "n_resamples": 10000,
+      "seed": 20261210,
+      "reading": "interval contains zero"
+    },
+    {
+      "role": "secondary",
+      "candidate": "C1",
+      "reference": "B1",
+      "block_tiles": 1,
+      "block_px": 128,
+      "n_blocks": 80,
+      "delta_f05": -0.0054540534214511105,
+      "percentile_95": [
+        -0.036197742722280796,
+        0.02400539604358115
+      ],
+      "n_resamples": 10000,
+      "seed": 20261210,
+      "reading": "interval contains zero"
+    },
+    {
+      "role": "secondary",
+      "candidate": "B1",
+      "reference": "all_ink",
+      "block_tiles": 1,
+      "block_px": 128,
+      "n_blocks": 80,
+      "delta_f05": -0.0004030509111766639,
+      "percentile_95": [
+        -0.038055754632891195,
+        0.03685957435928786
+      ],
+      "n_resamples": 10000,
+      "seed": 20261210,
+      "reading": "interval contains zero"
+    },
+    {
+      "role": "secondary",
+      "candidate": "rank",
+      "reference": "B1",
+      "block_tiles": 1,
+      "block_px": 128,
+      "n_blocks": 80,
+      "delta_f05": 0.0004634480056153467,
+      "percentile_95": [
+        -0.0369375255217474,
+        0.03810430917382156
+      ],
+      "n_resamples": 10000,
+      "seed": 20261210,
+      "reading": "interval contains zero"
+    },
+    {
+      "role": "secondary",
+      "candidate": "rank",
+      "reference": "glm_combination",
+      "block_tiles": 1,
+      "block_px": 128,
+      "n_blocks": 80,
+      "delta_f05": -0.0021273155194729,
+      "percentile_95": [
+        -0.0186862632701565,
+        0.015221796600149823
+      ],
+      "n_resamples": 10000,
+      "seed": 20261210,
+      "reading": "interval contains zero"
+    },
+    {
+      "role": "secondary",
+      "candidate": "rank",
+      "reference": "all_ink",
+      "block_tiles": 1,
+      "block_px": 128,
+      "n_blocks": 80,
+      "delta_f05": 6.03970944386828e-05,
+      "percentile_95": [
+        -0.0010984395357294251,
+        0.0010704966699068919
+      ],
+      "n_resamples": 10000,
+      "seed": 20261210,
+      "reading": "interval contains zero"
+    },
+    {
+      "role": "primary",
+      "candidate": "glm_combination",
+      "reference": "B1",
+      "block_tiles": 2,
+      "block_px": 256,
+      "n_blocks": 24,
+      "delta_f05": 0.0025907635250882466,
+      "percentile_95": [
+        -0.030858775584642013,
+        0.03735243069792635
+      ],
+      "n_resamples": 10000,
+      "seed": 20261210,
+      "reading": "interval contains zero"
+    },
+    {
+      "role": "secondary",
+      "candidate": "glm_background",
+      "reference": "B1",
+      "block_tiles": 2,
+      "block_px": 256,
+      "n_blocks": 24,
+      "delta_f05": -0.005484238254422763,
+      "percentile_95": [
+        -0.040520773869356486,
+        0.028486495419189968
+      ],
+      "n_resamples": 10000,
+      "seed": 20261210,
+      "reading": "interval contains zero"
+    },
+    {
+      "role": "secondary",
+      "candidate": "glm_texture",
+      "reference": "B1",
+      "block_tiles": 2,
+      "block_px": 256,
+      "n_blocks": 24,
+      "delta_f05": 0.006850426431062692,
+      "percentile_95": [
+        -0.026416428443235298,
+        0.04215562556875959
+      ],
+      "n_resamples": 10000,
+      "seed": 20261210,
+      "reading": "interval contains zero"
+    },
+    {
+      "role": "secondary",
+      "candidate": "C1",
+      "reference": "B1",
+      "block_tiles": 2,
+      "block_px": 256,
+      "n_blocks": 24,
+      "delta_f05": -0.0054540534214511105,
+      "percentile_95": [
+        -0.04048901869897765,
+        0.028510625738412516
+      ],
+      "n_resamples": 10000,
+      "seed": 20261210,
+      "reading": "interval contains zero"
+    },
+    {
+      "role": "secondary",
+      "candidate": "B1",
+      "reference": "all_ink",
+      "block_tiles": 2,
+      "block_px": 256,
+      "n_blocks": 24,
+      "delta_f05": -0.0004030509111766639,
+      "percentile_95": [
+        -0.04592935937183508,
+        0.042771508254888624
+      ],
+      "n_resamples": 10000,
+      "seed": 20261210,
+      "reading": "interval contains zero"
+    },
+    {
+      "role": "secondary",
+      "candidate": "rank",
+      "reference": "B1",
+      "block_tiles": 2,
+      "block_px": 256,
+      "n_blocks": 24,
+      "delta_f05": 0.0004634480056153467,
+      "percentile_95": [
+        -0.0430175758049563,
+        0.046444746267015724
+      ],
+      "n_resamples": 10000,
+      "seed": 20261210,
+      "reading": "interval contains zero"
+    },
+    {
+      "role": "secondary",
+      "candidate": "rank",
+      "reference": "glm_combination",
+      "block_tiles": 2,
+      "block_px": 256,
+      "n_blocks": 24,
+      "delta_f05": -0.0021273155194729,
+      "percentile_95": [
+        -0.019948098739422666,
+        0.01576772234619378
+      ],
+      "n_resamples": 10000,
+      "seed": 20261210,
+      "reading": "interval contains zero"
+    },
+    {
+      "role": "secondary",
+      "candidate": "rank",
+      "reference": "all_ink",
+      "block_tiles": 2,
+      "block_px": 256,
+      "n_blocks": 24,
+      "delta_f05": 6.03970944386828e-05,
+      "percentile_95": [
+        -0.0012017624228380333,
+        0.0011475962218985116
+      ],
+      "n_resamples": 10000,
+      "seed": 20261210,
+      "reading": "interval contains zero"
+    }
+  ]
+}
