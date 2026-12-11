@@ -1,0 +1,4 @@
+# Append to volume-cartographer/benchmarks/CMakeLists.txt in each tree under test.
+add_executable(vertexmask_matrix vertexmask_matrix.cpp)
+set_target_properties(vertexmask_matrix PROPERTIES AUTOMOC OFF AUTOUIC OFF AUTORCC OFF)
+target_link_libraries(vertexmask_matrix PRIVATE vc_core vc_reader opencv_imgcodecs nlohmann_json::nlohmann_json)
