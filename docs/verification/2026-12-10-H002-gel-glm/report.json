@@ -16,8 +16,9 @@
     "glm_combination": true,
     "rank": true
   },
-  "independent_seconds": 48.1,
-  "engine_seconds": 28.1,
+  "selection_near_ties": [],
+  "independent_seconds": 43.6,
+  "engine_seconds": 25.7,
   "synthetic_max_abs_df05": 0.0,
   "synthetic_max_abs_dthreshold": 0.0,
   "synthetic_rows_compared": 76,
@@ -41,6 +42,14 @@
       "dthr": 0.0
     }
   ],
+  "synthetic_selected_equal": {
+    "B1": true,
+    "C1": true,
+    "glm_background": true,
+    "glm_texture": true,
+    "glm_combination": true,
+    "rank": true
+  },
   "flip_test_labels_same_rows": true,
   "numpy": "2.5.3",
   "scipy": "1.18.1"
