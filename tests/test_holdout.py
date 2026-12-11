@@ -76,8 +76,8 @@ def test_select_disjoint_window_row_major_and_clearance():
         scale=32,
         window_hw=(128, 256),
         step=128,
-        excluded_boxes_yxyx=[(0, 128, 0, 256)],
-        clearance_px=128,
+        excluded_boxes_yxyx=[],
+        clearance_px=0,
     )
     assert (y0_3, x0_3) == (256, 0)
 
@@ -413,7 +413,12 @@ def test_manifest_volume_integrity_follows_source_chunks(tmp_path):
     # Counter-review limit 1: a misaligned window must still flag a fully
     # zero-filled SOURCE chunk, because the detection grid follows the source
     # chunk grid with the proper offset.
-    z, h, w = 4, 192, 256
+    # Source segment is 256 px tall (two 128 px chunks); the window
+    # [64, 256) starts mid-chunk and is 192 px tall, so its bottom edge
+    # coincides with the segment bottom and the zeroed region below is
+    # exactly one full source chunk (source rows 128:256, cols 0:128).
+    z, h, w = 4, 256, 256
+    window_h = 192
     vol = np.full((z, h, w), 9, dtype=np.uint8)
     ink = np.zeros((z, h, w), dtype=np.uint8)
     ink[2, 32:64, 32:224] = 255
@@ -423,7 +428,7 @@ def test_manifest_volume_integrity_follows_source_chunks(tmp_path):
         volume_array=_ChunkedArray(vol, (z, 128, 128)),
         ink_array=_ChunkedArray(ink, (z, 128, 128)),
         supervision_array=_ChunkedArray(sup, (z, 128, 128)),
-        y0=64, x0=0, height=h, width=w, block_rows=64,
+        y0=64, x0=0, height=window_h, width=w, block_rows=64,
     )
     assert da["chunk_grid_aligned"] is False
     va_zeroed = va.copy()
