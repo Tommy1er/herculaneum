@@ -1,0 +1,27 @@
+name: ci-debug
+
+on:
+  pull_request:
+
+jobs:
+  debug:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Run tests with full output
+        run: |
+          set -o pipefail
+          pytest -q --tb=long -rA 2>&1 | tee pytest-output.txt
+      - name: Commit pytest output on any result
+        if: always()
+        run: |
+          git config user.name "ci-debug"
+          git config user.email "ci-debug@users.noreply.github.com"
+          git add pytest-output.txt
+          git commit -m "ci-debug: pytest output [skip ci]"
+          git push
