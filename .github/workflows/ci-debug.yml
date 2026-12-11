@@ -1,4 +1,3 @@
-# probe re-trigger 2
 name: ci-debug
 
 on:
@@ -14,22 +13,15 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-          cache: pip
-      - run: pip install -r requirements.txt
       - id: probe
-        run: |
-          set +e
-          pytest -q --tb=no -rf 2>&1 | tee probe.txt
-          jq -Rs 'split("\n") | map(select(startswith("FAILED "))) | map(sub("^FAILED "; "") | sub(" - .*"; "") | sub("tests/"; ""))' probe.txt > fails.json
-          echo "fails=$(cat fails.json)" >> "$GITHUB_OUTPUT"
+        run: echo 'fails=["MATRIX-OK"]' >> "$GITHUB_OUTPUT"
 
   report:
     needs: probe
-    if: needs.probe.outputs.fails != '[]'
     strategy:
       fail-fast: false
       matrix:
         msg: ${{ fromJSON(needs.probe.outputs.fails) }}
     runs-on: ubuntu-latest
     steps:
-      - run: echo "failing test: ${{ matrix.msg }}"
+      - run: echo "diag: ${{ matrix.msg }}"
