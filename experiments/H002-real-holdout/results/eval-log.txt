@@ -1,0 +1,29 @@
+=== H002 SINGLE EVALUATION (commit 2f3dce0004355de9eb7a832804bba56d118b22fc) ===
+test pixels 1310720, prevalence 0.1004
+method                 tp       fp       fn       P       R      F1    F0.5      AP
+all_no_ink              0        0   131572  0.0000  0.0000  0.0000  0.0000       -
+all_ink            131572  1179148        0  0.1004  1.0000  0.1824  0.1224       -
+B1                  51580   444002    79992  0.1041  0.3920  0.1645  0.1220  0.1090
+C1                  37955   336227    93617  0.1014  0.2885  0.1501  0.1165  0.1078
+glm_background      37953   336313    93619  0.1014  0.2885  0.1501  0.1165  0.1096
+glm_texture         55422   449335    76150  0.1098  0.4212  0.1742  0.1289  0.1178
+glm_combination     64155   546599    67417  0.1050  0.4876  0.1728  0.1246  0.1082
+rank               115432  1029885    16140  0.1008  0.8773  0.1808  0.1225  0.0995
+
+=== H002 PRE-REGISTERED UNCERTAINTY (T16, 10000 resamples) ===
+primary   glm_combination - B1 (k=1, 80 blocks): dF0.5 = +0.0026  95% [-0.0277, +0.0327]  interval contains zero
+secondary glm_background - B1 (k=1, 80 blocks): dF0.5 = -0.0055  95% [-0.0362, +0.0240]  interval contains zero
+secondary glm_texture - B1 (k=1, 80 blocks): dF0.5 = +0.0069  95% [-0.0248, +0.0379]  interval contains zero
+secondary C1 - B1 (k=1, 80 blocks): dF0.5 = -0.0055  95% [-0.0362, +0.0240]  interval contains zero
+secondary B1 - all_ink (k=1, 80 blocks): dF0.5 = -0.0004  95% [-0.0381, +0.0369]  interval contains zero
+secondary rank - B1 (k=1, 80 blocks): dF0.5 = +0.0005  95% [-0.0369, +0.0381]  interval contains zero
+secondary rank - glm_combination (k=1, 80 blocks): dF0.5 = -0.0021  95% [-0.0187, +0.0152]  interval contains zero
+secondary rank - all_ink (k=1, 80 blocks): dF0.5 = +0.0001  95% [-0.0011, +0.0011]  interval contains zero
+primary   glm_combination - B1 (k=2, 24 blocks): dF0.5 = +0.0026  95% [-0.0309, +0.0374]  interval contains zero
+secondary glm_background - B1 (k=2, 24 blocks): dF0.5 = -0.0055  95% [-0.0405, +0.0285]  interval contains zero
+secondary glm_texture - B1 (k=2, 24 blocks): dF0.5 = +0.0069  95% [-0.0264, +0.0422]  interval contains zero
+secondary C1 - B1 (k=2, 24 blocks): dF0.5 = -0.0055  95% [-0.0405, +0.0285]  interval contains zero
+secondary B1 - all_ink (k=2, 24 blocks): dF0.5 = -0.0004  95% [-0.0459, +0.0428]  interval contains zero
+secondary rank - B1 (k=2, 24 blocks): dF0.5 = +0.0005  95% [-0.0430, +0.0464]  interval contains zero
+secondary rank - glm_combination (k=2, 24 blocks): dF0.5 = -0.0021  95% [-0.0199, +0.0158]  interval contains zero
+secondary rank - all_ink (k=2, 24 blocks): dF0.5 = +0.0001  95% [-0.0012, +0.0011]  interval contains zero

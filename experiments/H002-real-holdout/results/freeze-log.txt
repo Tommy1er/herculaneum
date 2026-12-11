@@ -1,0 +1,25 @@
+B1               layers=[24, 41] params={'polarity': 1} threshold=0.34902 tune F0.5=0.4455
+C1               layers=[30, 35] params={'sigma': 8.0, 'polarity': 1} threshold=0.0211342 tune F0.5=0.3487
+glm_background   layers=[30, 35] params={'sigma_background': 8.0, 'ink_scale': 0.12, 'polarity': 1} threshold=0.176592 tune F0.5=0.3487
+glm_texture      layers=[24, 41] params={'sigma': 2.0, 'scale': 0.1} threshold=0.205229 tune F0.5=0.4175
+glm_combination  layers=[24, 41] params={'sigma_background': 6.0, 'ink_scale': 0.12, 'sigma': 2.0, 'scale': 0.02, 'polarity': 1} threshold=0.498612 tune F0.5=0.4183
+rank             layers=[30, 35] params={'size': 9, 'polarity': -1} threshold=0.2125 tune F0.5=0.3138
+frozen selection written to experiments/H002-real-holdout/results/frozen.json; commit it before `evaluate`.
+elapsed_seconds=261
+
+=== Environment (scripts/check_env.py) ===
+=== HERCULANUM — environment check ===
+OS        : Linux-6.18.65-x86_64-with-glibc2.39
+CPU       : Intel(R) Xeon(R) CPU @ 2.30GHz (2 threads)
+OK RAM     : 7.8 GB
+OK Disk    : 83.8 GB free (want >= 20)
+OK Python  : 3.12.16 (/home/antigravity/Tommy1er/herculaneum/.venv/bin/python)
+OK Git     : git version 2.56.1
+OK numpy         : 2.5.5
+OK scipy         : 1.18.1
+OK scikit-image  : 0.26.0
+OK tifffile      : 2026.11.26
+OK zarr          : 2.18.7
+OK pytest        : 9.2.0
+GPU       : local GPU not used (CPU only); use Colab/Kaggle for GPU work
+=== 0 problem(s) ===

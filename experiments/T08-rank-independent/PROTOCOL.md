@@ -48,8 +48,8 @@ Famille fonctionnelle distincte (ordre/rang vs linéaire/intensité). Aucun scor
 Enregistrement additif dans `engine.METHODS` : `"rank": (rank_score, rank_context_radius)` avec `from .rank_method import rank_context_radius, rank_score` (ne modifie aucune méthode existante).
 
 ## 10. Vérification exécutée et limites
-- Tests unitaires midrank : **8/8** (`tests/test_rank_method.py`).
-- **Chaîne synthétique exécutée** (10 déc.) : `freeze → evaluate → uncertainty` avec rank intégré au moteur réel. rank sélectionné (s=15, polarité −1), présent dans `scores`, comptes par tuile = totaux globaux, 6 analyses d'incertitude (primaire GLM–B1 + secondaires rank). Voir `SYNTHETIC-VERIFY.md`.
+- Tests unitaires midrank : **12 exécutions (9 fonctions de test, dont une paramétrée 4 fois)** (`tests/test_rank_method.py`).
+- **Chaîne synthétique exécutée** (10 déc.) : `freeze → evaluate → uncertainty` avec rank intégré au moteur réel. rank sélectionné (s=15, polarité −1), présent dans `scores`, comptes par tuile = totaux globaux ; chaîne complète : **16 analyses d'incertitude** (8 comparaisons × 2 tailles de blocs), après un premier test réduit à **6 analyses**. Voir `SYNTHETIC-VERIFY.md`.
 - **Aucun score de test réel** ; aucune évaluation H002 ; aucun intervalle réel. Le test synthétique vérifie l'**intégration**, pas la performance (sur traits synthétiques larges, rank sous-performe B1/GLM — attendu : rank détecte les anomalies locales fines). Le tableau `results/` viendra après le gel H002 et le test unique.
 
 — AURA

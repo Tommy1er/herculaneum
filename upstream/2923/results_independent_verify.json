@@ -1,0 +1,62 @@
+{
+  "kind": "independent_verification_AURA",
+  "source": "https://data.aws.ash2txt.org/samples/PHercParis4/segments/20260623143441-w038-045/mesh/intermediate",
+  "transformation": "F[1:595, 1:2318][::-1, ::-1]",
+  "flattened_shape": [
+    596,
+    2319,
+    3
+  ],
+  "normalized_shape": [
+    594,
+    2317,
+    3
+  ],
+  "common_valid_3d": 1249927,
+  "bit_identical_pct": 87.6471,
+  "within_0_01_pct": 100.0,
+  "max_diff_voxel": 0.003596,
+  "median_diff_voxel": 0.0,
+  "lost_vertices": 20811,
+  "gained_vertices": 0,
+  "stripe_columns_ge100": 43,
+  "lost_in_stripe_columns": 20514,
+  "lost_in_stripe_pct": 98.5729,
+  "stripe_columns_first_last": [
+    1168,
+    2036
+  ],
+  "median_column_spacing": 21.0,
+  "seam_alpha_x": {
+    "1167": {
+      "valid_rows": 566,
+      "median_alpha_x": 0.0,
+      "moved_gt_1e-4": 34
+    },
+    "1168": {
+      "valid_rows": 80,
+      "median_alpha_x": 0.00012540721763388028,
+      "moved_gt_1e-4": 80
+    },
+    "1169": {
+      "valid_rows": 566,
+      "median_alpha_x": -0.0001276051810935388,
+      "moved_gt_1e-4": 566
+    },
+    "1170": {
+      "valid_rows": 566,
+      "median_alpha_x": 0.0,
+      "moved_gt_1e-4": 23
+    }
+  },
+  "self_checks": {
+    "common_valid": true,
+    "bit_identical_87_65": true,
+    "max_0_0036": true,
+    "lost_20811": true,
+    "gained_0": true,
+    "stripes_43": true,
+    "lost_in_stripes_20514": true
+  },
+  "all_checks_pass": true
+}
