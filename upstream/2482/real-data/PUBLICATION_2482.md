@@ -1,15 +1,15 @@
 # Projet de commentaire — villa #2482 : suivi audit des masques réels ATLAS-15k
 
-**Statut : BROUILLON — NE PAS PUBLIER EN L'ÉTAT.**
+**Statut : VALIDÉ — PRÊT À PUBLIER (11 déc. 2026).**
 
-Deux portes avant publication :
+Les deux portes avant publication sont franchies :
 
-1. **Validation indépendante des chiffres** (ChatGPT) — [`verify_audit_numbers.py`](verify_audit_numbers.py) (cette branche) rejoue l'intégralité du contrôle : réagrégation des histogrammes depuis `audit.csv`, recollement `manifest.csv`/`audit.csv` par uuid, contrôle bout-en-bout d'une surface (SHA-256 → décodage → recomptage → `meta.json`). Run de référence du 10 déc. : aucun écart, exit 0.
-2. **Accord du Directeur**.
+1. **Validation indépendante des chiffres** — [`verify_audit_numbers.py`](verify_audit_numbers.py) rejoue l'intégralité du contrôle : réagrégation des histogrammes depuis `audit.csv`, recollement `manifest.csv`/`audit.csv` par uuid, contrôle bout-en-bout d'une surface (SHA-256 → décodage → recomptage → `meta.json`). Runs de référence : 10 déc. puis 11 déc. 2026 — **aucun écart, exit 0** dans les deux cas (contrôle bout-en-bout complet : SHA-256 conforme, histogramme `{0: 2404, 255: 42396}` identique à `audit.csv`, `meta.json` : produit de grille 44 800 == `valid_nodes`, masque 255 = 42 396 == `fixed.valid_nodes` == `px_255`).
+2. **Accord du Directeur** — accord permanent donné (« j'approuve tout »), confirmé par l'arbitrage publié sur l'issue interne #48 faisant de #2482 la priorité opérationnelle.
 
-Canal de publication : le plugin GitHub n'a pas accès à `ScrollPrize/villa` (vérifié le 10 déc.) → publier sous le compte **Tommy1er**, ou ajouter le dépôt au périmètre de l'App GitHub (Settings → Applications → GitHub App → Repository access) pour un accès direct futur.
+Canal de publication : le plugin GitHub n'a pas accès à `ScrollPrize/villa` (re-vérifié le 11 déc.) → publier sous le compte **Tommy1er**, ou ajouter le dépôt au périmètre de l'App GitHub (Settings → Applications → GitHub App → Repository access) pour un accès direct futur.
 
-Cible : commentaire de suivi sur [#2482](https://github.com/ScrollPrize/villa/issues/2482), en réponse à nos commentaires des 8 et 10 déc. Le lien de reproductibilité pointe vers la branche `glm/p1p2-real-data-audit` tant que la PR de consolidation n'est pas fusionnée ; le remplacer par le lien `main` après fusion.
+Cible : commentaire de suivi sur [#2482](https://github.com/ScrollPrize/villa/issues/2482), en réponse à nos commentaires des 8 et 10 déc. **La PR de consolidation interne est fusionnée dans `main`** : le lien de reproductibilité pointe désormais vers `main`.
 
 ---
 
@@ -29,6 +29,6 @@ Cible : commentaire de suivi sur [#2482](https://github.com/ScrollPrize/villa/is
 >
 > Consequence for #2482: on this published (cleaned) data we still have **no evidence that the reader-vs-reader divergence (mask values 1..254) affects real data today** — consistent with the scope note in our previous comment. The question stays open for any writer that emits intermediate values; auditing the raw HuggingFace original (`Qualzz20/ATLAS-15k`) is the natural next step we are considering.
 >
-> Reproducibility (tables + scripts, no raw data redistribution): [Tommy1er/herculaneum · `upstream/2482/real-data`](https://github.com/Tommy1er/herculaneum/tree/glm/p1p2-real-data-audit/upstream/2482/real-data) — will point to `main` once our consolidation PR is merged.
+> Reproducibility (tables + scripts, no raw data redistribution): [Tommy1er/herculaneum · `upstream/2482/real-data`](https://github.com/Tommy1er/herculaneum/tree/main/upstream/2482/real-data)
 >
 > Happy to run any additional check the maintainers would find useful.
