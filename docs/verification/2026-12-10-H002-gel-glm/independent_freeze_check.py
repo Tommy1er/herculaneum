@@ -78,6 +78,18 @@ for r in rows:
     m = r["method"]
     if m not in sel or r["tune_f05"] > sel[m]["tune_f05"]: sel[m] = r
 report["selected_equal"] = {m: sel[m]["order"] == frozen["selected"][m]["order"] for m in sel}
+# frozen.json keeps F0.5 rounded to 6 decimals, so a rival within 1e-6 of the
+# winner could hide a full-precision tie; list any such rival per method
+report["selection_near_ties"] = [
+    (r["method"], r["order"]) for r in rows
+    if r["order"] != frozen["selected"][r["method"]]["order"]
+    and abs(r["tune_f05"] - frozen["selected"][r["method"]]["tune_f05"]) <= 1e-6]
+def select_full(items):
+    """engine.freeze rule: full precision, first candidate in order wins ties within 1e-12"""
+    best = {}
+    for order, m, f in items:
+        if m not in best or f > best[m][1] + 1e-12: best[m] = (order, f)
+    return {m: v[0] for m, v in best.items()}
 
 # ---- 4. full recomputation on a synthetic window: independent vs engine ---
 def layer01(vol, L):
@@ -145,7 +157,8 @@ if len(sys.argv) > 4:
     for (m, L, p), r in zip(cands, rows):
         if L not in cache: cache[L] = layer01(vol, L)
         f, t = best_f05(score(m, cache[L], p)[emask], yv)
-        diffs.append({"order": r["order"], "method": m, "mine_f05": round(f, 6), "frozen_f05": r["tune_f05"],
+        diffs.append({"order": r["order"], "method": m, "mine_f05": round(f, 6), "mine_f05_full": f,
+                      "frozen_f05": r["tune_f05"],
                       "df05": abs(round(f, 6) - r["tune_f05"]), "dthr": abs(t - r["threshold"])})
         print(f"[{len(diffs)}/{len(rows)}] {m} {L} dF05={diffs[-1]['df05']:.2g} "
               f"t={time.time() - t0:.0f}s", file=sys.stderr, flush=True)
@@ -154,10 +167,8 @@ if len(sys.argv) > 4:
     report["real_max_abs_df05"] = max(d["df05"] for d in diffs)
     report["real_max_abs_dthreshold"] = max(d["dthr"] for d in diffs)
     report["real_worst_rows"] = sorted(diffs, key=lambda d: -d["df05"])[:5]
-    sel_mine = {}
-    for d in diffs:
-        if d["method"] not in sel_mine or d["mine_f05"] > sel_mine[d["method"]]["mine_f05"]: sel_mine[d["method"]] = d
-    report["real_selected_equal"] = {m: sel_mine[m]["order"] == frozen["selected"][m]["order"] for m in sel_mine}
+    sel_mine = select_full([(d["order"], d["method"], d["mine_f05_full"]) for d in diffs])
+    report["real_selected_equal"] = {m: sel_mine[m] == frozen["selected"][m]["order"] for m in sel_mine}
     # save the independent result now, so it survives if the engine step is killed
     report["real_engine_rows_equal_frozen"] = "not run yet"
     json.dump(report, open(out_path, "w"), indent=2, default=str)
@@ -171,6 +182,8 @@ if len(sys.argv) > 4:
     report["real_engine_rows_equal_frozen"] = [
         (a["threshold"], a["tune_f05"]) for a in ref["all_candidates_in_order"]] == [
         (b["threshold"], b["tune_f05"]) for b in rows]
+    report["real_engine_selected_equal"] = {
+        m: ref["selected"][m]["order"] == frozen["selected"][m]["order"] for m in frozen["selected"]}
     report["numpy"], report["scipy"] = np.__version__, __import__("scipy").__version__
     json.dump(report, open(out_path, "w"), indent=2, default=str)
     print(json.dumps(report, indent=2, default=str))
@@ -216,6 +229,8 @@ report["synthetic_max_abs_df05"] = max(d["df05"] for d in diffs)
 report["synthetic_max_abs_dthreshold"] = max(d["dthr"] for d in diffs)
 report["synthetic_rows_compared"] = len(diffs)
 report["synthetic_worst_rows"] = sorted(diffs, key=lambda d: -d["df05"])[:3]
+sel_syn = select_full([(r["order"], r["method"], f) for (f, t), r in zip(mine, ref["all_candidates_in_order"])])
+report["synthetic_selected_equal"] = {m: sel_syn[m] == ref["selected"][m]["order"] for m in sel_syn}
 # leakage: flip every non-tuning label, engine must give same selection
 ink2 = ink.copy(); ink2[~tmask] = ~ink2[~tmask]
 np.savez(tmpd, volume=vol, ink=ink2.astype(np.uint8), supervision=sup.astype(np.uint8))

@@ -21,6 +21,8 @@ python docs/verification/2026-12-10-H002-gel-glm/independent_freeze_check.py . f
 | Découpage à la forme réelle 2048×3072, code indépendant | `tune_rects` et `test_rects` identiques à `frozen.json` (272 / 80 tuiles, 256 px entre réglage et test) ✓ |
 | Grille développée indépendamment | 76 candidats, même ordre, mêmes paramètres ✓ |
 | Règle de sélection réappliquée sur les 76 lignes | les 6 méthodes retenues sont les bonnes ✓ |
+| Aucun rival à moins de 1e-6 du gagnant (les F0.5 de `frozen.json` sont arrondies à 6 décimales) | aucun : la sélection sur les valeurs arrondies est sans ambiguïté ✓ |
+| Sélection recalculée en pleine précision sur la fenêtre synthétique, règle du moteur (premier candidat gagnant à 1e-12 près) | 6/6 identiques au moteur ✓ |
 | **Recalcul complet des 76 lignes sur une fenêtre synthétique** (65×1024×1536, config H002 exacte) : code indépendant contre `engine.freeze` | écart maximal **0** sur F0.5 et **0** sur les seuils, 76/76 lignes ✓ |
 | Étiquettes hors réglage toutes inversées, moteur relancé | 76 lignes identiques ✓ (le gel ne lit pas le test) |
 | Cohérence interne des lignes réelles (voir §2) | 10 paires sur 10 cohérentes à 1e-9 près ✓ |
@@ -62,3 +64,13 @@ python -I docs/verification/2026-12-10-H002-gel-glm/independent_freeze_check.py 
 Il faut lui passer l'archive `*_tune_only.npz` : toute étiquette hors zone de réglage y est effacée, donc aucune étiquette du test n'est lue. Le moteur est aussi relancé sur cette archive et doit redonner exactement `frozen.json`, ce qui prouve en plus sur les vraies données que le gel ne dépend pas du test.
 
 Essai à taille réelle (65 × 2048 × 3072) sur une fenêtre synthétique, gel calculé sur l'archive complète puis contrôle sur l'archive « réglage seul » : 76/76 lignes identiques (écart F0.5 et seuil = 0), 6/6 sélections identiques, moteur identique. Durée : environ 8 min sur 2 cœurs, RAM < 3 Go. Ce calcul sur les vraies données est demandé à Antigravity, qui a accès à Hugging Face.
+
+## Mise à jour (11 déc.) — sélection en pleine précision
+
+La relecture Codex de #37 a relevé que le mode données réelles choisissait le meilleur candidat sur la F0.5 **arrondie** à 6 décimales, alors que `engine.freeze` choisit en pleine précision (premier candidat gagnant, tolérance 1e-12). Deux candidats proches pouvaient donc être départagés autrement. Correction :
+
+- le mode données réelles garde la F0.5 en pleine précision (`mine_f05_full`) et applique exactement la règle du moteur ;
+- il compare aussi la sélection du moteur relancé à celle de `frozen.json` (`real_engine_selected_equal`) ;
+- le contrôle sans données signale tout rival à moins de 1e-6 du gagnant (`selection_near_ties`), seul cas où l'arrondi de `frozen.json` pourrait cacher une égalité.
+
+`selection_near_ties` est vide pour le gel H002 : le résultat publié dans `report_real.json` (sélections 6/6 identiques) reste donc valable tel quel.
