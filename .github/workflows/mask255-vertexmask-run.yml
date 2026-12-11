@@ -1,0 +1,78 @@
+name: mask255-vertexmask-run
+on:
+  push:
+    branches: [ "aura/mask255-vertexmask-run" ]
+jobs:
+  matrix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - tag: base
+            sha: 2448d492f88da02415791a8c689cc06309d0550d
+          - tag: mask255
+            sha: e6fde23a61c42647f173fd896dc38d7236ddd3bc
+    steps:
+      - name: Checkout villa @ ${{ matrix.tag }}
+        uses: actions/checkout@v4
+        with:
+          repository: daskaersan/villa
+          ref: ${{ matrix.sha }}
+          path: villa
+      - name: Checkout paquet de test (Adam/AURA)
+        uses: actions/checkout@v4
+        with:
+          repository: Tommy1er/herculaneum
+          ref: adam/mask255-vertexmask-test
+          path: testpkg
+      - name: Install build deps (minimal-build)
+        env:
+          AGENTS_ALLOW_INSTALL: '1'
+        run: bash villa/volume-cartographer/scripts/install_build_deps.sh minimal-build
+      - name: Greffer le test (cible autonome, hors benchmarks/GUI)
+        run: |
+          cp testpkg/upstream/mask-255-vertexmask/vertexmask_matrix.cpp villa/volume-cartographer/vertexmask_matrix.cpp
+          cat testpkg/upstream/mask-255-vertexmask/CMAKE-SNIPPET.txt >> villa/volume-cartographer/CMakeLists.txt
+          tail -5 villa/volume-cartographer/CMakeLists.txt
+      - name: Configure (QuickBuild, sans apps GUI)
+        working-directory: villa/volume-cartographer
+        run: |
+          cmake -S . -B build/vm -G Ninja \
+            -DCMAKE_BUILD_TYPE=QuickBuild \
+            -DVC_QUICKBUILD_OPT_LEVEL=0 \
+            -DVC_TESTING=OFF -DVC_BUILD_APPS=OFF -DVC_BUILD_FLATBOI=OFF
+      - name: Build vertexmask_matrix
+        working-directory: villa/volume-cartographer
+        run: cmake --build build/vm --target vertexmask_matrix --parallel 4
+      - name: Run matrice
+        working-directory: villa/volume-cartographer
+        run: |
+          BIN=$(find build/vm -name vertexmask_matrix -type f | head -1)
+          echo "BIN=$BIN"
+          "$BIN" /tmp/out_${{ matrix.tag }} > matrix_${{ matrix.tag }}.json
+          echo "=== apercu matrix_${{ matrix.tag }}.json ==="
+          head -c 1200 matrix_${{ matrix.tag }}.json
+      - name: Valider (30 cases, aucune erreur)
+        working-directory: villa/volume-cartographer
+        env:
+          TAG: ${{ matrix.tag }}
+        run: |
+          python3 - <<'PY'
+          import json, os, sys
+          tag = os.environ["TAG"]
+          d = json.load(open(f"matrix_{tag}.json"))
+          errs = [e for e in d if e.get("error") or e.get("load_error")]
+          print(f"cases={len(d)} (attendu 30) ; erreurs={len(errs)}")
+          for e in errs[:5]:
+              print("  ERREUR:", e.get("dtype"), e.get("mask_scale"), e.get("probe_value"), e.get("error") or e.get("load_error"))
+          assert len(d) == 30, "nombre de cases != 30"
+          assert not errs, "des cases portent error/load_error"
+          print("VALIDATION_OK")
+          PY
+      - name: Upload matrice
+        uses: actions/upload-artifact@v4
+        with:
+          name: matrix-${{ matrix.tag }}
+          path: villa/volume-cartographer/matrix_${{ matrix.tag }}.json
