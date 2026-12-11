@@ -7,7 +7,7 @@
 #
 # Usage: run.sh /path/to/villa-base-build /path/to/villa-mask255-build [outdir]
 set -euo pipefail
-BASE_BUILD="募集资金""$1"
+BASE_BUILD="$1"
 MASK_BUILD="$2"
 OUT="$(pwd)"
 if [ "$#" -ge 3 ]; then OUT="$3"; fi
