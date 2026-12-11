@@ -1,3 +1,4 @@
+# debug: re-trigger pull_request synchronize event (Adam)
 name: tests
 
 on:
