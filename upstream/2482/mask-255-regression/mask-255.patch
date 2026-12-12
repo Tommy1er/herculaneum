@@ -1,0 +1,239 @@
+diff --git a/dinovol/dinovol_2/eval/render_surface_embeddings.py b/dinovol/dinovol_2/eval/render_surface_embeddings.py
+index 766b0f0..1ff0ee3 100644
+--- a/dinovol/dinovol_2/eval/render_surface_embeddings.py
++++ b/dinovol/dinovol_2/eval/render_surface_embeddings.py
+@@ -61,8 +61,8 @@ def load_tifxyz(path: Path):
+     x, y, z = (tifffile.imread(path / f"{a}.tif").astype(np.float32) for a in "xyz")
+     valid = np.isfinite(x) & np.isfinite(y) & np.isfinite(z) & (x != -1) & (y != -1) & (z != -1)
+     mask = path / "mask.tif"
+-    if mask.exists():
+-        valid &= tifffile.imread(mask) > 0
++    if mask.exists():  # values below 255 invalidate (lasagna/tifxyz_format.md), as in vc_reader
++        valid &= tifffile.imread(mask) >= 255
+     return np.stack([z, y, x], -1), valid, json.loads((path / "meta.json").read_text())
+ 
+ 
+diff --git a/dinovol/dinovol_2/tests/test_render_surface_embeddings.py b/dinovol/dinovol_2/tests/test_render_surface_embeddings.py
+new file mode 100644
+index 0000000..c8edc12
+--- /dev/null
++++ b/dinovol/dinovol_2/tests/test_render_surface_embeddings.py
+@@ -0,0 +1,35 @@
++import json
++from pathlib import Path
++import tempfile
++import unittest
++
++import numpy as np
++import tifffile
++
++from dinovol_2.eval.render_surface_embeddings import load_tifxyz
++
++
++class LoadTifxyzTests(unittest.TestCase):
++    def test_mask_keeps_only_255_and_above(self):
++        # lasagna/tifxyz_format.md: mask values >= 255 keep a vertex, values < 255 invalidate it (#2482).
++        for dtype in (np.uint8, np.uint16, np.float32):
++            with self.subTest(dtype=dtype.__name__), tempfile.TemporaryDirectory() as tmp:
++                path = Path(tmp)
++                (path / "meta.json").write_text(json.dumps({"scale": [1.0, 1.0]}))
++                for axis in "xyz":
++                    tifffile.imwrite(path / f"{axis}.tif", np.ones((6, 6), np.float32))
++                mask = np.full((6, 6), 255, dtype)
++                for i, value in enumerate([0, 1, 128, 254]):
++                    mask[i, i] = value
++                mask[5, 5] = 1000 if dtype != np.uint8 else 255
++                tifffile.imwrite(path / "mask.tif", mask)
++
++                _, valid, _ = load_tifxyz(path)
++
++                self.assertFalse(valid[[0, 1, 2, 3], [0, 1, 2, 3]].any())
++                self.assertEqual(int(valid.sum()), 6 * 6 - 4)
++                self.assertTrue(valid[5, 5])
++
++
++if __name__ == "__main__":
++    unittest.main()
+diff --git a/lasagna/tifxyz_format.md b/lasagna/tifxyz_format.md
+index 4cffa21..1e364d4 100644
+--- a/lasagna/tifxyz_format.md
++++ b/lasagna/tifxyz_format.md
+@@ -81,7 +81,7 @@ Implications:
+ If `mask.tif` exists and is not explicitly ignored by the caller, it further invalidates vertices.
+ 
+ - Conceptually, `mask.tif` is a “validity mask”. Values >= 255 are treated as “keep”; values < 255 invalidate.
+-- Only **channel 0** is considered for validity. If the TIFF is multi-channel, channel 0 of each pixel is the validity value.
++- The mask is one sample per pixel. A multi-page `mask.tif` uses page 0 for validity; later pages are ignored.
+ 
+ Resolution / scaling:
+ 
+@@ -91,7 +91,7 @@ Resolution / scaling:
+ 
+ Note:
+ 
+-- Non-integer scaling is ignored by the loader (mask may effectively be skipped).
++- A mask whose size is not an integer multiple of the grid in both axes is an error: the surface fails to load.
+ 
+ ## 5. Metadata (`meta.json`)
+ 
+diff --git a/spiral-fitting/tests/test_tifxyz_mask.py b/spiral-fitting/tests/test_tifxyz_mask.py
+new file mode 100644
+index 0000000..9e0ec94
+--- /dev/null
++++ b/spiral-fitting/tests/test_tifxyz_mask.py
+@@ -0,0 +1,34 @@
++"""mask.tif validity in load_tifxyz (#2482)."""
++from __future__ import annotations
++
++import json
++import sys
++from pathlib import Path
++
++import numpy as np
++import pytest
++from PIL import Image
++
++sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
++
++from tifxyz import load_tifxyz  # noqa: E402
++
++
++@pytest.mark.parametrize('dtype', [np.uint8, np.uint16, np.float32])
++def test_mask_keeps_only_255_and_above(tmp_path, dtype):
++    # lasagna/tifxyz_format.md: mask values >= 255 keep a vertex, values < 255 invalidate it.
++    (tmp_path / 'meta.json').write_text(json.dumps({'format': 'tifxyz', 'scale': [1.0, 1.0]}))
++    for coordinate in 'zyx':
++        Image.fromarray(np.ones((6, 6), np.float32)).save(tmp_path / f'{coordinate}.tif')
++    mask = np.full((6, 6), 255, dtype)
++    for i, value in enumerate([0, 1, 128, 254]):
++        mask[i, i] = value
++    mask[5, 5] = 1000 if dtype != np.uint8 else 255
++    Image.fromarray(mask).save(tmp_path / 'mask.tif')
++
++    patch = load_tifxyz(tmp_path)
++
++    valid = patch.valid_vertex_mask.numpy()
++    assert not valid[[0, 1, 2, 3], [0, 1, 2, 3]].any()
++    assert valid.sum() == 6 * 6 - 4 and valid[5, 5]
++    assert (patch.zyxs.numpy()[~valid] == -1).all()
+diff --git a/spiral-fitting/tifxyz.py b/spiral-fitting/tifxyz.py
+index 09f2edb..69285c1 100644
+--- a/spiral-fitting/tifxyz.py
++++ b/spiral-fitting/tifxyz.py
+@@ -195,9 +195,11 @@ def load_tifxyz(path):
+         erosion_cells_override = metadata.get('spiral_patch_erode_cells')
+     z_np = np.array(Image.open(f'{path}/z.tif'))
+ 
+-    # Some patches mark invalid vertices via mask.tif (mask == 0) rather than the -1 sentinel in
+-    # x/y/z, so masked-out vertices can carry real coordinates. Force those to -1 so the standard
+-    # validity logic (zyxs != -1) is correct. Patches without mask.tif are unaffected.
++    # Some patches mark invalid vertices via mask.tif rather than the -1 sentinel in x/y/z, so
++    # masked-out vertices can carry real coordinates. Force those to -1 so the standard validity
++    # logic (zyxs != -1) is correct. A mask value below 255 invalidates, the tifxyz rule
++    # (lasagna/tifxyz_format.md) that vc_reader and vc_object_store share (#2482). Patches
++    # without mask.tif are unaffected.
+     mask_path = f'{path}/mask.tif'
+     mask = None
+     if os.path.exists(mask_path):
+@@ -209,7 +211,7 @@ def load_tifxyz(path):
+     x_np = np.array(Image.open(f'{path}/x.tif'))
+     zyxs_np = np.stack([z_np, y_np, x_np], axis=-1)
+     if mask is not None:
+-        zyxs_np[mask == 0] = -1.0
++        zyxs_np[~(mask >= 255)] = -1.0
+ 
+     zyxs = torch.from_numpy(zyxs_np).to(torch.float32)
+ 
+diff --git a/vc_reader/src/cpp/tifxyz/tifxyz.cpp b/vc_reader/src/cpp/tifxyz/tifxyz.cpp
+index 72d3f90..4478f49 100644
+--- a/vc_reader/src/cpp/tifxyz/tifxyz.cpp
++++ b/vc_reader/src/cpp/tifxyz/tifxyz.cpp
+@@ -104,7 +104,8 @@ MaskGrid maskGridOf(sources::SourceReader& mask, std::int64_t rows, std::int64_t
+     return {height / rows, width / cols, shape.size() == 3};
+ }
+ // Clears `valid` of the vertices in the window (rows x cols from grid row r0, column c0) whose
+-// mask block has a zero pixel.
++// mask block has a pixel below 255, the tifxyz rule (lasagna/tifxyz_format.md) that VC's
++// writers (0 / 255) and vc_object_store's validityFromMask share.
+ void applyMask(sources::SourceReader& mask, const MaskGrid& g, std::int64_t r0, std::int64_t c0, std::int64_t rows, std::int64_t cols, std::uint8_t* valid)
+ {
+     std::vector<std::int64_t> start{r0 * g.factorY, c0 * g.factorX}, size{rows * g.factorY, cols * g.factorX};
+@@ -113,12 +114,13 @@ void applyMask(sources::SourceReader& mask, const MaskGrid& g, std::int64_t r0,
+         size.insert(size.begin(), 1);
+     }
+     const auto stored = mask.read(start, size);
+-    const auto item = stored.itemsize();
++    const auto type = elementOf(stored.dtype);
++    const auto item = type.itemsize;
+     const auto height = rows * g.factorY, width = cols * g.factorX;
+     for (std::int64_t y = 0; y < height; ++y)
+         for (std::int64_t x = 0; x < width; ++x) {
+             const auto* p = stored.data.get() + (std::size_t(y) * std::size_t(width) + std::size_t(x)) * item;
+-            if (std::all_of(p, p + item, [](std::uint8_t b) { return b == 0; })) valid[std::size_t(y / g.factorY) * std::size_t(cols) + std::size_t(x / g.factorX)] = 0;
++            if (!(type.load(p) >= 255.0)) valid[std::size_t(y / g.factorY) * std::size_t(cols) + std::size_t(x / g.factorX)] = 0;
+         }
+ }
+ // A block's values as floats, every `stride`th output.
+diff --git a/vc_reader/tests/test_surface.py b/vc_reader/tests/test_surface.py
+index 38ee7ec..1e8be2a 100644
+--- a/vc_reader/tests/test_surface.py
++++ b/vc_reader/tests/test_surface.py
+@@ -251,7 +251,7 @@ class SurfaceTests(unittest.TestCase):
+         root=self.root/'surface';root.mkdir()
+         for axis,values in zip('xyz',self.xyz):tifffile.imwrite(root/(axis+'.tif'),values)
+         (root/'meta.json').write_text(json.dumps({'scale':[.5,.25]}))
+-        mask=np.ones((8,9),np.uint8);mask[3,3]=0;tifffile.imwrite(root/'mask.tif',mask)
++        mask=np.full((8,9),255,np.uint8);mask[3,3]=0;tifffile.imwrite(root/'mask.tif',mask)
+         surf=self.surface.replace(geometry=Storage(str(root),'tifxyz'),axes=('y','x'),pixel_to_uv=None)
+         for backend in ('cpu',):
+             with open_sample(self.reference,backend=backend) as reader:
+diff --git a/vc_reader/tests/test_tifxyz.py b/vc_reader/tests/test_tifxyz.py
+index 5809e63..d151acd 100644
+--- a/vc_reader/tests/test_tifxyz.py
++++ b/vc_reader/tests/test_tifxyz.py
+@@ -46,7 +46,7 @@ def test_reads_other_writers_and_mask(tmp_path):
+     grid = _grid(40, 40)
+     for axis, name in enumerate('xyz'):
+         tifffile.imwrite(path / f'{name}.tif', grid[..., axis], tile=(16, 16), compression='zlib')
+-    mask = np.ones((40, 40), np.uint8)
++    mask = np.full((40, 40), 255, np.uint8)
+     mask[3, 4] = 0
+     tifffile.imwrite(path / 'mask.tif', mask)
+     (path / 'meta.json').write_text(json.dumps({'uuid': 'u', 'scale': [1, 1], 'bbox': [[-1, -1, -1], [-1, -1, -1]]}))
+@@ -55,7 +55,8 @@ def test_reads_other_writers_and_mask(tmp_path):
+     assert (surface.xyz[3, 4] == -1).all()
+     assert surface.bbox[0] == grid[..., 0].min()
+     assert tifxyz.read(path, mask=False).valid.all()
+-    pages = np.ones((2, 40, 40), np.uint8)
++    pages = np.full((2, 40, 40), 255, np.uint8)
++    pages[1] = 0  # only page 0 is validity
+     pages[0, 7, 8] = 0
+     tifffile.imwrite(path / 'mask.tif', pages)
+     assert tifxyz.read(path).valid.sum() == 1599 and not tifxyz.read(path).valid[7, 8]
+@@ -68,6 +69,26 @@ def test_reads_other_writers_and_mask(tmp_path):
+         tifxyz.read(path)
+ 
+ 
++@pytest.mark.parametrize('dtype', [np.uint8, np.uint16, np.float32])
++def test_mask_keeps_only_255_and_above(tmp_path, dtype):
++    # lasagna/tifxyz_format.md: mask values >= 255 keep a vertex, values < 255 invalidate it (#2482).
++    path = tmp_path / 's'
++    path.mkdir()
++    grid = _grid(12, 12)
++    for axis, name in enumerate('xyz'):
++        tifffile.imwrite(path / f'{name}.tif', grid[..., axis])
++    (path / 'meta.json').write_text(json.dumps({'uuid': 'u', 'scale': [1, 1], 'bbox': [[-1, -1, -1], [-1, -1, -1]]}))
++    mask = np.full((12, 12), 255, dtype)
++    for i, value in enumerate([0, 1, 128, 254]):
++        mask[i, i] = value
++    mask[5, 5] = 1000 if dtype != np.uint8 else 255
++    tifffile.imwrite(path / 'mask.tif', mask)
++    valid = tifxyz.read(path).valid
++    assert not valid[[0, 1, 2, 3], [0, 1, 2, 3]].any()
++    assert valid.sum() == 12 * 12 - 4 and valid[5, 5]
++    assert (tifxyz.read_mask(path, (12, 12)) == valid).all()
++
++
+ def test_list_warns_on_bad_metadata(tmp_path):
+     tifxyz.write(tmp_path / 'good', tifxyz.Surface(_grid(), uuid='g'))
+     tifxyz.write(tmp_path / 'bad', tifxyz.Surface(_grid(), uuid='b'))

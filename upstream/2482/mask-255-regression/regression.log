@@ -1,0 +1,16 @@
+[setup] surface_orientation.py blob identical on both refs (fafb3e938691)
+[1] daskaersan's test (tests/test_tifxyz_mask.py, parametrized uint8/uint16/float32)
+    on villa main (f182f60):   rc=1 -> 3 failed in 1.37s
+    on mask-255  (e6fde23): rc=0 -> 3 passed in 1.44s
+      tests/test_tifxyz_mask.py::test_mask_keeps_only_255_and_above[uint8] PASSED [ 33%]
+      tests/test_tifxyz_mask.py::test_mask_keeps_only_255_and_above[uint16] PASSED [ 66%]
+      tests/test_tifxyz_mask.py::test_mask_keeps_only_255_and_above[float32] PASSED [100%]
+[2] synthetic A/B matrix (values 0/1/128/254/255/1000)
+    uint8: main keeps 35/36, patched keeps 32/36, diverge on values [1, 128, 254] (main==rule0: True, patched==rule255: True)
+    uint16: main keeps 35/36, patched keeps 32/36, diverge on values [1, 128, 254] (main==rule0: True, patched==rule255: True)
+    float32: main keeps 35/36, patched keeps 32/36, diverge on values [1.0, 128.0, 254.0] (main==rule0: True, patched==rule255: True)
+[3] real ATLAS-15k masks: 84 files
+    strictly binary: True | main==patched on all: True | patched==mask>=255: True | pixels 3,922,496 valid 3,605,152
+[4] dinovol load_tifxyz (verbatim extraction, module skipped -> CUDA stack)
+    main keeps 63/64, patched keeps 60/64, diverge on [1, 128, 254]
+[5] verdict: {"daskaersan_test_green_on_mask_255": true, "daskaersan_test_red_on_main": true, "patched_rule_is_ge_255_synthetic": true, "real_masks_unaffected": true, "dinovol_rule_is_ge_255": true, "ALL_GREEN": true}
