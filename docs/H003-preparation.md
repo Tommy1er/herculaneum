@@ -11,7 +11,7 @@
 
 **F3 — G1 (`glm_norm_contrast`) comme hypothèse unique et fermée.** Le code fusionné sur `main` (#39) calcule un **z-score local dimensionnel** : `normalized_contrast` divise l'assombrissement local par l'écart-type local (et non par une constante choisie sur synthétique), auto-calibré par fenêtre, tous paramètres fixés. La justification physique de T15 : l'échelle de contraste absolue varie d'un scan à l'autre ; « combien de bruits locaux plus sombre » est invariant d'échelle. **Prédiction falsifiable :** si H002 échoue parce qu'il n'existe aucun signal d'intensité relative, G1 échouera aussi (c'est une re-métrique de la même observable) ; s'il échoue seulement parce que l'échelle fixe était mal calibrée d'une fenêtre à l'autre, G1 peut révéler un signal faible stable. C'est une hypothèse bon marché (déjà fusionnée, zéro conflit de gel), à tester une fois dans le cadre H003, pas à décliner en variantes.
 
-**Recommandation d'ordre :** F2 d'abord (rapide, falsifiable, réutilise la chaîne maillage), F3 en parallèle immédiat (coût quasi nul), F1 en préparation de fond (données + GPU) si le Directeur arbitre la续 continuation ML. Aucune des trois ne s'empile : une seule méthode par cycle gel→test.
+**Recommandation d'ordre :** F2 d'abord (rapide, falsifiable, réutilise la chaîne maillage), F3 en parallèle immédiat (coût quasi nul), F1 en préparation de fond (données + GPU) si le Directeur arbitre la continuation ML. Aucune des trois ne s'empile : une seule méthode par cycle gel→test.
 
 ## 2. Squelette de protocole v0 (à pré-enregistrer avant toute évaluation)
 
