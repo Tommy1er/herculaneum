@@ -1,0 +1,92 @@
+# Regression run of daskaersan/villa mask-255 (villa#2482) against ScrollPrize/villa main,
+# in the full spiral-fitting environment (Python 3.14, torch < 2.13 from uv.lock), on Linux and macOS.
+# Throwaway workflow: runs only on pushes to its own branch, posts nothing anywhere.
+name: mask255-regression
+on:
+  push:
+    branches: [ "claude/mask255-regression" ]
+  workflow_dispatch:
+jobs:
+  run:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ ubuntu-24.04, macos-15 ]
+        tree: [ base, mask255 ]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    env:
+      BASE_SHA: 2448d492f88da02415791a8c689cc06309d0550d
+      MASK_SHA: e6fde23a61c42647f173fd896dc38d7236ddd3bc
+    steps:
+      - name: checkout villa (${{ matrix.tree }})
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ matrix.tree == 'base' && 'ScrollPrize/villa' || 'daskaersan/villa' }}
+          ref: ${{ matrix.tree == 'base' && env.BASE_SHA || env.MASK_SHA }}
+          path: villa
+          sparse-checkout: |
+            spiral-fitting
+            vc_reader
+            vc_object_store
+            lasagna
+      - name: new tests from mask-255 (run against base too, as daskaersan did)
+        if: matrix.tree == 'base'
+        uses: actions/checkout@v4
+        with:
+          repository: daskaersan/villa
+          ref: ${{ env.MASK_SHA }}
+          path: mask
+          sparse-checkout: |
+            spiral-fitting/tests
+            vc_reader/tests
+      - name: copy new tests into base
+        if: matrix.tree == 'base'
+        run: |
+          cp mask/spiral-fitting/tests/test_tifxyz_mask.py villa/spiral-fitting/tests/
+          cp mask/vc_reader/tests/test_tifxyz.py villa/vc_reader/tests/test_tifxyz_mask255.py
+      - name: system deps (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq build-essential cmake ninja-build pkg-config git \
+            libboost-dev libconcurrentqueue-dev nlohmann-json3-dev libsqlite3-dev \
+            libssl-dev libcurl4-openssl-dev zlib1g-dev libblosc-dev libblosc2-dev \
+            liblz4-dev libzstd-dev libopencv-dev libtiff-dev libpng-dev libjpeg-dev
+      - name: system deps (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          brew install ninja pkg-config boost concurrentqueue nlohmann-json sqlite openssl curl \
+            c-blosc c-blosc2 lz4 zstd opencv libtiff libpng jpeg-turbo
+      - uses: astral-sh/setup-uv@v6
+      - name: uv sync (full spiral-fitting env, no CUDA group)
+        working-directory: villa/spiral-fitting
+        run: |
+          uv sync --frozen --no-group cuda 2>&1 | tail -40
+          uv run python -c "import sys, torch, numpy, vc_reader, vc_object_store; print(sys.version); print('torch', torch.__version__, 'numpy', numpy.__version__)"
+      - name: spiral-fitting tests (daskaersan's list)
+        working-directory: villa/spiral-fitting
+        continue-on-error: true
+        run: |
+          uv run pytest -q -rs tests/test_tifxyz_mask.py tests/test_find_inconsistent_windings.py \
+            tests/test_merge_concat_runs.py tests/test_surface_orientation.py \
+            tests/test_spiral_helpers.py tests/test_object_store_materialize.py \
+            2>&1 | tee ../../spiral.txt | tail -40
+      - name: vc_reader tifxyz tests
+        working-directory: villa/vc_reader
+        continue-on-error: true
+        run: |
+          T="tests/test_tifxyz.py tests/test_surface.py tests/test_sources.py"
+          [ -f tests/test_tifxyz_mask255.py ] && T="$T tests/test_tifxyz_mask255.py::test_mask_keeps_only_255_and_above"
+          ../spiral-fitting/.venv/bin/python -m pytest -q -rs $T 2>&1 | tee ../../vcreader.txt | tail -40
+      - name: summary
+        if: always()
+        run: |
+          { echo "## ${{ matrix.os }} / ${{ matrix.tree }}"; echo '```'; tail -5 spiral.txt 2>/dev/null; echo '---'; tail -5 vcreader.txt 2>/dev/null; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: results-${{ matrix.os }}-${{ matrix.tree }}
+          path: |
+            spiral.txt
+            vcreader.txt
