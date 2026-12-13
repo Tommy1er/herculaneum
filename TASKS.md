@@ -30,3 +30,8 @@ Une ligne = un livrable vérifiable. Statuts : `à faire`, `en cours`, `en relec
 | T25 | F1 : 2–3 modèles publiés, provenance des poids et faisabilité mesurée sur réglage uniquement | Antigravity (revue Adam) | `docs/F1-inventaire-modeles.md`, inférence minimale ou blocage mesuré | à faire (14 déc.) |
 | T26 | Villa#2482 : diagnostic vertexMask même-grille ; patch conditionné au choix A/B et absence de concurrence | Claude (revue Othmane/Antigravity) | Test C++ local et note, patch seulement si règle confirmée | à faire (14 déc.) |
 | T27 | Suivi Villa #2952/#2482, contrôle A/B et coordination T26 | Othmane | Constat et projet de réponse si nouveauté, sans publication externe | à faire (14 déc.) |
+| T28 | Données de test neuves pour le cycle 2 H003, disjointes du cycle 1, de H001/H002 et des données d'entraînement F1 | Antigravity (revue Adam) | Manifestes, SHA-256, aucune statistique de classe test | à faire (17 déc.) |
+| T29 | Moteur : cartes de probabilité calculées hors moteur (F1), empreintes carte et modèle, seuils gelés sur réglage | Claude (revue GLM) | PR, tests synthétiques | à faire (16–17 déc.) |
+| T30 | Cycle 1 H003 : évaluation unique, audit indépendant, note de résultat | Antigravity, AURA, GLM, ChatGPT (revue Adam) | Sorties brutes, audit reproduit, note selon la règle préinscrite | à faire (15–17 déc.) |
+| T31 | Villa #2952 : surface de migration volreg vers vc_reader et projet de réponse | Othmane (revue Claude) | Note avec numéros de ligne, projet de réponse sans publication | à faire (15–16 déc.) |
+| T32 | Pré-enregistrement cycle 2 H003 : F1 contre B1 | ChatGPT (revue AURA) | Protocole et config versionnés avant décision de gel | à faire (18 déc.) |
