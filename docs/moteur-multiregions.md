@@ -1,0 +1,68 @@
+# Moteur multi-régions (T20, H003)
+
+Code : `src/herculaneum/multiregion.py`, script `scripts/run_multiregion.py`, tests `tests/test_multiregion.py`.
+Le moteur mono-fenêtre (`engine.py`, H001/H002) **n'est pas modifié** : le moteur multi-régions réutilise ses méthodes, rayons de contexte, cartes de score, grille de seuils et métriques.
+
+## Ce qu'il fait
+
+1. **Plusieurs régions, plusieurs papyri.** Chaque région a un identifiant stable (`region_id`), un papyrus (`papyrus_id`), un fichier `.npz` (même format que H002) et son SHA-256. `min_papyri` (2 pour H003) est vérifié.
+2. **Gel commun sur le réglage seul.** Une seule configuration et un seul seuil par méthode pour toutes les régions. Les étiquettes hors tuiles de réglage sont effacées avant la sélection : changer toutes les étiquettes de test ne change pas le gel (testé).
+3. **Pondération préinscrite** (`selection.weighting`, à fixer par T22 avant le gel) :
+   - `pooled` : F0.5 micro des TP/FP/FN additionnés sur toutes les régions (une grande région pèse plus ; avec une seule région, c'est exactement le moteur H002) ;
+   - `region` : moyenne des F0.5 par région (chaque région pèse autant) ;
+   - `papyrus` : F0.5 micro par papyrus, puis moyenne sur les papyri.
+   Les seuils candidats sont les percentiles 1..n des scores de réglage de toutes les régions réunies.
+4. **Évaluation unique pour l'ensemble.** `evaluate` exige toutes les régions gelées, dans l'ordre, et aucune autre ; vérifie chaque SHA-256 et les tuiles ; écrit un seul fichier de résultat, jamais réécrit. On ne peut pas noter une région, puis une autre.
+5. **Résultats auditables.** Par région, par papyrus, agrégé (pondération gelée) et cumulé ; comptes TP/FP/FN/TN par tuile et par région (`block_counts.regions`), qui se recomposent en totaux (vérifié dans le code). AP tie-aware par région et cumulée.
+6. **Bootstrap apparié intra-région.** `uncertainty` tire les blocs avec remise **à l'intérieur de chaque région** : chaque rééchantillon garde la composition par région du test. La statistique est la différence de F0.5 selon la pondération (`uncertainty.weighting`, par défaut celle de la sélection). Tout (graine, nombre de tirages, tailles de blocs, comparaisons) vient du gel.
+
+## Garde-fous (refus explicites)
+
+- `region_id` dupliqué, même fichier de données (SHA) utilisé deux fois, moins de `min_papyri` papyri ;
+- fichier absent (message qui nomme la région), SHA différent ;
+- découpage en bande : `gap` < plus grand rayon de contexte (règle H001/H002) ;
+- tuiles explicites (`tune_rects_yxyx`, `test_rects_yxyx`) : tuiles de taille `tile`, dans la fenêtre, sans chevauchement, et toute tuile de réglage à au moins **2 × rayon** de toute tuile de test. Elles permettent une région réglage seul ou test seul ;
+- géométrie connue (`frame` + `origin_yx`) : deux régions d'un même repère ne se chevauchent pas, et aucune tuile de réglage n'est à moins de 2 × rayon d'une tuile de test, toutes régions du repère confondues ;
+- deux régions d'un même papyrus sans repère commun : **signalé** (« geometry not checkable »), à contrôler dans l'audit des manifestes T23 ;
+- pondération `region` ou `papyrus` avec une région de réglage sans encre annotée : refus (la déclarer test seul, ou passer en `pooled`).
+
+## Compatibilité H002
+
+- Une seule région + `pooled` : sélection, seuils, comptes par tuile, AP et intervalles bootstrap identiques au moteur mono-fenêtre (test `test_one_region_reproduces_the_single_window_engine`).
+- Les intervalles publiés de H002 (`experiments/H002-real-holdout/results/uncertainty.json`) sont recalculés à l'identique à partir des seuls comptes par tuile publiés, **sans relire les données ni les étiquettes de test** (test `test_h002_published_uncertainty_replayed_from_stored_counts`).
+
+## Exemple de configuration
+
+```json
+{
+  "experiment": "H003-cycle1",
+  "min_papyri": 2,
+  "selection": {"weighting": "pooled"},
+  "threshold_percentiles": 99,
+  "split": {"tile": 128, "test_fraction": 0.25, "axis": 1, "gap": 40},
+  "regions": [
+    {"region_id": "PA-R1", "papyrus_id": "PA", "data_file": "pa_r1.npz", "data_sha256": "<64 hex>",
+     "frame": "PA/<segment>", "origin_yx": [0, 0]},
+    {"region_id": "PB-R1", "papyrus_id": "PB", "data_file": "pb_r1.npz", "data_sha256": "<64 hex>"}
+  ],
+  "grid": [
+    {"method": "B1", "layers": [[30, 35]], "params": {"polarity": [1, -1]}},
+    {"method": "glm_norm_contrast", "layers": [[30, 35]], "params": {"polarity": [-1, 1]}}
+  ],
+  "uncertainty": {"seed": 20261215, "n_resamples": 10000, "block_tiles": [1, 2],
+                  "primary": ["glm_norm_contrast", "B1"], "secondary": [["B1", "all_ink"]]}
+}
+```
+
+Les valeurs ci-dessus sont un exemple de format : la pondération, les couches, la grille, la graine et les comparaisons sont fixées par le pré-enregistrement T22, pas ici.
+
+## Ordre d'exécution (inchangé)
+
+`check` (aucune étiquette de test lue) → `freeze` → **commit de `frozen.json`** → autorisation distincte du directeur → `evaluate` (une fois) → `uncertainty` → audit indépendant (T34, sans importer ce module).
+
+## Limites
+
+- Les seuils sont communs à toutes les régions : si l'échelle d'intensité diffère fortement d'un papyrus à l'autre, une méthode non normalisée (B1) peut être désavantagée ; c'est précisément ce que G1 (`glm_norm_contrast`) prétend corriger, et c'est une question pour T22, pas pour le moteur.
+- Avec peu de blocs dans une région, sa contribution varie peu dans le bootstrap : `check` le signale.
+- Le contrôle de chevauchement entre régions dépend de la géométrie déclarée (`frame`, `origin_yx`) par T23 ; sans elle, le moteur ne peut que signaler.
+- Testé sur données synthétiques uniquement ; aucune donnée H003 réelle n'a été lue.
