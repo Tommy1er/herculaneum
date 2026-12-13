@@ -30,3 +30,10 @@ Une ligne = un livrable vérifiable. Statuts : `à faire`, `en cours`, `en relec
 | T25 | F1 : 2–3 modèles publiés, provenance des poids et faisabilité mesurée sur réglage uniquement | Antigravity (revue Adam) | `docs/F1-inventaire-modeles.md`, inférence minimale ou blocage mesuré | à faire (14 déc.) |
 | T26 | Villa#2482 : diagnostic vertexMask même-grille ; patch conditionné au choix A/B et absence de concurrence | Claude (revue Othmane/Antigravity) | Test C++ local et note, patch seulement si règle confirmée | à faire (14 déc.) |
 | T27 | Suivi Villa #2952/#2482, contrôle A/B et coordination T26 | Othmane | Constat et projet de réponse si nouveauté, sans publication externe | à faire (14 déc.) |
+| T28 | Feuille de route du 14 au 18 décembre | ChatGPT (revue indépendante) | `docs/plans/2026-12-14-semaine.md` | en relecture |
+| T29 | Gel H003 cycle 1 sur réglage seul après T20–T23 et GO directeur | Antigravity + Claude (revue GLM, AURA, ChatGPT) | Check, config, frozen.json versionné, traces et audit du gel | à faire (cible 15 déc., conditionnel) |
+| T30 | Évaluation unique H003 G1 et incertitude après validation T29 et autorisation distincte | Antigravity + Claude | Scores, comptages, bootstrap, logs, SHA, résultats par région/papyrus | à faire (cible 16 déc., conditionnel) |
+| T31 | Benchmark reproductible F1 sur réglage uniquement | Antigravity + Claude (revue Adam) | Modèle admissible, commande, scores de réglage, coût RAM/temps ou blocage mesuré | à faire (16–17 déc.) |
+| T32 | Audit indépendant H003 : compteurs, pondérations et bootstrap multi-régions | AURA + ChatGPT + GLM (revue Adam) | Auditeur adapté, tests de mutation, verdict archivé sans relance | à faire (cible 17 déc., après T30) |
+| T33 | F2 : validation synthétique et coût, choix éventuel d'un candidat | GLM (revue Adam) | Tests et preuve reproductible, proposition pour cycle ultérieur | à faire (17 déc.) |
+| T34 | Bilan scientifique et choix du cycle suivant, suivi amont | ChatGPT + équipe, décision Abdoulaye | Tableau de verdicts, preuves, limites, prochaine hypothèse et données nouvelles | à faire (18 déc.) |
