@@ -16,7 +16,10 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: ${{ startsWith(matrix.os, 'macos') && 300 || 90 }}
     env:
-      CMAKE_BUILD_PARALLEL_LEVEL: 4
+      # macOS runners have 3 cores and 7 GB: one package at a time, 2 compiler jobs,
+      # or the vc_reader and vc_object_store builds swap for hours.
+      CMAKE_BUILD_PARALLEL_LEVEL: ${{ startsWith(matrix.os, 'macos') && 2 || 4 }}
+      UV_CONCURRENT_BUILDS: ${{ startsWith(matrix.os, 'macos') && 1 || 4 }}
       BASE_SHA: 2448d492f88da02415791a8c689cc06309d0550d
       MASK_SHA: e6fde23a61c42647f173fd896dc38d7236ddd3bc
     steps:
