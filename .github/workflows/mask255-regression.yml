@@ -14,8 +14,9 @@ jobs:
         os: [ ubuntu-24.04, macos-15 ]
         tree: [ base, mask255 ]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 90
+    timeout-minutes: ${{ startsWith(matrix.os, 'macos') && 300 || 90 }}
     env:
+      CMAKE_BUILD_PARALLEL_LEVEL: 4
       BASE_SHA: 2448d492f88da02415791a8c689cc06309d0550d
       MASK_SHA: e6fde23a61c42647f173fd896dc38d7236ddd3bc
     steps:
@@ -62,23 +63,23 @@ jobs:
       - name: uv sync (full spiral-fitting env, no CUDA group)
         working-directory: villa/spiral-fitting
         run: |
-          uv sync --frozen --no-group cuda 2>&1 | tail -40
+          uv sync --frozen --no-group cuda -v 2>&1 | { grep -E --line-buffered 'Building|Built|Prepared|Installed|error|Error' || true; }
           uv run python -c "import sys, torch, numpy, vc_reader, vc_object_store; print(sys.version); print('torch', torch.__version__, 'numpy', numpy.__version__)"
       - name: spiral-fitting tests (daskaersan's list)
         working-directory: villa/spiral-fitting
         continue-on-error: true
         run: |
-          uv run pytest -q -rs tests/test_tifxyz_mask.py tests/test_find_inconsistent_windings.py \
+          uv run pytest -q -rfs tests/test_tifxyz_mask.py tests/test_find_inconsistent_windings.py \
             tests/test_merge_concat_runs.py tests/test_surface_orientation.py \
             tests/test_spiral_helpers.py tests/test_object_store_materialize.py \
-            2>&1 | tee ../../spiral.txt | tail -40
+            2>&1 | tee ../../spiral.txt
       - name: vc_reader tifxyz tests
         working-directory: villa/vc_reader
         continue-on-error: true
         run: |
           T="tests/test_tifxyz.py tests/test_surface.py tests/test_sources.py"
           [ -f tests/test_tifxyz_mask255.py ] && T="$T tests/test_tifxyz_mask255.py::test_mask_keeps_only_255_and_above"
-          ../spiral-fitting/.venv/bin/python -m pytest -q -rs $T 2>&1 | tee ../../vcreader.txt | tail -40
+          ../spiral-fitting/.venv/bin/python -m pytest -q -rfs $T 2>&1 | tee ../../vcreader.txt
       - name: summary
         if: always()
         run: |
