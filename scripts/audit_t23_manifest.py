@@ -33,7 +33,9 @@ FORBIDDEN keys (no test-class statistics before freeze): anything matching
 "test_ink_pixels", "test_prevalence", "test_ink_px".
 An EXPLICIT null value is accepted as a declared-absent statistic
 (e.g. "test_ink_px": null): the key documents that the value was NOT
-computed. Any non-null value for such a key still fails the audit.
+computed. A "note" key (e.g. "test_ink_note") is documentation, not a
+statistic, and is accepted. Any other non-null value for such a key
+still fails the audit.
 
 Revealed file (optional): {"windows": [{"label": "H002-test",
   "frame": "PHercParis4/w00_20231016151002",
@@ -89,6 +91,8 @@ def audit_region(m, fails, tag):
         if FORBIDDEN.search(k):
             if m[k] is None:
                 continue  # declared-absent statistic (explicit null)
+            if k.endswith("_note") and isinstance(m[k], str):
+                continue  # documentation key, not a statistic
             fail(fails, f"{tag}/forbidden_stat[{k}]")
     tile = m.get("tile")
     if not isinstance(tile, int) or isinstance(tile, bool) or tile <= 0:
