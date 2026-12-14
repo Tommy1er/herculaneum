@@ -219,6 +219,20 @@ def load_maps(config: dict, regions, tile_masks: dict, maps_dir: Path | str, pha
     validate_manifest(config)
     ext = config.get("external_maps", {})
     maps_dir = Path(maps_dir)
+    specs = {s["region_id"]: s for s in config["regions"]}
+    windows = {}
+    for r in regions:
+        # A tuning-only archive (T23, #70) holds the same window as the full
+        # archive, so the map is bound to the full archive's declared SHA-256,
+        # once the tuning archive loaded is the one the config declares.
+        if getattr(r, "archive", "full") == "full":
+            windows[r.region_id] = r.data.sha256
+        elif phase == "full":
+            raise ValueError(f"region {r.region_id!r}: full maps go with the full archives")
+        elif r.data.sha256 != specs[r.region_id].get("tune_data_sha256"):
+            raise ValueError(f"region {r.region_id!r}: tuning archive loaded is not the one declared")
+        else:
+            windows[r.region_id] = specs[r.region_id]["data_sha256"]
     arrays = {}
     for mid, spec in ext.items():
         atol = float(spec.get("tune_full_atol", 0.0))
@@ -226,7 +240,7 @@ def load_maps(config: dict, regions, tile_masks: dict, maps_dir: Path | str, pha
             f = spec["regions"][r.region_id]
             tune_m, test_m = tile_masks[r.region_id]
             what = f"map {mid!r} region {r.region_id!r}"
-            if f["region_data_sha256"] != r.data.sha256:
+            if f["region_data_sha256"] != windows[r.region_id]:
                 raise ValueError(f"{what}: computed on another window than the region loaded (SHA-256)")
             tune = _read(maps_dir / f["tune_file"], f["tune_sha256"], r.data.shape, f"{what} (tuning file)")
             if np.isfinite(tune[~tune_m]).any():

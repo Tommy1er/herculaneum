@@ -100,7 +100,7 @@ def test_freeze_evaluate_uncertainty_with_external_maps(setup):
     assert [c["method"] for c in frozen["all_candidates_in_order"]] == ["B1", "B1", "F1", "F1"]
     assert frozen["external_maps_manifest_sha256"]
     full = mr.load_external_maps(frozen["config"], regions, tmp, "full")
-    scores = mr.evaluate(regions, frozen, tmp / "scores.json", full)
+    scores = mr.evaluate(regions, frozen, tmp / "scores.json", maps=full)
     assert scores["aggregate_f05"]["F1"] > scores["aggregate_f05"]["B1"]
     u = mr.uncertainty(frozen, scores, tmp / "u.json")
     prim = u["analyses"][0]
@@ -133,11 +133,11 @@ def test_evaluate_needs_full_maps_of_the_frozen_manifest(setup):
     cfg, regions, tmp = setup
     frozen = mr.freeze(regions, cfg, mr.load_external_maps(cfg, regions, tmp, "tune"))
     with pytest.raises(ValueError, match="needs 'full'"):
-        mr.evaluate(regions, frozen, None, mr.load_external_maps(cfg, regions, tmp, "tune"))
+        mr.evaluate(regions, frozen, None, maps=mr.load_external_maps(cfg, regions, tmp, "tune"))
     other = copy.deepcopy(cfg)
     other["external_maps"]["good"]["model_sha256"] = "cd" * 32  # model swapped after the freeze
     with pytest.raises(ValueError, match="another external_maps manifest"):
-        mr.evaluate(regions, frozen, None, mr.load_external_maps(other, regions, tmp, "full"))
+        mr.evaluate(regions, frozen, None, maps=mr.load_external_maps(other, regions, tmp, "full"))
 
 
 def test_freeze_invariant_to_full_maps_and_test_labels(tmp_path):
@@ -270,7 +270,7 @@ def test_maps_bound_to_the_split_they_were_checked_on(setup):
     full = mr.load_external_maps(cfg, regions, tmp, "full")
     stale = dataclasses.replace(full, tiles_sha256="0" * 64)
     with pytest.raises(ValueError, match="split changed after loading"):
-        mr.evaluate(regions, frozen, None, stale)
+        mr.evaluate(regions, frozen, None, maps=stale)
 
 
 def test_evaluate_checks_the_manifest_recorded_at_freeze(setup):
@@ -279,7 +279,7 @@ def test_evaluate_checks_the_manifest_recorded_at_freeze(setup):
     frozen["config"]["external_maps"]["good"]["model_sha256"] = "d" * 64  # config edited after freeze
     full = mr.load_external_maps(frozen["config"], regions, tmp, "full")
     with pytest.raises(ValueError, match="manifest recorded at freeze"):
-        mr.evaluate(regions, frozen, None, full)
+        mr.evaluate(regions, frozen, None, maps=full)
 
 
 def test_maps_checked_against_the_region_actually_loaded(setup):
@@ -288,3 +288,59 @@ def test_maps_checked_against_the_region_actually_loaded(setup):
     other = [dataclasses.replace(r0, data=dataclasses.replace(r0.data, sha256="c" * 64))] + regions[1:]
     with pytest.raises(ValueError, match="computed on another window than the region loaded"):
         mr.load_external_maps(cfg, other, tmp, "tune")
+
+
+# ------------------------------------- with tuning-only archives (T23, #70) ---
+
+def with_tune_archives(cfg, tmp):
+    """Tuning-only archive per region: same window, ink kept on tuning tiles only."""
+    cfg = copy.deepcopy(cfg)
+    for spec, r in zip(cfg["regions"], mr.load_regions(cfg, tmp)):
+        tune, _ = mr.region_tiles(r)
+        p = tmp / f"{spec['region_id']}_tune_only.npz"
+        np.savez(p, volume=r.data.volume, ink=r.data.ink & mr.tiles_mask(r.data.shape, tune),
+                 supervision=r.data.supervision)
+        spec["tune_data_file"], spec["tune_data_sha256"] = p.name, engine.file_sha256(p)
+    return cfg
+
+
+def test_maps_with_tune_archives_match_the_full_archive_path(setup):
+    cfg0, full0, tmp = setup
+    cfg = with_tune_archives(cfg0, tmp)
+    tune_regions = mr.load_regions(cfg, tmp, "tune")
+    maps = mr.load_external_maps(cfg, tune_regions, tmp, "tune")  # maps declare the full window's SHA
+    frozen = mr.freeze(tune_regions, cfg, maps)
+    ref = mr.freeze(full0, cfg0, mr.load_external_maps(cfg0, full0, tmp, "tune"))
+    assert frozen["selected"] == ref["selected"]
+    full = mr.load_regions(cfg, tmp)
+    scores = mr.evaluate(full, frozen, tmp / "scores.json",
+                         maps=mr.load_external_maps(frozen["config"], full, tmp, "full"),
+                         tune_regions=tune_regions)
+    assert scores["pooled"] == mr.evaluate(
+        full0, ref, None, maps=mr.load_external_maps(cfg0, full0, tmp, "full"))["pooled"]
+    with pytest.raises(ValueError, match="full maps go with the full archives"):
+        mr.load_external_maps(cfg, tune_regions, tmp, "full")
+    other = copy.deepcopy(cfg)
+    other["regions"][0]["tune_data_sha256"] = "0" * 64
+    with pytest.raises(ValueError, match="tuning archive loaded is not the one declared"):
+        mr.load_external_maps(other, tune_regions, tmp, "tune")
+
+
+def test_cli_with_maps_and_tune_archives(setup):
+    cfg0, _, tmp = setup
+    cfg = with_tune_archives(cfg0, tmp)
+    (tmp / "config.json").write_text(json.dumps(cfg), encoding="utf-8")
+    script = str(ROOT / "scripts" / "run_multiregion.py")
+    run = lambda *a: subprocess.run([sys.executable, script, *a], capture_output=True, text=True)  # noqa: E731
+    base = ["--data-dir", str(tmp), "--maps-dir", str(tmp)]
+    held = tmp / "held"
+    held.mkdir()
+    for s in cfg["regions"]:  # full archives absent until evaluation
+        (tmp / s["data_file"]).rename(held / s["data_file"])
+    r = run("freeze", "--config", str(tmp / "config.json"), *base, "--out", str(tmp / "frozen.json"))
+    assert r.returncode == 0, r.stderr
+    for s in cfg["regions"]:
+        (held / s["data_file"]).rename(tmp / s["data_file"])
+    r = run("evaluate", "--frozen", str(tmp / "frozen.json"), *base, "--out", str(tmp / "scores.json"))
+    assert r.returncode == 0, r.stderr
+    assert "F1" in r.stdout

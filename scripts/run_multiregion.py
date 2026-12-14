@@ -9,7 +9,9 @@ With external F1 maps in the grid (T29), add ``--maps-dir DIR``: `check` and
 `freeze` open only the tuning map files, `evaluate` the full map files.
 
 Every region's ``data_file`` is read from ``--data-dir`` and its SHA-256 is
-checked against the config. `check` reads no test label. Commit the frozen
+checked against the config. `check` reads no test label. When regions declare tuning-only archives
+(``tune_data_file``), `check` and `freeze` load them and `evaluate` loads the
+full archives and checks them against the tuning ones. Commit the frozen
 file BEFORE `evaluate`; `evaluate` scores all regions in one pass and refuses
 to overwrite its output; `uncertainty` only runs what was frozen.
 """
@@ -48,7 +50,8 @@ def main(argv=None) -> int:
 
     if args.cmd in ("check", "freeze"):
         config = json.loads(args.config.read_text(encoding="utf-8"))
-        regions = mr.load_regions(config, args.data_dir)
+        archive = "tune" if mr._uses_tune_archives(config) else "full"
+        regions = mr.load_regions(config, args.data_dir, archive)
         maps = mr.load_external_maps(config, regions, args.maps_dir, "tune") if args.maps_dir else None
         report = mr.check(regions, config, maps)
         if args.cmd == "check":
@@ -81,7 +84,8 @@ def main(argv=None) -> int:
     config = frozen["config"]
     regions = mr.load_regions(config, args.data_dir)
     maps = mr.load_external_maps(config, regions, args.maps_dir, "full") if args.maps_dir else None
-    result = mr.evaluate(regions, frozen, args.out, maps)
+    tune_regions = mr.load_regions(config, args.data_dir, "tune") if mr._uses_tune_archives(config) else None
+    result = mr.evaluate(regions, frozen, args.out, maps=maps, tune_regions=tune_regions)
     print(f"test pixels {result['test_pixels']}, prevalence {result['test_prevalence']:.4f}, "
           f"weighting {result['weighting']}")
     print(f"{'method':<18}{'pooled F0.5':>12}{'aggregate':>11}")
