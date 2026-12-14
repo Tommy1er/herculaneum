@@ -271,3 +271,12 @@ def test_maps_bound_to_the_split_they_were_checked_on(setup):
     stale = dataclasses.replace(full, tiles_sha256="0" * 64)
     with pytest.raises(ValueError, match="split changed after loading"):
         mr.evaluate(regions, frozen, None, stale)
+
+
+def test_evaluate_checks_the_manifest_recorded_at_freeze(setup):
+    cfg, regions, tmp = setup
+    frozen = mr.freeze(regions, cfg, mr.load_external_maps(cfg, regions, tmp, "tune"))
+    frozen["config"]["external_maps"]["good"]["model_sha256"] = "d" * 64  # config edited after freeze
+    full = mr.load_external_maps(frozen["config"], regions, tmp, "full")
+    with pytest.raises(ValueError, match="manifest recorded at freeze"):
+        mr.evaluate(regions, frozen, None, full)

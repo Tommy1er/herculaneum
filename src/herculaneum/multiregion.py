@@ -542,6 +542,8 @@ def evaluate(regions: list[Region], frozen: dict, out: Path | str | None = None,
     if out is not None and Path(out).exists():
         raise FileExistsError(f"{out} already exists: the test set has already been scored")
     _require_maps(frozen["config"], maps, "full", regions)
+    if maps is not None and maps.manifest_sha256 != frozen.get("external_maps_manifest_sha256"):
+        raise ValueError("external maps differ from the manifest recorded at freeze")
     ext_maps = maps  # the name ``maps`` is reused below for score maps
     fr = {x["region_id"]: x for x in frozen["regions"]}
     given = [r.region_id for r in regions]
