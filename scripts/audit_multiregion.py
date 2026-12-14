@@ -48,7 +48,7 @@ SCIPY_TRUNCATE = 4.0
 WEIGHTINGS = ("pooled", "region", "papyrus")
 COUNT_COLUMNS = ("tp", "fp", "fn", "tn")
 MIN_BLOCKS_WARNING = 20
-AUDIT_VERSION = "t34-glm-1.0"
+AUDIT_VERSION = "t34-adam-1.1"
 
 
 # --------------------------------------------------------------- basics ---
@@ -487,8 +487,11 @@ class Audit:
 def _same_scores_row(rep, stored):
     """Compare one metrics row (ints exactly, floats tightly, ap both None or close)."""
     for k in ("tp", "fp", "fn", "tn"):
-        if int(rep[k]) != int(stored[k]):
-            return False, f"{k}: expected {int(rep[k])}, published {int(stored[k])}"
+        v = stored.get(k)
+        if isinstance(v, bool) or not isinstance(v, int) or v < 0:
+            return False, f"{k}: published count must be a non-negative JSON integer, got {v!r}"
+        if int(rep[k]) != v:
+            return False, f"{k}: expected {int(rep[k])}, published {v}"
     for k in ("precision", "recall", "f1", "f05"):
         if not close(rep[k], stored[k], 1e-12):
             return False, f"{k}: expected {rep[k]!r}, published {stored[k]!r}"
@@ -498,6 +501,44 @@ def _same_scores_row(rep, stored):
     if ra is not None and not close(ra, rb, 1e-12):
         return False, f"ap: expected {ra!r}, published {rb!r}"
     return True, ""
+
+
+def check_cross_region_geometry(A, regions_spec, config_regions, state, max_radius_px):
+    """multiregion.check_geometry (multiregion.py:222) mirrored ACROSS regions:
+    same-frame windows must be disjoint and the tuning tiles of one region at
+    least 2 x radius from the test tiles of another (frame coordinates)."""
+    cfg = {r.get("region_id"): r for r in config_regions}
+    need = max(2.0 * float(max_radius_px), 1)
+    by_frame: dict = {}
+    for fr in regions_spec:
+        spec = cfg.get(fr.get("region_id"), {})
+        if not spec.get("frame") or spec.get("origin_yx") is None:
+            continue
+        st = state.get(fr.get("region_id"))
+        if st is None or "test" not in st:
+            continue
+        oy, ox = (int(v) for v in spec["origin_yx"])
+        h, w = st["ink"].shape
+        box = [oy, oy + h, ox, ox + w]
+        shifted = [(t[0] + oy, t[1] + oy, t[2] + ox, t[3] + ox) for t in st["tune"] + st["test"]]
+        n_tune = len(st["tune"])
+        by_frame.setdefault(spec["frame"], []).append(
+            (fr["region_id"], box, shifted[:n_tune], shifted[n_tune:]))
+    for frame, items in by_frame.items():
+        for i in range(len(items)):
+            for j in range(i + 1, len(items)):
+                ra, box_a, tune_a, test_a = items[i]
+                rb, box_b, tune_b, test_b = items[j]
+                if separation(box_a, box_b) < 0:
+                    A.fail(f"cross_geometry.{ra}/{rb}.overlap",
+                           f"windows of {ra} and {rb} overlap in frame {frame!r}")
+                pairs = [(x, y, f"{ra}/{rb}") for x in tune_a for y in test_b] \
+                    + [(x, y, f"{rb}/{ra}") for x in tune_b for y in test_a]
+                for a, b, tag in pairs:
+                    if separation(a, b) < need:
+                        A.fail(f"cross_geometry.{tag}.gap",
+                               f"a tuning tile of {tag.split('/')[0]} is within {need:g} px of a "
+                               f"test tile of {tag.split('/')[1]} in frame {frame!r}")
 
 
 def run_audit(frozen_path, scores_path, data_dir, uncertainty_path=None, report_path=None):
@@ -537,10 +578,11 @@ def run_audit(frozen_path, scores_path, data_dir, uncertainty_path=None, report_
     regions_spec = frozen.get("regions", [])
     config_regions = frozen.get("config", {}).get("regions", [])
     config_split_top = frozen.get("config", {}).get("split")
+    cfg_file = {r.get("region_id"): r.get("data_file") for r in config_regions}
     A.add("schema.config_echo",
           [r.get("region_id") for r in regions_spec] == [r.get("region_id") for r in config_regions]
           and all(fr.get("data_sha256") == cr.get("data_sha256")
-                  and fr.get("data_file") == cr.get("data_file")
+                  and str(Path(cr.get("data_file") or "").name) == fr.get("data_file")
                   and fr.get("split") == cr.get("split", config_split_top)
                   and fr.get("papyrus_id") == cr.get("papyrus_id")
                   for fr, cr in zip(regions_spec, config_regions)),
@@ -563,8 +605,12 @@ def run_audit(frozen_path, scores_path, data_dir, uncertainty_path=None, report_
     state = {}
     for fr in regions_spec:
         rid = fr["region_id"]
+        load_path = data_dir / fr["data_file"]
+        cfg_rel = cfg_file.get(rid)
+        if cfg_rel and (data_dir / cfg_rel).is_file():
+            load_path = data_dir / cfg_rel
         try:
-            volume, ink, sup, sha = load_window(data_dir / fr["data_file"], fr.get("data_sha256"))
+            volume, ink, sup, sha = load_window(load_path, fr.get("data_sha256"))
         except Exception as e:
             A.fail(f"region.{rid}.data_loaded", f"raw window could not be loaded/verified: {e}")
             continue
@@ -691,7 +737,10 @@ def run_audit(frozen_path, scores_path, data_dir, uncertainty_path=None, report_
                           s == [int(region_counts[m][rid][i]) for i in range(4)],
                           "published per-tile counts add up to the published region counts",
                           [int(region_counts[m][rid][i]) for i in range(4)], s)
-        state[rid].update(tile_rows=tile_rows)
+        state[rid].update(tile_rows=tile_rows, sup_tile_rects=rects(sup_tiles))
+
+    check_cross_region_geometry(A, regions_spec, config_regions, state,
+                                frozen.get("max_context_radius_px", 0.0))
 
     # 5. aggregates ----------------------------------------------------------
     scored = [rid for rid, x in per_region_rep.items() if x.get("test_pixels")]
@@ -750,6 +799,8 @@ def run_audit(frozen_path, scores_path, data_dir, uncertainty_path=None, report_
           f">= {min_papyri}", f"{len(both)}: {both}")
 
     # 6. uncertainty ----------------------------------------------------------
+    A.add("uncertainty.provided", unc is not None,
+          "uncertainty.json is required for T34 certification (re-run with --uncertainty)")
     if unc is not None:
         plan = frozen.get("config", {}).get("uncertainty")
         A.add("uncertainty.plan_present", plan is not None,
@@ -764,6 +815,21 @@ def run_audit(frozen_path, scores_path, data_dir, uncertainty_path=None, report_
                   "n_resamples is an integer >= 100", plan.get("n_resamples"))
             pairs = [("primary", plan["primary"])] + [("secondary", p) for p in plan.get("secondary", [])]
             blocks = scores.get("block_counts", {}).get("regions", [])
+            ids_b = [b.get("region_id") for b in blocks]
+            A.add("block_counts.regions_unique", len(ids_b) == len(set(ids_b)),
+                  "block_counts.regions ids are unique", "unique",
+                  sorted({b for b in ids_b if ids_b.count(b) > 1}) or "ok")
+            A.add("block_counts.regions_match_scored", set(ids_b) == set(scored),
+                  "block_counts.regions cover exactly the scored regions",
+                  sorted(set(scored)), sorted(set(ids_b)))
+            blocks_audit = []
+            for rid in scored:
+                st = state.get(rid)
+                if st is None or "tile_rows" not in st:
+                    continue
+                fr_b = next(x for x in regions_spec if x.get("region_id") == rid)
+                blocks_audit.append({"region_id": rid, "tile_px": int(fr_b["split"]["tile"]),
+                                     "tiles_yxyx": st["sup_tile_rects"], "counts": st["tile_rows"]})
             analyses = unc.get("analyses", [])
             idx = 0
             for k in plan.get("block_tiles", []):
@@ -777,8 +843,8 @@ def run_audit(frozen_path, scores_path, data_dir, uncertainty_path=None, report_
                     row = analyses[idx]
                     idx += 1
                     try:
-                        a = {b["region_id"]: regroup(b, k, cand) for b in blocks}
-                        bb = {b["region_id"]: regroup(b, k, ref) for b in blocks}
+                        a = {b["region_id"]: regroup(b, k, cand) for b in blocks_audit}
+                        bb = {b["region_id"]: regroup(b, k, ref) for b in blocks_audit}
                         rep = stratified_paired_bootstrap(a, bb, papyrus_of, uw,
                                                           seed=plan["seed"], n_resamples=plan["n_resamples"])
                         ok_r = (close(rep["delta_f05"], row.get("delta_f05"), 1e-12)
@@ -789,9 +855,13 @@ def run_audit(frozen_path, scores_path, data_dir, uncertainty_path=None, report_
                                 and sum(rep["n_blocks"].values()) == row.get("n_blocks_total")
                                 and row.get("role") == role and row.get("candidate") == cand and row.get("reference") == ref
                                 and row.get("block_tiles") == k)
+                        ok_r = ok_r and set(row.get("by_region", {})) == set(rep["n_blocks"])
                         for rid, d in row.get("by_region", {}).items():
                             rr = rep["n_blocks"].get(rid)
                             ok_r = ok_r and rr == d.get("n_blocks")
+                            if rid in a and rid in bb:
+                                exp_d = float(f05_of(a[rid].sum(axis=0)) - f05_of(bb[rid].sum(axis=0)))
+                                ok_r = ok_r and close(exp_d, d.get("delta_f05"), 1e-12)
                         lo, hi = rep["percentile_95"]
                         ok_r = ok_r and row.get("reading") == ("interval above zero" if lo > 0 else
                                                                "interval below zero" if hi < 0 else "interval contains zero")
