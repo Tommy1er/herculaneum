@@ -90,6 +90,8 @@ def main(argv=None):
     w = sc["weighting"]
     chk("weighting", w == fz["selection"]["weighting"])
     for m in expect_methods:
+        if any(m not in byreg[r]["scores"] for r in byreg):
+            chk(f"method_present[{m}]", False); continue
         rc = {r: np.asarray([byreg[r]["scores"][m][k] for k in COLS], np.int64) for r in byreg}
         chk(f"agg[{m}]", abs(agg(rc, papyrus_of, w) - float(sc["aggregated"][m])) < 1e-6)
         bp = {}
