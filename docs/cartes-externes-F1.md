@@ -10,6 +10,7 @@ Un modèle F1 (inventaire T25) est exécuté hors du dépôt et livre, pour chaq
 
 1. **Empreintes déclarées avant le gel.** `model_sha256` (poids du modèle), et pour chaque région `tune_sha256` et `full_sha256` (fichiers de carte). Chaque fichier est vérifié à l'ouverture.
 2. **Alignement.** Chaque carte déclare le SHA-256 de la fenêtre sur laquelle elle a été calculée (`region_data_sha256`, égal au `data_sha256` de la région) et doit avoir sa forme (H, W). Format : `.npy` sans pickle, float32/float64, valeurs dans [0, 1].
+   Avec les archives « réglage seul » de T23 (#70), le gel charge l'archive réglage : la carte reste liée au `data_sha256` de l'archive complète, une fois vérifié que l'archive réglage chargée est bien celle que déclare `tune_data_sha256` (même fenêtre, étiquettes test retirées). L'évaluation exige les archives complètes et refuse des cartes complètes associées à des archives réglage.
 3. **Seuils sur le réglage seul.** Le seuil commun de la carte est choisi par la règle du moteur (percentiles 1..n des scores de réglage de toutes les régions, pondération gelée).
 4. **Séparation des archives.** Chaque carte est livrée deux fois :
    - le fichier **réglage** ne contient des valeurs que sur les tuiles de réglage, NaN partout ailleurs (vérifié) ; c'est le seul que `check` et `freeze` ouvrent ;
