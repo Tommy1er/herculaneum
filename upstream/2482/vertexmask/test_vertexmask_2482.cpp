@@ -6,7 +6,8 @@
 //     vc_add_test(NAME test_vertexmask_2482)
 // Written against villa main f182f60. It changes no villa code and asserts no rule: the A/B choice
 // (A: valid iff >= 255, B: valid iff non-zero) is the maintainers'. It prints one line per probe and
-// checks one property only, marked may_fail: the loader and vertexMask() agree on validity.
+// counts, without failing, where the loader and vertexMask() disagree on validity (VC's in-tree
+// vc_test.hpp prints MESSAGE to stderr; it has no may_fail decorator).
 // Run it on main and on daskaersan/villa@mask-255 (e6fde23a) and compare the printed tables.
 
 #define DOCTEST_CONFIG_IMPLEMENT_WITH_MAIN
@@ -81,6 +82,7 @@ void runCase(const Case& k, int factor)
     const auto* pts = surf->rawPointsPtr();
     const auto vm = surf->vertexMask();
     REQUIRE_FALSE(vm.empty());
+    int disagreements = 0;
     for (size_t i = 0; i < k.probes.size(); ++i) {
         const int v = int(i + 1);
         const bool loaded = (*pts)(v, v)[0] != -1.f;
@@ -89,8 +91,9 @@ void runCase(const Case& k, int factor)
         MESSAGE("dtype " << k.dtype << ", mask " << factor << "x grid, value " << k.probes[i]
                 << ": loader valid=" << loaded << ", vertexMask=" << raw
                 << (loaded == maskValid ? "" : "   <-- DISAGREE"));
-        CHECK_MESSAGE(loaded == maskValid, "loader and vertexMask() disagree");
+        if (loaded != maskValid) ++disagreements;
     }
+    MESSAGE("dtype " << k.dtype << ", mask " << factor << "x grid: " << disagreements << " disagreement(s)");
     // A vertex with no probe stays valid on both sides.
     CHECK((*pts)(kGrid - 1, kGrid - 1)[0] != -1.f);
     CHECK(vm(kGrid - 1, kGrid - 1) != 0);
@@ -110,12 +113,12 @@ const std::vector<Case>& cases()
 
 } // namespace
 
-TEST_CASE("T26 #2482: loader vs vertexMask(), mask at grid size" * doctest::may_fail())
+TEST_CASE("T26 #2482: loader vs vertexMask(), mask at grid size")
 {
     for (const auto& k : cases()) runCase(k, 1);
 }
 
-TEST_CASE("T26 #2482: loader vs vertexMask(), mask at twice the grid" * doctest::may_fail())
+TEST_CASE("T26 #2482: loader vs vertexMask(), mask at twice the grid")
 {
     for (const auto& k : cases()) runCase(k, 2);
 }
