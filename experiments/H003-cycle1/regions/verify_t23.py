@@ -23,7 +23,7 @@ import subprocess
 from pathlib import Path
 import numpy as np
 
-REGIONS = ["P4-R1", "P4-R2", "P1667-R1", "P1667-R2"]
+REGIONS = ["P4-R1", "P4-R2", "P4-R3", "P1667-R1", "P1667-R2", "P1667-R3"]
 HISTORICAL = {
     "H001": ("phercparis4/w00_20231016151002", Path("experiments/H001-ink-baseline/results/data-manifest.json")),
     "H002": ("phercparis4/w00_20231016151002", Path("experiments/H002-real-holdout/data-manifest.json")),

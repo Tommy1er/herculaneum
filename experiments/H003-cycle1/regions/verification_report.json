@@ -1,15 +1,15 @@
 {
   "script": "experiments/H003-cycle1/regions/verify_t23.py",
-  "git_commit": "6341d8ae48ffafe19e72e186553feae7f24311af",
+  "git_commit": "da13a09a394538a8f2a790fc4d257a4a6385ca83",
   "distinct_papyri": [
     "PHerc1667",
     "PHercParis4"
   ],
-  "n_regions": 4,
-  "total_tune_tiles": 1024,
-  "total_test_tiles": 256,
-  "total_tune_supervised_px": 16409120,
-  "total_test_supervised_px": 3755195,
+  "n_regions": 6,
+  "total_tune_tiles": 1536,
+  "total_test_tiles": 384,
+  "total_tune_supervised_px": 23866741,
+  "total_test_supervised_px": 5555270,
   "historical_exclusions": {
     "H001": {
       "frame": "phercparis4/w00_20231016151002",
@@ -50,6 +50,12 @@
       "chebyshev_dist_px": 7296
     },
     {
+      "a": "H001",
+      "b": "P4-R3",
+      "frame": "phercparis4/w00_20231016151002",
+      "chebyshev_dist_px": 7168
+    },
+    {
       "a": "H002",
       "b": "P4-R1",
       "frame": "phercparis4/w00_20231016151002",
@@ -62,16 +68,46 @@
       "chebyshev_dist_px": 512
     },
     {
+      "a": "H002",
+      "b": "P4-R3",
+      "frame": "phercparis4/w00_20231016151002",
+      "chebyshev_dist_px": 13440
+    },
+    {
       "a": "P4-R1",
       "b": "P4-R2",
       "frame": "phercparis4/w00_20231016151002",
       "chebyshev_dist_px": 512
     },
     {
+      "a": "P4-R1",
+      "b": "P4-R3",
+      "frame": "phercparis4/w00_20231016151002",
+      "chebyshev_dist_px": 8960
+    },
+    {
+      "a": "P4-R2",
+      "b": "P4-R3",
+      "frame": "phercparis4/w00_20231016151002",
+      "chebyshev_dist_px": 9856
+    },
+    {
       "a": "P1667-R1",
       "b": "P1667-R2",
       "frame": "1667/w013_20240304141531_2um",
       "chebyshev_dist_px": 6272
+    },
+    {
+      "a": "P1667-R1",
+      "b": "P1667-R3",
+      "frame": "1667/w013_20240304141531_2um",
+      "chebyshev_dist_px": 6528
+    },
+    {
+      "a": "P1667-R2",
+      "b": "P1667-R3",
+      "frame": "1667/w013_20240304141531_2um",
+      "chebyshev_dist_px": 14848
     }
   ],
   "regions": [
@@ -130,6 +166,33 @@
       "tune_mid_ct_mean_non_ink": 72.97
     },
     {
+      "region_id": "P4-R3",
+      "papyrus_id": "PHercParis4",
+      "frame": "phercparis4/w00_20231016151002",
+      "roi_yxyx": [
+        12800,
+        31104,
+        14848,
+        34176
+      ],
+      "npz_file_sha256": "687f164990fb107b34ace3e9d1b5389e96f0ef945a8677e6047f18c98eae5fda",
+      "tune_only_npz_sha256": "c15465f13427adbf5ce7e67f747e11b36c1f59fd7ef14d06ba9b479d337bca0d",
+      "zero_chunk_count": 0,
+      "supervision_coverage": 0.956215,
+      "tune_tiles": 256,
+      "test_tiles": 64,
+      "tune_supervised_px": 4036336,
+      "test_supervised_px": 993216,
+      "tune_ink_px": 1231616,
+      "tune_ink_prevalence": 0.305132,
+      "test_ink_px": null,
+      "tune_only_verified": true,
+      "ink_px_outside_tune_tiles": 0,
+      "nonzero_ct_in_tune_sup": 1.0,
+      "tune_mid_ct_mean_ink": 71.64,
+      "tune_mid_ct_mean_non_ink": 66.08
+    },
+    {
       "region_id": "P1667-R1",
       "papyrus_id": "PHerc1667",
       "frame": "1667/w013_20240304141531_2um",
@@ -182,6 +245,33 @@
       "nonzero_ct_in_tune_sup": 1.0,
       "tune_mid_ct_mean_ink": 91.37,
       "tune_mid_ct_mean_non_ink": 83.53
+    },
+    {
+      "region_id": "P1667-R3",
+      "papyrus_id": "PHerc1667",
+      "frame": "1667/w013_20240304141531_2um",
+      "roi_yxyx": [
+        19712,
+        12544,
+        21760,
+        15616
+      ],
+      "npz_file_sha256": "990939d50f1a29ef392467e39d66a0c16345fda1b2444055f4a08208a176df54",
+      "tune_only_npz_sha256": "64094db36179ae3c9e8a12fa81ee1166062c22cc5ea0d8f032926ae5db764b36",
+      "zero_chunk_count": 0,
+      "supervision_coverage": 0.803053,
+      "tune_tiles": 256,
+      "test_tiles": 64,
+      "tune_supervised_px": 3421285,
+      "test_supervised_px": 806859,
+      "tune_ink_px": 1063249,
+      "tune_ink_prevalence": 0.310775,
+      "test_ink_px": null,
+      "tune_only_verified": true,
+      "ink_px_outside_tune_tiles": 0,
+      "nonzero_ct_in_tune_sup": 1.0,
+      "tune_mid_ct_mean_ink": 82.35,
+      "tune_mid_ct_mean_non_ink": 68.8
     }
   ]
 }

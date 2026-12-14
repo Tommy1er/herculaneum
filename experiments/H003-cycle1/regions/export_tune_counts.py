@@ -26,7 +26,7 @@ sys.path.insert(0, "src")
 from herculaneum import engine
 from herculaneum.tiles import spatial_split, tiles_mask
 
-REGIONS = ["P4-R1", "P4-R2", "P1667-R1", "P1667-R2"]
+REGIONS = ["P4-R1", "P4-R2", "P4-R3", "P1667-R1", "P1667-R2", "P1667-R3"]
 LAYERS = [(24, 41), (30, 35)]
 POLARITIES = [1, -1]
 
@@ -216,9 +216,11 @@ def main() -> None:
         se_scaled_to_test = se_tune * 2.0
         emp_se[f"k{k}_{128*k}px"] = {
             "blocks_per_region_tune": {rid: len(reg_blocks[rid][0]) for rid in REGIONS},
-            "se_tune_1024_tiles": round(se_tune, 5),
-            "se_scaled_to_256_test_tiles": round(se_scaled_to_test, 5),
-            "mde80_scaled_to_256_test_tiles": round(2.8 * se_scaled_to_test, 4),
+            "n_tune_tiles_total": 256 * len(REGIONS),
+            "n_test_tiles_total": 64 * len(REGIONS),
+            "se_tune": round(se_tune, 5),
+            "se_scaled_to_test": round(se_scaled_to_test, 5),
+            "mde80_scaled_to_test": round(2.8 * se_scaled_to_test, 4),
         }
 
     out = {
