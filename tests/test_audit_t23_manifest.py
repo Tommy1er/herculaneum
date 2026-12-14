@@ -85,6 +85,11 @@ def test_declared_null_must_be_null():
     assert any("forbidden_stat" in f for f in run_audit([base_manifest(test_ink_px=0)]))
 
 
+def test_documentation_note_key_allowed():
+    # "test_ink_note" documents the absence of test statistics; it is not one
+    assert run_audit([base_manifest(test_ink_note="NOT inspected before freeze")]) == []
+
+
 def test_tune_test_overlap_fails():
     m = base_manifest(test_rects_yxyx=[[0, 128, 128, 256]])
     assert any("tune_test_overlap" in f for f in run_audit([m]))
