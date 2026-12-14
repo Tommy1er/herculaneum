@@ -57,7 +57,9 @@ def main(argv=None):
     fails = []
     def chk(name, ok):
         if not ok: fails.append(name)
-    expect_methods = {g["method"] for g in cfg["grid"]} | BASELINES
+    frozen_grid = fz.get("grid") or fz.get("config", {}).get("grid")
+    chk("frozen_grid_matches_config", frozen_grid == cfg.get("grid"))
+    expect_methods = {g["method"] for g in (frozen_grid or cfg["grid"])} | BASELINES
     chk("methods_exact", set(sc["aggregated"]) == expect_methods)
     fregions = {r["region_id"]: r for r in fz["regions"]}
     chk("regions_no_dup", len(fregions) == len(fz["regions"]))

@@ -77,6 +77,7 @@ if __name__ == "__main__":
     m=copy.deepcopy(sc); m["block_counts"]["regions"][0]["counts"]["B1"][0][0]=1.5; muts["fractional"]=run(fz,m,un,cfg)
     m=copy.deepcopy(sc); m["block_counts"]["regions"][0]["counts"]["B1"][0][0]=True; muts["bool"]=run(fz,m,un,cfg)
     m=copy.deepcopy(fz); m["config"]["uncertainty"]["n_resamples"]=999; m2=copy.deepcopy(un); m2["n_resamples"]=999; muts["coordinated_plan"]=run(m,sc,m2,cfg)
+    m=copy.deepcopy(fz); m["grid"].append({"method":"rank"}); muts["grid_mismatch"]=run(m,sc,un,cfg)
     print("MUTATIONS:",muts)
     print("T34_TEST_OK" if (clean==0 and all(v==1 for v in muts.values())) else "T34_TEST_FAIL")
 
@@ -92,6 +93,7 @@ def _muts(fz,sc,un,cfg):
     m=copy.deepcopy(sc); m["block_counts"]["regions"][0]["counts"]["B1"][0][0]=1.5; muts["fractional"]=run(fz,m,un,cfg)
     m=copy.deepcopy(sc); m["block_counts"]["regions"][0]["counts"]["B1"][0][0]=True; muts["bool"]=run(fz,m,un,cfg)
     m=copy.deepcopy(fz); m["config"]["uncertainty"]["n_resamples"]=999; m2=copy.deepcopy(un); m2["n_resamples"]=999; muts["coordinated_plan"]=run(m,sc,m2,cfg)
+    m=copy.deepcopy(fz); m["grid"].append({"method":"rank"}); muts["grid_mismatch"]=run(m,sc,un,cfg)
     return muts
 def test_clean_passes():
     fz,sc,un,cfg=build(); assert run(fz,sc,un,cfg)==0
