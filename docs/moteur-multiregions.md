@@ -70,10 +70,10 @@ Point à trancher par T22 : le contrat demande `gap >= 40` et une distance entre
 
 T23 livre pour chaque région deux archives : l'archive complète (`data_file`, `data_sha256`) et une archive réglage seul (`*_tune_only.npz`) où l'encre est mise à zéro hors des tuiles de réglage. Le gel doit lire la seconde, l'évaluation la première ; jusqu'ici le moteur gelait et évaluait la même archive (même empreinte exigée), ce qui rendait ce schéma impossible.
 
-Une région peut maintenant déclarer `tune_data_file` et `tune_data_sha256` (les deux ou aucun ; fichier et empreinte distincts de l'archive complète et des autres régions). Dans ce cas :
+Les régions peuvent maintenant déclarer `tune_data_file` et `tune_data_sha256` (les deux ou aucun, et pour toutes les régions ou aucune ; fichier et empreinte distincts de l'archive complète et des autres régions). Dans ce cas :
 
 - `freeze` refuse les archives complètes et exige les archives réglage seul (`load_regions(config, dossier, "tune")`) ; il refuse une archive réglage seul qui porte de l'encre hors des tuiles de réglage (autre découpage, ou mauvais fichier) ;
-- `frozen.json` enregistre pour chaque région les deux empreintes (`data_sha256` de l'archive complète, `tune_data_sha256`) et `archive_at_freeze` ;
+- `frozen.json` enregistre pour chaque région les deux empreintes, après avoir vérifié que l'archive chargée est bien celle que déclare la config, (`data_sha256` de l'archive complète, `tune_data_sha256`) et `archive_at_freeze` ;
 - `evaluate` lit les archives complètes **et** les archives réglage seul gelées, et refuse si le volume ou la supervision diffèrent, ou si l'encre diffère sur les tuiles de réglage : l'archive complète doit être l'archive gelée plus les seules étiquettes test ;
 - la CLI charge l'archive qu'il faut à chaque étape, sans option nouvelle.
 

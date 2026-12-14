@@ -644,6 +644,25 @@ def test_tune_archive_spec_validation(setup):
         bad["regions"][0][key] = value
         with pytest.raises(ValueError, match="its own file|already used"):
             mr.validate_regions_spec(bad)
+    partial = copy.deepcopy(cfg)
+    for key in ("tune_data_file", "tune_data_sha256"):
+        del partial["regions"][1][key]
+    with pytest.raises(ValueError, match="every region or for none"):
+        mr.validate_regions_spec(partial)
+
+
+def test_freeze_records_the_archives_actually_loaded(setup):
+    cfg0, _, tmp = setup
+    cfg = add_tune_archives(cfg0, tmp)
+    tune = mr.load_regions(cfg, tmp, "tune")
+    other = copy.deepcopy(cfg)
+    other["regions"][0]["tune_data_sha256"] = "e" * 64  # revised config, same region ids
+    with pytest.raises(ValueError, match="A1: the archive loaded is not the one config.regions declares"):
+        mr.freeze(tune, other)
+    other = copy.deepcopy(cfg0)
+    other["regions"][2]["data_sha256"] = "e" * 64
+    with pytest.raises(ValueError, match="B1: the archive loaded is not the one"):
+        mr.freeze(mr.load_regions(cfg0, tmp), other)
 
 
 def test_cli_with_tune_archives(tmp_path):

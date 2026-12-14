@@ -140,6 +140,10 @@ def validate_regions_spec(config: dict) -> None:
             if tsha in shas or spec["tune_data_file"] == spec.get("data_file"):
                 raise ValueError(f"region {rid!r}: the tuning archive must be its own file")
             shas.add(tsha)
+    declared = {"tune_data_file" in s for s in config["regions"]}
+    if len(declared) > 1:
+        raise ValueError("tuning-only archives must be declared for every region or for none "
+                         "(one freeze reads one kind of archive)")
         if ("frame" in spec) != ("origin_yx" in spec):
             raise ValueError(f"region {rid!r}: give both frame and origin_yx, or neither")
         _region_split(config, spec)
@@ -158,7 +162,7 @@ ARCHIVES = ("full", "tune")
 
 
 def _uses_tune_archives(config: dict) -> bool:
-    return any("tune_data_file" in s for s in config["regions"])
+    return any("tune_data_file" in s for s in config["regions"])  # all or none (validate_regions_spec)
 
 
 def load_regions(config: dict, data_dir: Path | str = ".", archive: str = "full") -> list[Region]:
@@ -512,6 +516,9 @@ def freeze(regions: list[Region], config: dict) -> dict:
         tune, test = region_tiles(r)
         labels, mask = tuning[r.region_id]
         spec = next(s for s in config["regions"] if s["region_id"] == r.region_id)
+        loaded = spec["tune_data_sha256"] if r.archive == "tune" else spec["data_sha256"]
+        if r.data.sha256 != loaded:
+            raise ValueError(f"{r.region_id}: the archive loaded is not the one config.regions declares (SHA-256)")
         regions_out.append({"region_id": r.region_id, "papyrus_id": r.papyrus_id,
                             "data_file": spec["data_file"], "data_sha256": spec["data_sha256"],
                             "tune_data_file": spec.get("tune_data_file"),
