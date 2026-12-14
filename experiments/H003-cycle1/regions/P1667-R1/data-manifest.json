@@ -1,0 +1,163 @@
+{
+  "status": "holdout acquired; test labels NOT inspected; split and methods not yet frozen",
+  "volume_integrity": {
+    "chunk_hw": [
+      128,
+      128
+    ],
+    "grid_offsets_yx": [
+      0,
+      0
+    ],
+    "source_grid_aligned": true,
+    "zero_chunk_count": 0,
+    "zero_chunks_byx": [],
+    "note": "fully zero CT blocks on a grid of min(source chunk, 128) px anchored to source-chunk boundaries (volume-only check, no label access); indicator of silent zero-fill (see upstream/zarr-silent-zeros/); edge blocks may be partial (clamped) and are flagged only when fully zero; with source_grid_aligned false, block indices do not correspond one-to-one to source chunks"
+  },
+  "fragment_id": "PHerc1667",
+  "surface_id": "w013_20240304141531_2um",
+  "source_volume_uri": "https://huggingface.co/buckets/scrollprize/datasets/resolve/ink/1667/w013_20240304141531_2um/w013_20240304141531_2um.zarr/0",
+  "source_mask_uri": "https://huggingface.co/buckets/scrollprize/datasets/resolve/ink/1667/w013_20240304141531_2um/w013_20240304141531_2um_inklabels.zarr/0",
+  "source_validity_mask_uri": "https://huggingface.co/buckets/scrollprize/datasets/resolve/ink/1667/w013_20240304141531_2um/w013_20240304141531_2um_supervision_mask.zarr/0",
+  "source_index": "https://scrollprize.org/tutorial5",
+  "license_and_attribution": "CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), per https://scrollprize.org/data. PHerc. Paris 4 (Scroll 1) is part of the EduceLab-Scrolls dataset, copyright EduceLab/University of Kentucky, used under the permission granted to Vesuvius Challenge. Cite: Parsons, S., Parker, C. S., Chapman, C., Hayashida, M., & Seales, W. B. (2023). EduceLab-Scrolls: Verifiable Recovery of Text from Herculaneum Papyri using X-ray CT. arXiv:2304.02084. Derived preview files (alignment_tune*.png) carry the same terms and are not covered by the repository MIT license.",
+  "access_date_utc": "2026-12-14T09:43:49+00:00",
+  "source_array_shape_zyx": [
+    65,
+    42567,
+    80157
+  ],
+  "source_chunks_zyx": [
+    65,
+    128,
+    128
+  ],
+  "grid_verification": {
+    "chunks_match_across_arrays": true,
+    "chunk_grid_aligned": true,
+    "volume_dtype": "uint8"
+  },
+  "selected_roi_zyx": {
+    "z": [
+      0,
+      65
+    ],
+    "y": [
+      11136,
+      13184
+    ],
+    "x": [
+      8064,
+      11136
+    ]
+  },
+  "excluded_rois": [
+    {
+      "name": "H001-ink-baseline",
+      "surface_id": "w00_20231016151002",
+      "y": [
+        3584,
+        5632
+      ],
+      "x": [
+        24192,
+        27264
+      ],
+      "min_clearance_px": 512
+    }
+  ],
+  "roi_selection_rule": "T23 blind lvl-5 supervision scan (cov=0.994, distinct papyrus PHerc. 1667, 128px chunk-aligned)",
+  "image_shape_zyx": [
+    65,
+    2048,
+    3072
+  ],
+  "axes_orientation": "z = layer index of the flattened surface volume (65 layers), y/x = surface pixels",
+  "intensity_preprocessing": "none (raw uint8)",
+  "mask_semantics": {
+    "ink": "255 = ink annotated; 0 = no ink (meaningful only where supervision = 255)",
+    "supervision": "255 = pixel annotated and usable for scoring; 0 = excluded",
+    "ink_layers": "stored on layer 32 only (all 64 other layers are 0)",
+    "supervision_layers": "stored on layer 32 only (all 64 other layers are 0)",
+    "provenance": "annotations come from the reading work on this scroll; no separate validation mask is provided"
+  },
+  "label_registration_transform": "none: labels and volume share the same zarr grid and chunking",
+  "registration_evidence": {
+    "tune_bbox_local_yxyx": [
+      0,
+      2048,
+      0,
+      2048
+    ],
+    "zoom_bbox_local_yxyx": [
+      768,
+      1280,
+      768,
+      1280
+    ],
+    "layers_displayed": [
+      30,
+      35
+    ],
+    "overview_file": "alignment_tune.png",
+    "zoom_file": "alignment_tune_zoom.png",
+    "test_labels_accessed": false
+  },
+  "ct_zero_block_diagnostic": {
+    "tile_px": 128,
+    "tune_all_zero_blocks": 0,
+    "gap_all_zero_blocks": 0,
+    "test_all_zero_blocks": 0,
+    "total_all_zero_blocks": 0,
+    "all_zero_rects_local_yxyx": {
+      "tune": [],
+      "gap": [],
+      "test": []
+    },
+    "ink_labels_accessed": false
+  },
+  "split_preview": {
+    "tile": 128,
+    "test_fraction": 0.25,
+    "axis": 1,
+    "gap": 256,
+    "tune_tile_count": 256,
+    "test_tile_count": 64,
+    "tune_supervised_px": 4173150,
+    "test_supervised_px": 1021545,
+    "tune_ink_px": 936225,
+    "tune_ink_prevalence": 0.224345,
+    "test_ink_px": null,
+    "test_ink_note": "NOT inspected before freeze (protocol T05 / issue #16); populated only by run_experiment.py evaluate"
+  },
+  "counts": {
+    "pixels": 6291456,
+    "supervised": 6243271,
+    "supervision_coverage": 0.992341,
+    "ink_in_supervised": null,
+    "ink_in_supervised_note": "omitted before freeze to prevent deriving test ink count from (total - tune)"
+  },
+  "npz_file_sha256": "1151de21f8c4228c374d60bec780af87bea1e066eeb602e473a66790afcb100a",
+  "tune_only_npz_sha256": "53eb337f08540ba234b5e70fc02ad9f8bfed8952637285c7e9271e12fa755442",
+  "checksums_sha256": {
+    "volume": "d713e663689486a60780118e203c0501d64a1c1f671b8c6b6bbd5dd9f34c70f8",
+    "ink": "6c047a33e60ff733fabaf74cede3aaf11487f3fc4b309e9cd63851ef93ef6603",
+    "supervision": "e4ad01cb080067a46ffd6d2b1478c74aac4c8ccde2799ad04219cfa885cd95a4"
+  },
+  "resource_usage": {
+    "block_rows": 256,
+    "blocks_fetched": 8,
+    "fetch_elapsed_seconds": 458.83,
+    "peak_rss_mb": 1739.2,
+    "npz_size_mb": 274.11,
+    "cpu_count": 2
+  },
+  "dependency_versions": {
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "zarr": "2.18.7",
+    "fsspec": "2026.9.0",
+    "pillow": "13.0.0"
+  },
+  "output_file": "data/h003/P1667-R1.npz"
+}
