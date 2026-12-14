@@ -678,3 +678,12 @@ def test_cli_with_tune_archives(tmp_path):
     frozen = json.loads((tmp_path / "frozen.json").read_text())
     assert all(r["archive_at_freeze"] == "tune" for r in frozen["regions"])
     assert json.loads((tmp_path / "scores.json").read_text())["frozen_sha256"] == mr.frozen_digest(frozen)
+
+
+def test_per_region_checks_still_run_with_tune_archives(setup):
+    cfg0, _, tmp = setup
+    for cfg in (cfg0, add_tune_archives(cfg0, tmp)):
+        bad = copy.deepcopy(cfg)
+        bad["regions"][0]["origin_yx"] = [0, 0]  # frame missing
+        with pytest.raises(ValueError, match="give both frame and origin_yx"):
+            mr.validate_regions_spec(bad)

@@ -140,13 +140,13 @@ def validate_regions_spec(config: dict) -> None:
             if tsha in shas or spec["tune_data_file"] == spec.get("data_file"):
                 raise ValueError(f"region {rid!r}: the tuning archive must be its own file")
             shas.add(tsha)
-    declared = {"tune_data_file" in s for s in config["regions"]}
-    if len(declared) > 1:
-        raise ValueError("tuning-only archives must be declared for every region or for none "
-                         "(one freeze reads one kind of archive)")
         if ("frame" in spec) != ("origin_yx" in spec):
             raise ValueError(f"region {rid!r}: give both frame and origin_yx, or neither")
         _region_split(config, spec)
+    declared = {"tune_data_file" in s for s in regions}
+    if len(declared) > 1:
+        raise ValueError("tuning-only archives must be declared for every region or for none "
+                         "(one freeze reads one kind of archive)")
     n_pap = len({s["papyrus_id"] for s in regions})
     min_pap = config.get("min_papyri", 1)
     if not isinstance(min_pap, int) or isinstance(min_pap, bool) or min_pap < 1:
