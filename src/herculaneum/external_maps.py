@@ -226,6 +226,8 @@ def load_maps(config: dict, regions, tile_masks: dict, maps_dir: Path | str, pha
             f = spec["regions"][r.region_id]
             tune_m, test_m = tile_masks[r.region_id]
             what = f"map {mid!r} region {r.region_id!r}"
+            if f["region_data_sha256"] != r.data.sha256:
+                raise ValueError(f"{what}: computed on another window than the region loaded (SHA-256)")
             tune = _read(maps_dir / f["tune_file"], f["tune_sha256"], r.data.shape, f"{what} (tuning file)")
             if np.isfinite(tune[~tune_m]).any():
                 raise ValueError(f"{what}: the tuning file holds values outside tuning tiles "

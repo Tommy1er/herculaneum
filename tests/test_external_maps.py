@@ -280,3 +280,11 @@ def test_evaluate_checks_the_manifest_recorded_at_freeze(setup):
     full = mr.load_external_maps(frozen["config"], regions, tmp, "full")
     with pytest.raises(ValueError, match="manifest recorded at freeze"):
         mr.evaluate(regions, frozen, None, full)
+
+
+def test_maps_checked_against_the_region_actually_loaded(setup):
+    cfg, regions, tmp = setup
+    r0 = regions[0]  # another window with the same id, shape and split
+    other = [dataclasses.replace(r0, data=dataclasses.replace(r0.data, sha256="c" * 64))] + regions[1:]
+    with pytest.raises(ValueError, match="computed on another window than the region loaded"):
+        mr.load_external_maps(cfg, other, tmp, "tune")
