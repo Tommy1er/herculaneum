@@ -96,12 +96,15 @@ def test_frame_overlap_fails():
 
 
 def test_cross_region_tune_test_proximity_fails():
+    # B shifted right by 300 px and down by 896 px so that B's tune band sits
+    # at the same height as A's test band: horizontal gap = 300 - 128 = 172 px.
     b = base_manifest(region_id="B1", data_sha256="b" * 64, data_file="b1.npz",
-                      origin_yx=[0, 300])
-    # A test rect at x [0,128) and B tune rect at x [300,428): gap 172 < 2*96
-    assert any("cross_region_gap" in f for f in run_audit([base_manifest(), b], radius=96))
-    # same layout with a smaller radius passes
-    assert run_audit([base_manifest(), b], radius=40) == []
+                      origin_yx=[896, 300])
+    # need = max(2 * radius, min_gap): 192 with min_gap=64, radius=96 -> 172 fails
+    assert any("cross_region_gap" in f for f in
+               run_audit([base_manifest(), b], min_gap=64, radius=96))
+    # need = 80 with min_gap=64, radius=40 -> gap 172 passes
+    assert run_audit([base_manifest(), b], min_gap=64, radius=40) == []
 
 
 def test_revealed_window_contamination_fails():
