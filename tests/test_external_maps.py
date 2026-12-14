@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import copy
+import dataclasses
 import json
 import subprocess
 import sys
@@ -253,3 +254,20 @@ def test_cli_with_maps_dir(setup):
             "--out", str(tmp / "scores.json"))
     assert r.returncode == 0, r.stderr
     assert "F1" in r.stdout
+
+
+def test_maps_bound_to_the_split_they_were_checked_on(setup):
+    cfg, regions, tmp = setup
+    tune = mr.load_external_maps(cfg, regions, tmp, "tune")
+    cfg2 = copy.deepcopy(cfg)
+    cfg2["split"]["test_fraction"] = 0.4  # other tuning/test tiles
+    regions2 = mr.load_regions(cfg2, tmp)
+    with pytest.raises(ValueError, match="split changed after loading"):
+        mr.check(regions2, cfg2, tune)
+    with pytest.raises(ValueError, match="split changed after loading"):
+        mr.freeze(regions2, cfg2, tune)
+    frozen = mr.freeze(regions, cfg, tune)
+    full = mr.load_external_maps(cfg, regions, tmp, "full")
+    stale = dataclasses.replace(full, tiles_sha256="0" * 64)
+    with pytest.raises(ValueError, match="split changed after loading"):
+        mr.evaluate(regions, frozen, None, stale)

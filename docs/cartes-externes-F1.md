@@ -14,7 +14,7 @@ Un modèle F1 (inventaire T25) est exécuté hors du dépôt et livre, pour chaq
 4. **Séparation des archives.** Chaque carte est livrée deux fois :
    - le fichier **réglage** ne contient des valeurs que sur les tuiles de réglage, NaN partout ailleurs (vérifié) ; c'est le seul que `check` et `freeze` ouvrent ;
    - le fichier **complet**, dont le SHA-256 est inscrit avant le gel, n'est ouvert que par `evaluate`, qui le refuse s'il diffère du fichier réglage sur une tuile de réglage (tolérance `tune_full_atol`, 0 par défaut, au plus 1e-3, fixée avant le gel).
-   `freeze` refuse des cartes chargées en phase « complète », `evaluate` refuse des cartes chargées en phase « réglage » ou depuis un autre manifeste que celui du gel (modèle changé après le gel, par exemple).
+   `freeze` refuse des cartes chargées en phase « complète », `evaluate` refuse des cartes chargées en phase « réglage » ou depuis un autre manifeste que celui du gel (modèle changé après le gel, par exemple). Les cartes chargées sont aussi liées aux tuiles réglage/test sur lesquelles elles ont été vérifiées : si le découpage change après le chargement, `check`, `freeze` et `evaluate` refusent et demandent de les recharger.
 5. **Rayon du modèle.** `context_radius_px` (rayon du champ réceptif) entre dans les gardes géométriques de T20 (gap des bandes, 2 × rayon entre tuiles). Si le gap couvre ce rayon, l'égalité réglage/complet sur les tuiles de réglage montre que les prédictions de réglage n'ont pas utilisé la bande de test (inférence exécutée sur l'archive de réglage puis sur l'archive complète).
 
 ## Ce qui n'est pas vérifié ici

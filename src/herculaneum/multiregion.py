@@ -331,7 +331,7 @@ def load_external_maps(config: dict, regions: list[Region], maps_dir: Path | str
     return xm.load_maps(config, regions, _tile_masks(regions), maps_dir, phase)
 
 
-def _require_maps(config: dict, maps, phase: str) -> None:
+def _require_maps(config: dict, maps, phase: str, regions: list[Region]) -> None:
     if maps is None:
         if _has_external(config):
             raise ValueError(f"the grid has external maps: load them first (phase {phase!r})")
@@ -340,6 +340,9 @@ def _require_maps(config: dict, maps, phase: str) -> None:
         raise ValueError(f"external maps loaded for phase {maps.phase!r}, this step needs {phase!r}")
     if maps.manifest_sha256 != xm.manifest_digest(config):
         raise ValueError("external maps were loaded from another external_maps manifest")
+    if maps.tiles_sha256 != xm.tiles_digest(_tile_masks(regions)):
+        raise ValueError("external maps were validated against other tuning/test tiles "
+                         "(split changed after loading): load them again")
 
 
 def _score(r: Region, c: dict, cache: dict, maps) -> np.ndarray:
@@ -381,7 +384,7 @@ def check(regions: list[Region], config: dict, maps=None) -> dict:
     """Pre-flight report without reading any test label (nor any full external map)."""
     validate_regions_spec(config)
     if maps is not None:
-        _require_maps(config, maps, "tune")
+        _require_maps(config, maps, "tune", regions)
     coverage = check_papyrus_coverage(regions, config.get("min_papyri", 1))
     candidates = xm.expand_candidates(config)
     plan = validate_uncertainty_plan(config)
@@ -451,7 +454,7 @@ def freeze(regions: list[Region], config: dict, maps=None) -> dict:
     validate_uncertainty_plan(config)
     if [r.region_id for r in regions] != [s["region_id"] for s in config["regions"]]:
         raise ValueError("regions given do not match config.regions (same ids, same order)")
-    _require_maps(config, maps, "tune")
+    _require_maps(config, maps, "tune", regions)
     weighting = config.get("selection", {}).get("weighting", "pooled")
     candidates = xm.expand_candidates(config)
     radius = _radius(config)
@@ -538,7 +541,7 @@ def evaluate(regions: list[Region], frozen: dict, out: Path | str | None = None,
     """Score the frozen selection once on the test tiles of every region together."""
     if out is not None and Path(out).exists():
         raise FileExistsError(f"{out} already exists: the test set has already been scored")
-    _require_maps(frozen["config"], maps, "full")
+    _require_maps(frozen["config"], maps, "full", regions)
     ext_maps = maps  # the name ``maps`` is reused below for score maps
     fr = {x["region_id"]: x for x in frozen["regions"]}
     given = [r.region_id for r in regions]

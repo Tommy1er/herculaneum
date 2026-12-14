@@ -169,9 +169,19 @@ class LoadedMaps:
     phase: str  # "tune" (check/freeze) or "full" (evaluate)
     manifest_sha256: str
     arrays: dict = field(default_factory=dict)  # (map_id, region_id) -> float64 (H, W)
+    tiles_sha256: str = ""  # tile masks the maps were validated against (see tiles_digest)
 
     def get(self, map_id: str, region_id: str) -> np.ndarray:
         return self.arrays[(map_id, region_id)]
+
+
+def tiles_digest(tile_masks: dict) -> str:
+    """SHA-256 of every region's tuning and test tile masks, in region order."""
+    h = hashlib.sha256()
+    for rid, (tune, test) in tile_masks.items():
+        h.update(rid.encode() + b"\0" + repr(tune.shape).encode())
+        h.update(np.packbits(tune).tobytes() + np.packbits(test).tobytes())
+    return h.hexdigest()
 
 
 def _read(path: Path, sha: str, shape, what: str) -> np.ndarray:
@@ -230,4 +240,4 @@ def load_maps(config: dict, regions, tile_masks: dict, maps_dir: Path | str, pha
                 raise ValueError(f"{what}: the full map differs from the frozen tuning map on tuning tiles "
                                  f"(max |diff| > {atol}); the model was rerun or saw the test band")
             arrays[(mid, r.region_id)] = full
-    return LoadedMaps(phase, manifest_digest(config), arrays)
+    return LoadedMaps(phase, manifest_digest(config), arrays, tiles_digest(tile_masks))
