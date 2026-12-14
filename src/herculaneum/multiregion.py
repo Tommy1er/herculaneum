@@ -102,6 +102,7 @@ class Region:
     split: dict
     frame: str | None = None
     origin_yx: tuple[int, int] | None = None
+    archive: str = "full"  # "tune": the tuning-only archive (labels kept on tuning tiles only)
 
 
 def _region_split(config: dict, spec: dict) -> dict:
@@ -130,9 +131,22 @@ def validate_regions_spec(config: dict) -> None:
         if sha in shas:
             raise ValueError(f"region {rid!r}: data file {sha[:12]}… is already used by another region")
         shas.add(sha)
+        if ("tune_data_file" in spec) != ("tune_data_sha256" in spec):
+            raise ValueError(f"region {rid!r}: give both tune_data_file and tune_data_sha256, or neither")
+        if "tune_data_sha256" in spec:
+            tsha = spec["tune_data_sha256"]
+            if not isinstance(tsha, str) or len(tsha) != 64:
+                raise ValueError(f"region {rid!r}: tune_data_sha256 (64 hex chars) is required")
+            if tsha in shas or spec["tune_data_file"] == spec.get("data_file"):
+                raise ValueError(f"region {rid!r}: the tuning archive must be its own file")
+            shas.add(tsha)
         if ("frame" in spec) != ("origin_yx" in spec):
             raise ValueError(f"region {rid!r}: give both frame and origin_yx, or neither")
         _region_split(config, spec)
+    declared = {"tune_data_file" in s for s in regions}
+    if len(declared) > 1:
+        raise ValueError("tuning-only archives must be declared for every region or for none "
+                         "(one freeze reads one kind of archive)")
     n_pap = len({s["papyrus_id"] for s in regions})
     min_pap = config.get("min_papyri", 1)
     if not isinstance(min_pap, int) or isinstance(min_pap, bool) or min_pap < 1:
@@ -144,23 +158,59 @@ def validate_regions_spec(config: dict) -> None:
         raise ValueError(f"selection.weighting must be one of {WEIGHTINGS}")
 
 
-def load_regions(config: dict, data_dir: Path | str = ".") -> list[Region]:
+ARCHIVES = ("full", "tune")
+
+
+def _uses_tune_archives(config: dict) -> bool:
+    return any("tune_data_file" in s for s in config["regions"])  # all or none (validate_regions_spec)
+
+
+def load_regions(config: dict, data_dir: Path | str = ".", archive: str = "full") -> list[Region]:
     """Load every region's window, checking each SHA-256 against the config.
 
+    ``archive="tune"`` loads the tuning-only archives (``tune_data_file``,
+    ``tune_data_sha256``: same volume and supervision, ink kept on tuning
+    tiles only). When regions declare them, ``freeze`` must use them and
+    ``evaluate`` checks the full archives against them.
     A missing file is an explicit error naming the region (never skipped).
     """
+    if archive not in ARCHIVES:
+        raise ValueError(f"archive must be one of {ARCHIVES}")
     validate_regions_spec(config)
     data_dir = Path(data_dir)
     out = []
     for spec in config["regions"]:
-        path = data_dir / spec["data_file"]
+        if archive == "tune" and "tune_data_file" not in spec:
+            raise ValueError(f"region {spec['region_id']!r}: no tuning-only archive declared")
+        name, sha = ((spec["tune_data_file"], spec["tune_data_sha256"]) if archive == "tune"
+                     else (spec["data_file"], spec["data_sha256"]))
+        path = data_dir / name
         if not path.is_file():
             raise FileNotFoundError(f"region {spec['region_id']!r}: data file {path} is missing")
-        data = engine.load_npz(path, spec["data_sha256"])
+        data = engine.load_npz(path, sha)
         origin = spec.get("origin_yx")
         out.append(Region(spec["region_id"], spec["papyrus_id"], data, _region_split(config, spec),
-                          spec.get("frame"), tuple(int(v) for v in origin) if origin else None))
+                          spec.get("frame"), tuple(int(v) for v in origin) if origin else None, archive))
     return out
+
+
+def _check_tune_archive(r: Region) -> None:
+    """A tuning-only archive holds no ink label outside the frozen tuning tiles."""
+    tune, _ = region_tiles(r)
+    if (r.data.ink & ~tiles_mask(r.data.shape, tune)).any():
+        raise ValueError(f"{r.region_id}: the tuning-only archive holds ink labels outside tuning tiles "
+                         "(another split, or not a tuning-only archive)")
+
+
+def _check_full_against_tune(full: Region, tune: Region) -> None:
+    """The full archive must be the tuning archive plus the reserved labels, nothing else."""
+    if full.data.volume.shape != tune.data.volume.shape or not np.array_equal(full.data.volume, tune.data.volume):
+        raise ValueError(f"{full.region_id}: the full archive's volume differs from the frozen tuning archive")
+    if not np.array_equal(full.data.supervision, tune.data.supervision):
+        raise ValueError(f"{full.region_id}: the full archive's supervision differs from the tuning archive")
+    m = tiles_mask(full.data.shape, region_tiles(full)[0])
+    if not np.array_equal(full.data.ink[m], tune.data.ink[m]):
+        raise ValueError(f"{full.region_id}: ink labels on tuning tiles differ between full and tuning archives")
 
 
 def _explicit_tiles(rects, tile: int, shape, name: str) -> list[Tile]:
@@ -431,6 +481,13 @@ def freeze(regions: list[Region], config: dict) -> dict:
             raise ValueError(f"weighting 'papyrus': papyri without annotated tuning ink {missing}, "
                              f"papyri without test tiles {untested}; each papyrus needs both")
     check_papyrus_coverage(regions, config.get("min_papyri", 1))  # any weighting
+    if _uses_tune_archives(config):
+        if any(r.archive != "tune" for r in regions):
+            raise ValueError("regions declare tuning-only archives: freeze must load them (archive='tune')")
+        for r in regions:
+            _check_tune_archive(r)
+    elif any(r.archive != "full" for r in regions):
+        raise ValueError("tuning-only archives loaded but not declared in config.regions")
     papyrus_of = {r.region_id: r.papyrus_id for r in regions}
     n_thr = int(config.get("threshold_percentiles", 99))
     caches = {r.region_id: {} for r in regions}
@@ -458,8 +515,15 @@ def freeze(regions: list[Region], config: dict) -> dict:
     for r in regions:
         tune, test = region_tiles(r)
         labels, mask = tuning[r.region_id]
+        spec = next(s for s in config["regions"] if s["region_id"] == r.region_id)
+        loaded = spec["tune_data_sha256"] if r.archive == "tune" else spec["data_sha256"]
+        if r.data.sha256 != loaded:
+            raise ValueError(f"{r.region_id}: the archive loaded is not the one config.regions declares (SHA-256)")
         regions_out.append({"region_id": r.region_id, "papyrus_id": r.papyrus_id,
-                            "data_file": r.data.name, "data_sha256": r.data.sha256,
+                            "data_file": spec["data_file"], "data_sha256": spec["data_sha256"],
+                            "tune_data_file": spec.get("tune_data_file"),
+                            "tune_data_sha256": spec.get("tune_data_sha256"),
+                            "archive_at_freeze": r.archive,
                             "frame": r.frame, "origin_yx": list(r.origin_yx) if r.origin_yx else None,
                             "split": r.split, "tile_px": int(r.split["tile"]),
                             "tune_rects_yxyx": _rects(tune), "test_rects_yxyx": _rects(test),
@@ -490,7 +554,8 @@ def frozen_digest(frozen: dict) -> str:
 
 # ------------------------------------------------------------- evaluate ---
 
-def evaluate(regions: list[Region], frozen: dict, out: Path | str | None = None) -> dict:
+def evaluate(regions: list[Region], frozen: dict, out: Path | str | None = None,
+             tune_regions: list[Region] | None = None) -> dict:
     """Score the frozen selection once on the test tiles of every region together."""
     if out is not None and Path(out).exists():
         raise FileExistsError(f"{out} already exists: the test set has already been scored")
@@ -499,6 +564,18 @@ def evaluate(regions: list[Region], frozen: dict, out: Path | str | None = None)
     if given != [x["region_id"] for x in frozen["regions"]]:
         raise ValueError(f"evaluate needs exactly the frozen regions {list(fr)} in order, got {given}")
     check_papyrus_coverage(regions, frozen["config"].get("min_papyri", 1))  # before any score
+    if any(r.archive != "full" for r in regions):
+        raise ValueError("evaluate scores the full archives (archive='full')")
+    if any(f.get("tune_data_sha256") for f in frozen["regions"]):
+        if tune_regions is None:
+            raise ValueError("the freeze used tuning-only archives: pass them as tune_regions to check "
+                             "the full archives against them")
+        tr = {t.region_id: t for t in tune_regions}
+        for r in regions:
+            t = tr.get(r.region_id)
+            if t is None or t.archive != "tune" or t.data.sha256 != fr[r.region_id]["tune_data_sha256"]:
+                raise ValueError(f"{r.region_id}: tuning archive missing or different from the frozen one")
+            _check_full_against_tune(r, t)
     for r in regions:
         f = fr[r.region_id]
         if r.data.sha256 != f["data_sha256"]:

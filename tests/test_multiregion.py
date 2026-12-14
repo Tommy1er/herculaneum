@@ -550,3 +550,140 @@ def test_papyrus_with_unsupervised_test_tiles_does_not_count(tmp_path):
     frozen = mr.freeze(mr.load_regions(ok, tmp_path / "ok"), ok)
     with pytest.raises(ValueError, match="min_papyri"):  # data swapped after the freeze
         mr.evaluate(regions, frozen)
+
+
+# ------------------------------------------------- tuning-only archives ----
+
+def add_tune_archives(cfg: dict, tmp: Path, leak_region: str | None = None, change_volume: str | None = None):
+    """Write a tuning-only archive per region (ink kept on tuning tiles only), as T23 does."""
+    cfg = copy.deepcopy(cfg)
+    for spec, r in zip(cfg["regions"], mr.load_regions(cfg, tmp)):
+        tune, _ = mr.region_tiles(r)
+        ink = r.data.ink & mr.tiles_mask(r.data.shape, tune)
+        if spec["region_id"] == leak_region:
+            ink = r.data.ink.copy()  # labels left on the test band
+        volume = r.data.volume.copy()
+        if spec["region_id"] == change_volume:
+            volume[0, 0, 0] ^= 1
+        p = tmp / f"{spec['region_id']}_tune_only.npz"
+        save = np.savez_compressed if spec["region_id"] == leak_region else np.savez  # distinct bytes
+        save(p, volume=volume, ink=ink, supervision=r.data.supervision)
+        spec["tune_data_file"], spec["tune_data_sha256"] = p.name, engine.file_sha256(p)
+    return cfg
+
+
+def test_tune_archive_freeze_then_full_evaluate(setup):
+    cfg0, full0, tmp = setup
+    cfg = add_tune_archives(cfg0, tmp)
+    tune = mr.load_regions(cfg, tmp, "tune")
+    full = mr.load_regions(cfg, tmp)
+    frozen = mr.freeze(tune, cfg)
+    # same selection as a freeze on the full archives: freeze only reads tuning labels
+    ref = mr.freeze(full0, cfg0)
+    for m, c in frozen["selected"].items():
+        assert (c["layers"], c["params"], c["threshold"]) == (
+            ref["selected"][m]["layers"], ref["selected"][m]["params"], ref["selected"][m]["threshold"])
+    for f, spec in zip(frozen["regions"], cfg["regions"]):
+        assert f["data_sha256"] == spec["data_sha256"]
+        assert f["tune_data_sha256"] == spec["tune_data_sha256"]
+        assert f["archive_at_freeze"] == "tune"
+    res = mr.evaluate(full, frozen, tmp / "scores.json", tune)
+    ref_res = mr.evaluate(full0, ref, tmp / "ref.json")
+    assert res["pooled"] == ref_res["pooled"]
+
+
+def test_tune_archive_required_when_declared(setup):
+    cfg0, _, tmp = setup
+    cfg = add_tune_archives(cfg0, tmp)
+    full = mr.load_regions(cfg, tmp)
+    with pytest.raises(ValueError, match="freeze must load them"):
+        mr.freeze(full, cfg)
+    with pytest.raises(ValueError, match="not declared"):
+        mr.freeze(mr.load_regions(cfg, tmp, "tune"), cfg0)
+    with pytest.raises(ValueError, match="no tuning-only archive declared"):
+        mr.load_regions(cfg0, tmp, "tune")
+    tune = mr.load_regions(cfg, tmp, "tune")
+    frozen = mr.freeze(tune, cfg)
+    with pytest.raises(ValueError, match="pass them as tune_regions"):
+        mr.evaluate(full, frozen)
+    with pytest.raises(ValueError, match="scores the full archives"):
+        mr.evaluate(tune, frozen, None, tune)
+
+
+def test_tune_archive_with_test_labels_refused(setup):
+    cfg0, _, tmp = setup
+    cfg = add_tune_archives(cfg0, tmp, leak_region="A2")
+    with pytest.raises(ValueError, match="A2: the tuning-only archive holds ink labels outside tuning tiles"):
+        mr.freeze(mr.load_regions(cfg, tmp, "tune"), cfg)
+
+
+def test_full_archive_must_extend_the_tune_archive(setup):
+    cfg0, _, tmp = setup
+    cfg = add_tune_archives(cfg0, tmp, change_volume="B1")
+    tune = mr.load_regions(cfg, tmp, "tune")
+    frozen = mr.freeze(tune, cfg)
+    with pytest.raises(ValueError, match="B1: the full archive's volume differs"):
+        mr.evaluate(mr.load_regions(cfg, tmp), frozen, None, tune)
+    # a tuning archive other than the frozen one is refused
+    cfg2 = add_tune_archives(cfg0, tmp)
+    with pytest.raises(ValueError, match="tuning archive missing or different"):
+        mr.evaluate(mr.load_regions(cfg, tmp), frozen, None, mr.load_regions(cfg2, tmp, "tune"))
+
+
+def test_tune_archive_spec_validation(setup):
+    cfg0, _, tmp = setup
+    cfg = add_tune_archives(cfg0, tmp)
+    bad = copy.deepcopy(cfg)
+    del bad["regions"][0]["tune_data_sha256"]
+    with pytest.raises(ValueError, match="give both"):
+        mr.validate_regions_spec(bad)
+    for key, value in (("tune_data_sha256", cfg["regions"][0]["data_sha256"]),
+                       ("tune_data_file", cfg["regions"][0]["data_file"]),
+                       ("tune_data_sha256", cfg["regions"][1]["tune_data_sha256"])):
+        bad = copy.deepcopy(cfg)
+        bad["regions"][0][key] = value
+        with pytest.raises(ValueError, match="its own file|already used"):
+            mr.validate_regions_spec(bad)
+    partial = copy.deepcopy(cfg)
+    for key in ("tune_data_file", "tune_data_sha256"):
+        del partial["regions"][1][key]
+    with pytest.raises(ValueError, match="every region or for none"):
+        mr.validate_regions_spec(partial)
+
+
+def test_freeze_records_the_archives_actually_loaded(setup):
+    cfg0, _, tmp = setup
+    cfg = add_tune_archives(cfg0, tmp)
+    tune = mr.load_regions(cfg, tmp, "tune")
+    other = copy.deepcopy(cfg)
+    other["regions"][0]["tune_data_sha256"] = "e" * 64  # revised config, same region ids
+    with pytest.raises(ValueError, match="A1: the archive loaded is not the one config.regions declares"):
+        mr.freeze(tune, other)
+    other = copy.deepcopy(cfg0)
+    other["regions"][2]["data_sha256"] = "e" * 64
+    with pytest.raises(ValueError, match="B1: the archive loaded is not the one"):
+        mr.freeze(mr.load_regions(cfg0, tmp), other)
+
+
+def test_cli_with_tune_archives(tmp_path):
+    import subprocess
+    import sys
+    cfg = add_tune_archives(build(tmp_path, TWO), tmp_path)
+    (tmp_path / "cfg.json").write_text(json.dumps(cfg))
+    run = [sys.executable, str(ROOT / "scripts" / "run_multiregion.py")]
+    for args in (["check", "--config", "cfg.json", "--data-dir", "."],
+                 ["freeze", "--config", "cfg.json", "--data-dir", ".", "--out", "frozen.json"],
+                 ["evaluate", "--frozen", "frozen.json", "--data-dir", ".", "--out", "scores.json"]):
+        subprocess.run(run + args, cwd=tmp_path, check=True, capture_output=True, text=True)
+    frozen = json.loads((tmp_path / "frozen.json").read_text())
+    assert all(r["archive_at_freeze"] == "tune" for r in frozen["regions"])
+    assert json.loads((tmp_path / "scores.json").read_text())["frozen_sha256"] == mr.frozen_digest(frozen)
+
+
+def test_per_region_checks_still_run_with_tune_archives(setup):
+    cfg0, _, tmp = setup
+    for cfg in (cfg0, add_tune_archives(cfg0, tmp)):
+        bad = copy.deepcopy(cfg)
+        bad["regions"][0]["origin_yx"] = [0, 0]  # frame missing
+        with pytest.raises(ValueError, match="give both frame and origin_yx"):
+            mr.validate_regions_spec(bad)
