@@ -1,0 +1,30 @@
+name: homere-validation
+on:
+  push:
+    branches: [ "homere/validation-t20-t34-t24" ]
+jobs:
+  val:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with: { repository: Tommy1er/herculaneum, ref: 12871d0b65d3ec8b66d9a40d9cc7ad0554b45a43, path: t20 }
+      - uses: actions/checkout@v4
+        with: { repository: Tommy1er/herculaneum, ref: 302f1cba311a9b4791769df17d7326f8a566ab4a, path: t34 }
+      - uses: actions/checkout@v4
+        with: { repository: Tommy1er/herculaneum, ref: b956a2cceb8d1615a1f30ecceac625774e9a32d9, path: t24 }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q numpy scipy pytest tifffile pillow imagecodecs
+      - name: T20 multiregion tests
+        continue-on-error: true
+        run: |
+          cd t20 && PYTHONPATH=src python -m pytest tests/test_multiregion.py -q -p no:cacheprovider 2>&1 | tail -25
+      - name: T34 auditeur tests
+        continue-on-error: true
+        run: |
+          cd t34 && PYTHONPATH=src python -m pytest tests/test_audit_h003.py -q -p no:cacheprovider 2>&1 | tail -25
+      - name: T24 microtexture tests
+        continue-on-error: true
+        run: |
+          cd t24 && PYTHONPATH=src python -m pytest tests/test_microtexture.py -q -p no:cacheprovider 2>&1 | tail -25
