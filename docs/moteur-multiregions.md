@@ -70,6 +70,16 @@ Point à trancher par T22 : le contrat demande `gap >= 40` et une distance entre
 
 `check` (aucune étiquette de test lue) → `freeze` → **commit de `frozen.json`** → autorisation distincte du directeur → `evaluate` (une fois) → `uncertainty` → audit indépendant (T34, sans importer ce module).
 
+## Audit indépendant (T34, `scripts/audit_multiregion.py`)
+
+L'auditeur ne charge pas ce module. Trois modes :
+
+- **gel (T33, avant toute évaluation)** : `--frozen F --freeze-only --data-dir D`. Le script recalcule le gel à partir des seules étiquettes de réglage : grille, seuils aux centiles 1..n, F0,5 sous la pondération gelée, règle d'égalité. Il vérifie aussi la géométrie dans chaque région et entre régions d'un même `frame` (fenêtres disjointes, réglage/test à au moins max(2 × rayon, 1 px)), recalcule les notes « no common frame » et la couverture par papyrus, et affiche l'empreinte SHA-256 du gel. Il ne garde aucune étiquette de test en mémoire.
+- **certificat (après T30)** : `--frozen F --scores S --uncertainty U --data-dir D`. Il fait tout ce qui précède, puis recalcule l'évaluation et le bootstrap. Le bootstrap repart des comptes par tuile **recalculés**, jamais des comptes publiés. Sans `uncertainty.json`, l'audit échoue.
+- **partiel** : `--scores S --partial`. Il vérifie les comptes sans incertitude. Le rapport l'annonce comme « not a certificate ».
+
+Le schéma est strict : une entrée publiée par région et par méthode, sans doublon ni identifiant inconnu, et des comptes en entiers JSON (un `1.0` ou un `true` est refusé). Le recalcul du gel relance toutes les cartes de score sur les tuiles de réglage, donc il coûte autant qu'un `freeze`.
+
 ## Limites
 
 - Les seuils sont communs à toutes les régions : si l'échelle d'intensité diffère fortement d'un papyrus à l'autre, une méthode non normalisée (B1) peut être désavantagée ; c'est précisément ce que G1 (`glm_norm_contrast`) prétend corriger, et c'est une question pour T22, pas pour le moteur.

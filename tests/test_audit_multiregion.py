@@ -272,3 +272,192 @@ def test_spatial_split_matches_tiles():
                         == [(t.y0, t.y1, t.x0, t.x1) for t in ref_tune])
                 assert ([(t[0], t[1], t[2], t[3]) for t in mine_test]
                         == [(t.y0, t.y1, t.x0, t.x1) for t in ref_test])
+
+
+# ------------------------------------------------- probe cases (review of #66) ---
+# Each case below was MISSED by t34-glm-1.0 (post-merge probe on main 26c36dc,
+# https://github.com/Tommy1er/herculaneum/pull/66#issuecomment-7698094825).
+
+def _write(tmp_path, name, obj):
+    p = tmp_path / name
+    p.write_text(json.dumps(obj), encoding="utf-8")
+    return p
+
+
+def _rebind(frozen, scores=None, unc=None):
+    """Re-stamp the frozen digest on the downstream artifacts, as a careful forger would."""
+    d = aud.frozen_digest(frozen)
+    if scores is not None:
+        scores["frozen_sha256"] = d
+    if unc is not None:
+        unc["frozen_sha256"] = d
+
+
+def test_duplicate_block_entry_detected_without_uncertainty(run, tmp_path):
+    s = json.loads(run[3].read_text())
+    dup = json.loads(json.dumps(s["block_counts"]["regions"][0]))
+    dup["counts"]["B1"][0][0] += 5
+    s["block_counts"]["regions"].append(dup)
+    ok, rep = aud.run_audit(run[2], _write(tmp_path, "s.json", s), run[1], mode="partial")
+    assert not ok
+    assert "region.A1.published_blocks" in rep["failed"] and "schema.block_regions" in rep["failed"]
+
+
+def test_unknown_block_entry_detected_without_uncertainty(run, tmp_path):
+    s = json.loads(run[3].read_text())
+    s["block_counts"]["regions"].append({**s["block_counts"]["regions"][0], "region_id": "GHOST"})
+    ok, rep = aud.run_audit(run[2], _write(tmp_path, "s.json", s), run[1], mode="partial")
+    assert not ok and "schema.block_regions" in rep["failed"]
+
+
+@pytest.mark.parametrize("cast", [float, bool], ids=["float", "bool"])
+def test_float_or_bool_counts_of_equal_value_detected(run, tmp_path, cast):
+    s = json.loads(run[3].read_text())
+    rows = s["block_counts"]["regions"][0]["counts"]["B1"]
+    rows[0][1] = cast(rows[0][1])
+    ok, rep = audit(run, scores=_write(tmp_path, "s.json", s))
+    assert not ok and "region.A1.B1.per_tile_counts" in rep["failed"]
+
+
+def test_fractional_pooled_count_detected(run, tmp_path):
+    s = json.loads(run[3].read_text())
+    s["pooled"]["B1"]["tp"] = float(s["pooled"]["B1"]["tp"]) + 0.4
+    ok, rep = audit(run, scores=_write(tmp_path, "s.json", s))
+    assert not ok and "pooled.B1.scores" in rep["failed"]
+
+
+def test_integral_float_count_detected(run, tmp_path):
+    s = json.loads(run[3].read_text())
+    s["by_region"][0]["scores"]["C1"]["fn"] = float(s["by_region"][0]["scores"]["C1"]["fn"])
+    ok, rep = audit(run, scores=_write(tmp_path, "s.json", s))
+    assert not ok and "region.A1.C1.scores" in rep["failed"]
+
+
+def test_overlapping_windows_in_one_frame_detected(run, tmp_path):
+    f = json.loads(run[2].read_text())
+    for spec in (f["regions"][0], f["regions"][1], f["config"]["regions"][0], f["config"]["regions"][1]):
+        spec.update(frame="PAP_A/seg", origin_yx=[0, 0])
+    f["geometry_notes"] = []  # A1/A2 now share a frame: the engine would write no note
+    s, u = json.loads(run[3].read_text()), json.loads(run[4].read_text())
+    _rebind(f, s, u)
+    ok, rep = audit(run, frozen=_write(tmp_path, "f.json", f), scores=_write(tmp_path, "s.json", s),
+                    uncertainty=_write(tmp_path, "u.json", u))
+    assert not ok
+    assert rep["failed"] == ["geometry.PAP_A/seg.A1-A2.windows_disjoint"]
+
+
+def test_adjacent_windows_too_close_across_regions_detected(run, tmp_path):
+    f = json.loads(run[2].read_text())
+    # A2 placed right of A1: disjoint windows, but A1's test tiles touch A2's tuning tiles
+    for i, origin in ((0, [0, 0]), (1, [0, 256])):
+        for spec in (f["regions"][i], f["config"]["regions"][i]):
+            spec.update(frame="PAP_A/seg", origin_yx=origin)
+    f["geometry_notes"] = []
+    _rebind(f)
+    ok, rep = aud.run_audit(_write(tmp_path, "f.json", f), None, run[1])
+    assert not ok
+    assert "geometry.PAP_A/seg.A1-A2.windows_disjoint" not in rep["failed"]
+    assert "geometry.PAP_A/seg.A1-A2.tune_test_gap" in rep["failed"]
+
+
+def test_frame_not_echoed_from_config_detected(run, tmp_path):
+    f = json.loads(run[2].read_text())
+    f["regions"][2].update(frame="PAP_B/seg", origin_yx=[0, 0])  # not in the config
+    ok, rep = aud.run_audit(_write(tmp_path, "f.json", f), None, run[1])
+    assert not ok and "schema.config_echo" in rep["failed"]
+
+
+def test_geometry_notes_recomputed(run, tmp_path):
+    ok, rep = aud.run_audit(run[2], None, run[1])
+    assert ok and rep["geometry_not_checkable"] == json.loads(run[2].read_text())["geometry_notes"]
+    assert any("PAP_A" in n for n in rep["geometry_not_checkable"])
+    f = json.loads(run[2].read_text())
+    f["geometry_notes"] = []
+    ok, rep = aud.run_audit(_write(tmp_path, "f.json", f), None, run[1])
+    assert not ok and "geometry.notes" in rep["failed"]
+
+
+def test_changed_threshold_with_regenerated_outputs_detected(run, tmp_path):
+    """The engine re-evaluates a doctored freeze consistently: only re-derivation catches it."""
+    root, data, frozen_path, _, _ = run
+    f = json.loads(frozen_path.read_text())
+    f["selected"]["B1"]["threshold"] = float(f["selected"]["B1"]["threshold"]) * 0.97
+    regions = mr.load_regions(f["config"], data)
+    s = mr.evaluate(regions, f)
+    u = mr.uncertainty(f, s)
+    ok, rep = audit(run, frozen=_write(tmp_path, "f.json", f), scores=_write(tmp_path, "s.json", s),
+                    uncertainty=_write(tmp_path, "u.json", u))
+    assert not ok and rep["failed"] == ["freeze.selected_rederived"]
+
+
+def test_changed_selected_candidate_detected(run, tmp_path):
+    f = json.loads(run[2].read_text())
+    other = next(c for c in f["all_candidates_in_order"]
+                 if c["method"] == "B1" and c["order"] != f["selected"]["B1"]["order"])
+    f["selected"]["B1"] = other  # a real, non-winning candidate row
+    ok, rep = aud.run_audit(_write(tmp_path, "f.json", f), None, run[1])
+    assert not ok and "freeze.selected_rederived" in rep["failed"]
+
+
+def test_changed_tuning_f05_of_a_candidate_detected(run, tmp_path):
+    f = json.loads(run[2].read_text())
+    f["all_candidates_in_order"][1]["tune_f05"] = round(f["all_candidates_in_order"][1]["tune_f05"] + 0.01, 6)
+    ok, rep = aud.run_audit(_write(tmp_path, "f.json", f), None, run[1])
+    assert not ok and "freeze.candidates_rederived" in rep["failed"]
+
+
+def test_missing_uncertainty_is_not_a_certificate(run):
+    ok, rep = audit(run, uncertainty=None)
+    assert not ok and rep["failed"] == ["mode.uncertainty_supplied"]
+    ok, rep = aud.run_audit(run[2], run[3], run[1], None, mode="partial")
+    assert ok and rep["mode"] == "partial" and rep["certificate"] is False
+    ok, rep = audit(run)
+    assert ok and rep["mode"] == "certificate" and rep["certificate"] is True
+
+
+def test_cli_modes(run, tmp_path):
+    root, data, frozen_path, scores_path, unc_path = run
+    base = [sys.executable, str(ROOT / "scripts" / "audit_multiregion.py"), "--frozen", str(frozen_path),
+            "--data-dir", str(data)]
+    no_unc = subprocess.run(base + ["--scores", str(scores_path)], capture_output=True, text=True)
+    assert no_unc.returncode == 1 and "mode.uncertainty_supplied" in no_unc.stdout
+    partial = subprocess.run(base + ["--scores", str(scores_path), "--partial"], capture_output=True, text=True)
+    assert partial.returncode == 0 and "not a certificate" in partial.stdout
+    fz = subprocess.run(base + ["--freeze-only"], capture_output=True, text=True)
+    assert fz.returncode == 0 and "freeze audit, not a certificate" in fz.stdout
+    assert aud.frozen_digest(json.loads(frozen_path.read_text())) in fz.stdout
+    clash = subprocess.run(base + ["--freeze-only", "--scores", str(scores_path)], capture_output=True, text=True)
+    assert clash.returncode == 2
+
+
+def test_freeze_only_reads_no_test_label(run, monkeypatch):
+    """In freeze mode the auditor keeps only tuning labels and never scores a test pixel."""
+    seen = []
+
+    def no_scoring(*a, **k):
+        raise AssertionError("freeze mode must not score anything")
+
+    monkeypatch.setattr(aud, "binary_scores", no_scoring)
+    monkeypatch.setattr(aud, "average_precision_tied", no_scoring)
+    real_load = aud.load_window
+
+    def spy_load(path, sha=None):
+        volume, ink, sup, digest = real_load(path, sha)
+        seen.append((ink, sup))
+        return volume, ink, sup, digest
+
+    monkeypatch.setattr(aud, "load_window", spy_load)
+    ok, rep = aud.run_audit(run[2], None, run[1])
+    assert ok and rep["mode"] == "freeze" and rep["certificate"] is False
+    assert not any(c["id"].endswith(".scores") for c in rep["checks"])
+    assert len(seen) == 3
+
+
+def test_bootstrap_uses_recomputed_blocks(run, tmp_path):
+    """Published blocks that disagree are flagged at the counts AND ignored by the bootstrap."""
+    s = json.loads(run[3].read_text())
+    rows = s["block_counts"]["regions"][0]["counts"]["B1"]
+    rows[0][0], rows[0][2] = rows[0][0] + 1, rows[0][2] - 1  # same truth totals, other split
+    ok, rep = audit(run, scores=_write(tmp_path, "s.json", s))
+    assert not ok and "region.A1.B1.per_tile_counts" in rep["failed"]
+    assert not any(c.startswith("uncertainty.") for c in rep["failed"])
