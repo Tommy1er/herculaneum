@@ -31,6 +31,9 @@ Manifest schema (one JSON per region, fail-closed on extras):
 FORBIDDEN keys (no test-class statistics before freeze): anything matching
 *test* with ink/prevalence/pixel counts of the test class, e.g.
 "test_ink_pixels", "test_prevalence", "test_ink_px".
+An EXPLICIT null value is accepted as a declared-absent statistic
+(e.g. "test_ink_px": null): the key documents that the value was NOT
+computed. Any non-null value for such a key still fails the audit.
 
 Revealed file (optional): {"windows": [{"label": "H002-test",
   "frame": "PHercParis4/w00_20231016151002",
@@ -84,6 +87,8 @@ def audit_region(m, fails, tag):
         fail(fails, f"{tag}/licence_unknown[{lic}]")
     for k in m:
         if FORBIDDEN.search(k):
+            if m[k] is None:
+                continue  # declared-absent statistic (explicit null)
             fail(fails, f"{tag}/forbidden_stat[{k}]")
     tile = m.get("tile")
     if not isinstance(tile, int) or isinstance(tile, bool) or tile <= 0:
