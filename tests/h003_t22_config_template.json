@@ -1,0 +1,91 @@
+{
+  "experiment": "H003-cycle1",
+  "comment": "T22 draft template: invalid until T21/T23/AURA/director validation; never execute with empty regions",
+  "min_papyri": 2,
+  "selection": {
+    "weighting": "papyrus"
+  },
+  "threshold_percentiles": 99,
+  "split": {
+    "tile": 128,
+    "test_fraction": 0.25,
+    "axis": 1,
+    "gap": 40
+  },
+  "regions": [],
+  "grid": [
+    {
+      "method": "B1",
+      "layers": [
+        [
+          30,
+          35
+        ],
+        [
+          24,
+          41
+        ]
+      ],
+      "params": {
+        "polarity": [
+          1,
+          -1
+        ]
+      }
+    },
+    {
+      "method": "glm_norm_contrast",
+      "layers": [
+        [
+          30,
+          35
+        ],
+        [
+          24,
+          41
+        ]
+      ],
+      "params": {
+        "sigma_background": [
+          6
+        ],
+        "sigma_noise": [
+          2
+        ],
+        "z_scale": [
+          8
+        ],
+        "std_floor": [
+          0.0001
+        ],
+        "polarity": [
+          1,
+          -1
+        ]
+      }
+    }
+  ],
+  "uncertainty": {
+    "seed": 20261215,
+    "n_resamples": 10000,
+    "block_tiles": [
+      1,
+      2
+    ],
+    "weighting": "papyrus",
+    "primary": [
+      "glm_norm_contrast",
+      "B1"
+    ],
+    "secondary": [
+      [
+        "glm_norm_contrast",
+        "all_ink"
+      ],
+      [
+        "B1",
+        "all_ink"
+      ]
+    ]
+  }
+}

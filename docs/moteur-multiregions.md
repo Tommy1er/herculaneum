@@ -25,6 +25,7 @@ Le moteur mono-fenêtre (`engine.py`, H001/H002) **n'est pas modifié** : le mot
 - géométrie connue (`frame` + `origin_yx`) : deux régions d'un même repère ne se chevauchent pas, et aucune tuile de réglage n'est à moins de 2 × rayon d'une tuile de test, toutes régions du repère confondues ;
 - deux régions d'un même papyrus sans repère commun : **signalé** (« geometry not checkable »), à contrôler dans l'audit des manifestes T23 ;
 - pondération `region` ou `papyrus` avec une région de réglage sans encre annotée : refus (la déclarer test seul, ou passer en `pooled`).
+- pondération `papyrus` (contrat T22, #61) : chaque papyrus doit avoir de l'encre annotée en réglage **et** des tuiles de test, sinon refus. Une région peut rester test seul si une autre région du même papyrus porte le réglage.
 
 ## Compatibilité H002
 
@@ -55,6 +56,14 @@ Le moteur mono-fenêtre (`engine.py`, H001/H002) **n'est pas modifié** : le mot
 ```
 
 Les valeurs ci-dessus sont un exemple de format : la pondération, les couches, la grille, la graine et les comparaisons sont fixées par le pré-enregistrement T22, pas ici.
+
+## Alignement sur le contrat T22 (#61, `e8b06a3`)
+
+Le gabarit `experiments/H003-cycle1/config.template.json` de #61 est copié dans `tests/h003_t22_config_template.json` (un test vérifie l'égalité dès que #61 est fusionnée). Avec trois régions synthétiques sur deux papyri (volumes 65 plans), il passe tel quel `freeze` → `evaluate` → `uncertainty` : 4 candidats B1 et 4 candidats G1, une configuration et un seuil par méthode pour tous les papyri, pondération `papyrus` en sélection et en incertitude, primaire G1−B1 à 128 px, sensibilité 256 px, secondaires G1−tout-encre et B1−tout-encre, 10 000 tirages, graine 20261215. Le gel est invariant à des mutations des étiquettes **et** des voxels de la bande de test (le moteur charge le NPZ entier ; c'est un masquage logiciel, pas un cloisonnement physique de l'archive test).
+
+Points du contrat qui ne demandent pas de changement du moteur : B1 sans division par 255 (transformation monotone, mêmes prédictions ; seuls les seuils gelés changent d'échelle) ; F0,5 = 0 si dénominateur nul (convention conservée).
+
+Point à trancher par T22 : le contrat demande `gap >= 40` et une distance entre supports réglage/test `>= 2 × 24 px`. En découpage en bandes, le moteur vérifie `gap >= rayon` (24 px, suffisant pour que le gel ne lise pas la bande de test) ; un `gap` de 40 px est accepté mais vaut moins que 2 × 24 = 48 px. Si la règle 2 × rayon doit aussi s'appliquer aux bandes, il faut `gap >= 48` dans la config (ou une option du moteur, à demander).
 
 ## Ordre d'exécution (inchangé)
 

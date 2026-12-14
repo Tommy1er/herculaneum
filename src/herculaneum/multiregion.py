@@ -385,6 +385,14 @@ def freeze(regions: list[Region], config: dict) -> dict:
         if empty:
             raise ValueError(f"weighting {weighting!r}: tuning regions without annotated ink {empty}; "
                              "declare them test-only or use pooled")
+    if weighting == "papyrus":  # T22 contract: every papyrus is in tuning AND test
+        tuned = {r.papyrus_id for r in sel if tuning[r.region_id][0].any()}
+        tested = {r.papyrus_id for r in regions if region_tiles(r)[1]}
+        missing = sorted({r.papyrus_id for r in regions} - tuned)
+        untested = sorted({r.papyrus_id for r in regions} - tested)
+        if missing or untested:
+            raise ValueError(f"weighting 'papyrus': papyri without annotated tuning ink {missing}, "
+                             f"papyri without test tiles {untested}; each papyrus needs both")
     papyrus_of = {r.region_id: r.papyrus_id for r in regions}
     n_thr = int(config.get("threshold_percentiles", 99))
     caches = {r.region_id: {} for r in regions}

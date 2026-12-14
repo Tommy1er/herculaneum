@@ -380,3 +380,97 @@ def test_cli_end_to_end(tmp_path):
             "--out", str(res / "uncertainty.json"))
     assert r.returncode == 0, r.stderr
     assert "primary" in r.stdout
+
+
+# ------------------------------------------------- T22 contract (#61) ---
+
+T22_TEMPLATE = ROOT / "tests" / "h003_t22_config_template.json"  # copy of #61 e8b06a3
+
+
+def make_window65(path: Path, seed=0, h=256, w=768, delta=20, mutate_test_volume=False):
+    """65-layer window (the T22 layer windows [30,35) and [24,41) need it)."""
+    rng = np.random.default_rng(seed)
+    ink = np.zeros((h, w), bool)
+    for y in range(12, h - 12, 24):
+        ink[y:y + 6, 8:w - 8] = True
+    ink &= rng.random((h, w)) < 0.7
+    base = 150 + rng.normal(0, 8, (65, h, w))
+    base[28:38] -= delta * ink
+    if mutate_test_volume:  # noise in the test quarter only (band split, axis 1)
+        base[:, :, 3 * w // 4:] = rng.uniform(0, 255, (65, h, w - 3 * w // 4))
+    volume = np.clip(base, 0, 255).astype(np.uint8)
+    np.savez(path, volume=volume, ink=ink, supervision=np.ones((h, w), bool))
+    return path
+
+
+def t22_config(tmp: Path, specs, **window_kw):
+    cfg = json.loads(T22_TEMPLATE.read_text(encoding="utf-8"))
+    assert cfg["regions"] == []  # the template itself is not executable
+    for spec in specs:
+        spec = dict(spec)
+        kw = {**window_kw, **spec.pop("window", {})}
+        p = make_window65(tmp / f"{spec['region_id']}.npz", **kw)
+        cfg["regions"].append({"data_file": p.name, "data_sha256": engine.file_sha256(p), **spec})
+    return cfg
+
+
+T22_SPECS = [
+    {"region_id": "PA-r1", "papyrus_id": "PA", "window": {"seed": 11}},
+    {"region_id": "PA-r2", "papyrus_id": "PA", "window": {"seed": 12, "w": 1024}},
+    {"region_id": "PB-r1", "papyrus_id": "PB", "window": {"seed": 13, "delta": 12}},
+]
+
+
+def test_t22_template_matches_its_source_when_present():
+    src = ROOT / "experiments" / "H003-cycle1" / "config.template.json"
+    if not src.exists():
+        pytest.skip("experiments/H003-cycle1 not merged yet (#61)")
+    assert json.loads(src.read_text(encoding="utf-8")) == json.loads(T22_TEMPLATE.read_text(encoding="utf-8"))
+
+
+def test_t22_template_runs_end_to_end(tmp_path):
+    cfg = t22_config(tmp_path, T22_SPECS)
+    regions = mr.load_regions(cfg, tmp_path)
+    frozen = mr.freeze(regions, cfg)
+    assert frozen["weighting"] == "papyrus"
+    tried = frozen["all_candidates_in_order"]
+    assert sum(c["method"] == "B1" for c in tried) == 4
+    assert sum(c["method"] == "glm_norm_contrast" for c in tried) == 4
+    assert set(frozen["selected"]) == {"B1", "glm_norm_contrast"}  # one config + one threshold per method
+    assert all(r["used_for_selection"] for r in frozen["regions"])
+    scores = mr.evaluate(regions, frozen, tmp_path / "scores.json")
+    assert {"all_ink", "all_no_ink", "B1", "glm_norm_contrast"} <= set(scores["pooled"])
+    u = mr.uncertainty(frozen, scores, tmp_path / "uncertainty.json")
+    rows = [(a["role"], a["candidate"], a["reference"], a["block_tiles"]) for a in u["analyses"]]
+    assert rows[0] == ("primary", "glm_norm_contrast", "B1", 1)  # 128 px primary
+    assert ("primary", "glm_norm_contrast", "B1", 2) in rows  # 256 px sensitivity
+    assert ("secondary", "glm_norm_contrast", "all_ink", 1) in rows
+    assert ("secondary", "B1", "all_ink", 1) in rows
+    assert u["analyses"][0]["delta_f05"] == pytest.approx(
+        scores["aggregate_f05"]["glm_norm_contrast"] - scores["aggregate_f05"]["B1"], abs=1e-6)
+
+
+def test_t22_freeze_ignores_test_band_voxels(tmp_path):
+    # The engine loads the whole NPZ; with gap >= radius the tuning scores
+    # never read the test band, so noise there must not move the freeze.
+    out = []
+    for name, mutate in (("a", False), ("b", True)):
+        d = tmp_path / name
+        d.mkdir()
+        cfg = t22_config(d, T22_SPECS, mutate_test_volume=mutate)
+        f = mr.freeze(mr.load_regions(cfg, d), cfg)
+        for k in ("code_commit_at_freeze", "code_dirty_at_freeze", "config"):
+            f.pop(k)
+        for r in f["regions"]:
+            r.pop("data_sha256")
+        out.append(f)
+    assert out[0] == out[1]
+
+
+def test_papyrus_weighting_needs_tuning_and_test_for_each_papyrus(tmp_path):
+    specs = copy.deepcopy(TWO)
+    specs[2]["split"] = {"tile": 32, "tune_rects_yxyx": [],
+                         "test_rects_yxyx": [[y, x, y + 32, x + 32] for y in (0, 32, 64) for x in (0, 32, 64)]}
+    cfg = build(tmp_path, specs, weighting="papyrus")
+    with pytest.raises(ValueError, match="each papyrus needs both"):
+        mr.freeze(mr.load_regions(cfg, tmp_path), cfg)
