@@ -687,3 +687,18 @@ def test_per_region_checks_still_run_with_tune_archives(setup):
         bad["regions"][0]["origin_yx"] = [0, 0]  # frame missing
         with pytest.raises(ValueError, match="give both frame and origin_yx"):
             mr.validate_regions_spec(bad)
+
+
+def test_freeze_records_archive_basenames(setup):
+    """Nested paths in config.regions are recorded as basenames, as engine.load_npz does."""
+    cfg0, _, tmp = setup
+    cfg = add_tune_archives(cfg0, tmp)
+    (tmp / "sub").mkdir()
+    for spec in cfg["regions"]:
+        for k in ("data_file", "tune_data_file"):
+            (tmp / spec[k]).rename(tmp / "sub" / spec[k])
+            spec[k] = f"sub/{spec[k]}"
+    frozen = mr.freeze(mr.load_regions(cfg, tmp, "tune"), cfg)
+    for f, spec in zip(frozen["regions"], cfg["regions"]):
+        assert f["data_file"] == Path(spec["data_file"]).name
+        assert f["tune_data_file"] == Path(spec["tune_data_file"]).name
