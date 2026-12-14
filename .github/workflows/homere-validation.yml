@@ -28,3 +28,13 @@ jobs:
         continue-on-error: true
         run: |
           cd t24 && PYTHONPATH=src python -m pytest tests/test_microtexture.py -q -p no:cacheprovider 2>&1 | tail -25
+      - uses: actions/checkout@v4
+        with: { repository: Tommy1er/herculaneum, ref: 12871d0b65d3ec8b66d9a40d9cc7ad0554b45a43, path: t56 }
+      - uses: actions/checkout@v4
+        with: { repository: Tommy1er/herculaneum, ref: 71f18ed, path: t66 }
+      - name: T34 (#66) auditeur croise contre moteur T20 (#56)
+        continue-on-error: true
+        run: |
+          cp t66/scripts/audit_multiregion.py t56/scripts/
+          cp t66/tests/test_audit_multiregion.py t56/tests/
+          cd t56 && PYTHONPATH=src python -m pytest tests/test_audit_multiregion.py -q -p no:cacheprovider 2>&1 | tail -30
