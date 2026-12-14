@@ -520,8 +520,10 @@ def freeze(regions: list[Region], config: dict) -> dict:
         if r.data.sha256 != loaded:
             raise ValueError(f"{r.region_id}: the archive loaded is not the one config.regions declares (SHA-256)")
         regions_out.append({"region_id": r.region_id, "papyrus_id": r.papyrus_id,
-                            "data_file": spec["data_file"], "data_sha256": spec["data_sha256"],
-                            "tune_data_file": spec.get("tune_data_file"),
+                            # basenames, as engine.load_npz records them (the auditor checks this)
+                            "data_file": Path(spec["data_file"]).name, "data_sha256": spec["data_sha256"],
+                            "tune_data_file": (Path(spec["tune_data_file"]).name
+                                               if spec.get("tune_data_file") else None),
                             "tune_data_sha256": spec.get("tune_data_sha256"),
                             "archive_at_freeze": r.archive,
                             "frame": r.frame, "origin_yx": list(r.origin_yx) if r.origin_yx else None,
