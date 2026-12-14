@@ -481,3 +481,18 @@ def test_threshold_percentile_100_accepted(run, tmp_path):
     frozen = mr.freeze(mr.load_regions(config, data), config)
     ok, rep = aud.run_audit(_write(tmp_path, "f.json", frozen), None, data)
     assert ok, rep["failed"]
+
+
+def test_nested_data_file_path_accepted(run, tmp_path):
+    """The engine publishes the basename of a configured path such as nested/A1.npz."""
+    root, data, frozen_path, _, _ = run
+    config = json.loads(frozen_path.read_text())["config"]
+    nested = tmp_path / "data"
+    (nested / "sub").mkdir(parents=True)
+    for spec in config["regions"]:
+        (nested / "sub" / spec["data_file"]).write_bytes((data / spec["data_file"]).read_bytes())
+        spec["data_file"] = f"sub/{spec['data_file']}"
+    frozen = mr.freeze(mr.load_regions(config, nested), config)
+    assert frozen["regions"][0]["data_file"] == "A1.npz"
+    ok, rep = aud.run_audit(_write(tmp_path, "f.json", frozen), None, nested)
+    assert ok, rep["failed"]

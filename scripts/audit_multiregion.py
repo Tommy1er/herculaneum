@@ -774,7 +774,8 @@ def run_audit(frozen_path, scores_path, data_dir, uncertainty_path=None, report_
     A.add("schema.config_echo",
           rids == _ids(config_regions)
           and all(fr.get("data_sha256") == cr.get("data_sha256")
-                  and fr.get("data_file") == cr.get("data_file")
+                  and isinstance(cr.get("data_file"), str)
+                  and fr.get("data_file") == Path(cr["data_file"]).name  # engine.load_npz keeps path.name
                   and fr.get("split") == cr.get("split", config_split_top)
                   and fr.get("papyrus_id") == cr.get("papyrus_id")
                   and fr.get("frame") == cr.get("frame")
