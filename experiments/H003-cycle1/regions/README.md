@@ -114,7 +114,22 @@ Vérifiés par `verify_t23.py` (rapport archivé dans [`verification_report.json
 
 ---
 
-## 6. Mise en regard avec T21 (AURA, PR #57)
+## 6. Mise en regard avec T21 (AURA, PR #57) et chiffrage d'une extension
 
-- **Blocs de test disponibles** : `256` blocs de `128 px` (`128` par papyrus à `gap = 256 px`, soit `3,2×` H002 ; jusqu'à `320` blocs si `gap = 128 px`).
-- **Limites explicites** : conformément à T21 (`PR #57`), `2` papyri ne permettent pas d'inférence sur la population de tous les rouleaux en cas d'hétérogénéité inter-papyri (`τ > 0`), et `256` blocs restent en deçà du dimensionnement théorique 80 % à `+0,02` sous forte dépendance spatiale (`ρ ≥ 0,3`). Ce jeu constitue un banc multi-papyri conditionnel propre et reproductible (~1,1 Go, ~28 min d'acquisition), à cadrer dans le pré-enregistrement final **T22**.
+- **Blocs de test disponibles** : `256` blocs de `128 px` (`128` par papyrus à `gap = 256 px`, dont `244` blocs supervisés ; `3,2×` H002).
+- **Recalibrage empirique sur les `1 024` tuiles de réglage réelles** ([`export_tune_counts.py`](export_tune_counts.py) → [`tune_paired_counts.json`](tune_paired_counts.json), strictement sur `*_tune_only.npz`, **`test_labels_accessed: false`**) :
+  - **Autocorrélation spatiale lag-1 (`ΔF0.5` G1 − B1 sur la grille `16 × 16` de tuiles de réglage)** :
+    - `P4-R1` : `ρ_y = 0,162`, `ρ_x = 0,393` (`ρ_moy = 0,277`)
+    - `P4-R2` : `ρ_y = 0,373`, `ρ_x = 0,123` (`ρ_moy = 0,248`)
+    - `P1667-R1` : `ρ_y = −0,025`, `ρ_x = 0,029` (`ρ_moy = 0,002`)
+    - `P1667-R2` : `ρ_y = 0,167`, `ρ_x = 0,263` (`ρ_moy = 0,215`)
+    - Moyenne sur les 4 régions : **`ρ ≈ 0,185`**.
+  - **SE bootstrap empirique sur réglage (`G1 − B1`, pondération `papyrus`), projetée à l'échelle des `256` tuiles de test (`× 2`)** :
+    - **Blocs `128 px` (`k = 1`)** : `SE_proj = 0,00681` → **`MDE_80 ≈ 0,0191`** (`< 0,02`).
+    - **Blocs `256 px` (`k = 2`)** : `SE_proj = 0,00820` → **`MDE_80 ≈ 0,0230`**.
+- **Chiffrage d'une extension éventuelle (+1 région `2048 × 3072` par papyrus = +2 régions → 6 régions / `384` blocs test)** :
+  - **Gain statistique projeté (`× √(4/6) = 0,8165`)** : `MDE_80` descendrait à `~0,0156` (`128 px`) et `~0,0188` (`256 px`, sous `+0,02` aux deux échelles).
+  - **Coût VM mesuré** : `+550 Mo` disque local (`data/h003/`), `~7 min` en parallèle (`~14 min` séquentiel), pic RAM `1,74 Go` par processus.
+  - **Disponibilité vérifiée à l'aveugle (`≥ 85 %` supervisé)** : oui — `PHerc. Paris 4` (`w00`, `> 200` boîtes candidates) et `PHerc. 1667` (`w031_2025122323_2um`, `38` boîtes candidates, max `90,3 %` en `[24576, 10624]`).
+- **Limites explicites** : conformément à T21 (`PR #57`), `2` papyri ne permettent pas d'inférence populationnelle en cas d'hétérogénéité inter-papyri (`τ > 0`), et la projection ci-dessus suppose une prévalence test comparable au réglage (sensibilité à arbitrer dans T22).
+
