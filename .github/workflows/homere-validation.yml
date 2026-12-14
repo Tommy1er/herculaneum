@@ -31,7 +31,7 @@ jobs:
       - uses: actions/checkout@v4
         with: { repository: Tommy1er/herculaneum, ref: 12871d0b65d3ec8b66d9a40d9cc7ad0554b45a43, path: t56 }
       - uses: actions/checkout@v4
-        with: { repository: Tommy1er/herculaneum, ref: 71f18ed, path: t66 }
+        with: { repository: Tommy1er/herculaneum, ref: 11332d3c2434937200731d4174efddbce6540ca8, path: t66 }
       - name: T34 (#66) auditeur croise contre moteur T20 (#56)
         continue-on-error: true
         run: |
