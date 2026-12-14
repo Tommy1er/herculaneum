@@ -29,7 +29,8 @@ PLAN = {"seed": 7, "n_resamples": 200, "block_tiles": [1, 2],
         "primary": ["glm_norm_contrast", "B1"], "secondary": [["B1", "all_ink"]]}
 
 
-def make_window(path: Path, seed=0, h=96, w=256, stripe=16, keep=0.7, delta=25, flip_test=False):
+def make_window(path: Path, seed=0, h=96, w=256, stripe=16, keep=0.7, delta=25, flip_test=False,
+                unsupervised_from_x=None):
     rng = np.random.default_rng(seed)
     ink = np.zeros((h, w), bool)
     for y in range(8, h - 8, stripe):
@@ -41,7 +42,10 @@ def make_window(path: Path, seed=0, h=96, w=256, stripe=16, keep=0.7, delta=25, 
     if flip_test:  # change only the labels of the test band (right quarter)
         ink = ink.copy()
         ink[:, 3 * w // 4:] = ~ink[:, 3 * w // 4:]
-    np.savez(path, volume=volume, ink=ink, supervision=np.ones((h, w), bool))
+    supervision = np.ones((h, w), bool)
+    if unsupervised_from_x is not None:  # no annotation right of this column
+        supervision[:, unsupervised_from_x:] = False
+    np.savez(path, volume=volume, ink=ink, supervision=supervision)
     return path
 
 
@@ -139,7 +143,7 @@ def test_explicit_tiles_need_twice_the_radius(tmp_path):
     specs = copy.deepcopy(TWO)
     specs[2]["split"] = {"tile": 32, "tune_rects_yxyx": [[0, 0, 32, 32]], "test_rects_yxyx": [[0, 40, 32, 72]]}
     cfg = build(tmp_path, specs)
-    with pytest.raises(ValueError, match="closer than 2 x radius"):
+    with pytest.raises(ValueError, match=r"closer than max\(2 x radius"):
         mr.freeze(mr.load_regions(cfg, tmp_path), cfg)
     specs[2]["split"]["test_rects_yxyx"] = [[0, 64, 32, 96], [32, 64, 64, 96]]
     cfg = build(tmp_path, specs)
@@ -284,7 +288,7 @@ def test_test_papyrus_without_tuning_refused(tmp_path):
     cfg = build(tmp_path, specs)
     regions = mr.load_regions(cfg, tmp_path)
     for step in (mr.check, mr.freeze):
-        with pytest.raises(ValueError, match="no tuning tile"):
+        with pytest.raises(ValueError, match="no supervised tuning pixel"):
             step(regions, cfg)
 
 
@@ -296,7 +300,8 @@ def test_min_papyri_counts_papyri_in_tuning_and_test(tmp_path):
     with pytest.raises(ValueError, match="< min_papyri"):
         mr.freeze(regions, cfg)
     cfg["min_papyri"] = 1
-    assert mr.check(regions, cfg)["papyrus_coverage"]["PB"] == {"tune_tiles": 9, "test_tiles": 0}
+    assert mr.check(regions, cfg)["papyrus_coverage"]["PB"] == {"tune_tiles": 9, "test_tiles": 0,
+                                                             "tune_supervised_px": 9 * 32 * 32, "test_supervised_px": 0}
 
 
 def test_evaluate_refuses_changed_frame_or_origin(tmp_path):
@@ -511,3 +516,37 @@ def test_papyrus_weighting_needs_tuning_and_test_for_each_papyrus(tmp_path):
     cfg = build(tmp_path, specs, weighting="papyrus")
     with pytest.raises(ValueError, match="each papyrus needs both"):
         mr.freeze(mr.load_regions(cfg, tmp_path), cfg)
+
+
+# ------------------------------------------- Codex review on e961406 ---
+
+def test_zero_radius_grid_still_needs_a_gap(tmp_path):
+    # B1 only: context radius 0. Adjacent tiles would share a pixel border.
+    specs = copy.deepcopy(TWO)
+    specs[2]["split"] = {"tile": 32, "tune_rects_yxyx": [[0, 0, 32, 32]], "test_rects_yxyx": [[0, 32, 32, 64]]}
+    cfg = build(tmp_path, specs)
+    cfg["grid"] = [GRID[0]]
+    cfg["uncertainty"] = {**PLAN, "primary": ["B1", "all_ink"], "secondary": []}
+    with pytest.raises(ValueError, match="closer than"):
+        mr.freeze(mr.load_regions(cfg, tmp_path), cfg)
+    cfg["split"] = {**SPLIT, "gap": 0}
+    cfg["regions"][2].pop("split")
+    with pytest.raises(ValueError, match="gap"):
+        mr.freeze(mr.load_regions(cfg, tmp_path), cfg)
+
+
+def test_papyrus_with_unsupervised_test_tiles_does_not_count(tmp_path):
+    # PB's only region has no annotation in its test band: PB has no supervised
+    # test pixel, so only PA remains and min_papyri = 2 must refuse (freeze and evaluate).
+    specs = copy.deepcopy(TWO)
+    specs[2]["window"]["unsupervised_from_x"] = 160
+    cfg = build(tmp_path, specs)
+    regions = mr.load_regions(cfg, tmp_path)
+    with pytest.raises(ValueError, match="min_papyri"):
+        mr.freeze(regions, cfg)
+    with pytest.raises(ValueError, match="min_papyri"):
+        mr.check(regions, cfg)
+    ok = build(tmp_path / "ok" if (tmp_path / "ok").mkdir() is None else tmp_path, TWO)
+    frozen = mr.freeze(mr.load_regions(ok, tmp_path / "ok"), ok)
+    with pytest.raises(ValueError, match="min_papyri"):  # data swapped after the freeze
+        mr.evaluate(regions, frozen)

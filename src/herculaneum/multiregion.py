@@ -214,6 +214,11 @@ def _rects(tiles):
     return [[t.y0, t.x0, t.y1, t.x1] for t in tiles]
 
 
+# AGENTS.md: never neighbouring pixels in tuning and test, even for a method
+# with no spatial context (B1 only: radius 0).
+MIN_SEPARATION_PX = 1
+
+
 def check_geometry(regions: list[Region], radius: float) -> list[str]:
     """Refuse leaks between regions whose geometry is known; return notes.
 
@@ -223,7 +228,7 @@ def check_geometry(regions: list[Region], radius: float) -> list[str]:
     rule between any tuning tile and any test tile.
     """
     notes = []
-    need = 2 * radius
+    need = max(2 * radius, MIN_SEPARATION_PX)
     placed: dict[str, list] = {}
     for r in regions:
         tune, test = region_tiles(r)
@@ -232,10 +237,10 @@ def check_geometry(regions: list[Region], radius: float) -> list[str]:
                 for b in test:
                     if _separation(a, b) < need:
                         raise ValueError(f"{r.region_id}: tuning tile {_rects([a])[0]} and test tile "
-                                         f"{_rects([b])[0]} are closer than 2 x radius = {need:g} px")
-        elif r.split["gap"] < radius:
-            raise ValueError(f"{r.region_id}: split gap {r.split['gap']} px < largest context "
-                             f"radius {radius:g} px")
+                                         f"{_rects([b])[0]} are closer than max(2 x radius, {MIN_SEPARATION_PX}) = {need:g} px")
+        elif r.split["gap"] < max(radius, MIN_SEPARATION_PX):
+            raise ValueError(f"{r.region_id}: split gap {r.split['gap']} px < max(largest context "
+                             f"radius {radius:g} px, {MIN_SEPARATION_PX} px)")
         if r.frame is not None:
             h, w = r.data.shape
             box = _shift(Tile(0, h, 0, w), r.origin_yx)
@@ -307,20 +312,31 @@ def _radius(config) -> float:
 
 
 def check_papyrus_coverage(regions: list[Region], min_papyri: int) -> dict[str, dict[str, int]]:
-    """Each papyrus scored on test must also be represented in tuning (geometry only)."""
+    """Each papyrus scored on test must also be represented in tuning.
+
+    Decided from geometry and the supervision masks only (which pixels are
+    annotated), never from the ink labels: a papyrus counts on a side only if
+    that side has supervised pixels, so a papyrus whose test tiles are all
+    unsupervised cannot silently drop out of a ``min_papyri`` experiment.
+    """
     cover: dict[str, dict[str, int]] = {}
     for r in regions:
         tune, test = region_tiles(r)
-        c = cover.setdefault(r.papyrus_id, {"tune_tiles": 0, "test_tiles": 0})
+        sup = r.data.supervision
+        c = cover.setdefault(r.papyrus_id, {"tune_tiles": 0, "test_tiles": 0,
+                                            "tune_supervised_px": 0, "test_supervised_px": 0})
         c["tune_tiles"] += len(tune)
         c["test_tiles"] += len(test)
-    orphans = sorted(p for p, c in cover.items() if c["test_tiles"] and not c["tune_tiles"])
+        c["tune_supervised_px"] += int((tiles_mask(r.data.shape, tune) & sup).sum()) if tune else 0
+        c["test_supervised_px"] += int((tiles_mask(r.data.shape, test) & sup).sum()) if test else 0
+    orphans = sorted(p for p, c in cover.items() if c["test_supervised_px"] and not c["tune_supervised_px"])
     if orphans:
-        raise ValueError(f"papyri {orphans} have test tiles but no tuning tile: "
+        raise ValueError(f"papyri {orphans} have supervised test pixels but no supervised tuning pixel: "
                          "every test papyrus must also be represented in tuning")
-    both = sorted(p for p, c in cover.items() if c["test_tiles"] and c["tune_tiles"])
+    both = sorted(p for p, c in cover.items() if c["test_supervised_px"] and c["tune_supervised_px"])
     if len(both) < min_papyri:
-        raise ValueError(f"{len(both)} papyri with both tuning and test tiles {both} < min_papyri = {min_papyri}")
+        raise ValueError(f"{len(both)} papyri with supervised tuning and test pixels {both} "
+                         f"< min_papyri = {min_papyri}")
     return cover
 
 
@@ -482,6 +498,7 @@ def evaluate(regions: list[Region], frozen: dict, out: Path | str | None = None)
     given = [r.region_id for r in regions]
     if given != [x["region_id"] for x in frozen["regions"]]:
         raise ValueError(f"evaluate needs exactly the frozen regions {list(fr)} in order, got {given}")
+    check_papyrus_coverage(regions, frozen["config"].get("min_papyri", 1))  # before any score
     for r in regions:
         f = fr[r.region_id]
         if r.data.sha256 != f["data_sha256"]:

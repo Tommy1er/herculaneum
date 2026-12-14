@@ -19,9 +19,9 @@ Le moteur mono-fenêtre (`engine.py`, H001/H002) **n'est pas modifié** : le mot
 ## Garde-fous (refus explicites)
 
 - `region_id` dupliqué, même fichier de données (SHA) utilisé deux fois, moins de `min_papyri` papyri ;
-- papyrus présent en test sans aucune tuile de réglage, ou moins de `min_papyri` papyri ayant **à la fois** des tuiles de réglage et de test (règle T22, décidée sur la géométrie seule, sans lire d'étiquette) ;
+- papyrus présent en test sans pixel de réglage supervisé, ou moins de `min_papyri` papyri ayant **à la fois** des pixels de réglage et de test supervisés (règle T22, décidée sur la géométrie et le masque de supervision seuls, sans lire d'étiquette d'encre ; revérifié par `evaluate` avant tout score) ;
 - fichier absent (message qui nomme la région), SHA différent ;
-- découpage en bande : `gap` < plus grand rayon de contexte (règle H001/H002) ;
+- découpage en bande : `gap` < plus grand rayon de contexte (règle H001/H002), et jamais moins de 1 px même pour une grille sans contexte (B1 seul, rayon 0) : pas de pixels voisins entre réglage et test (AGENTS.md) ; même plancher pour les tuiles explicites et entre régions ;
 - tuiles explicites (`tune_rects_yxyx`, `test_rects_yxyx`) : tuiles de taille `tile`, dans la fenêtre, sans chevauchement, et toute tuile de réglage à au moins **2 × rayon** de toute tuile de test. Elles permettent une région réglage seul ou test seul ;
 - géométrie connue (`frame` + `origin_yx`) : deux régions d'un même repère ne se chevauchent pas, et aucune tuile de réglage n'est à moins de 2 × rayon d'une tuile de test, toutes régions du repère confondues ;
 - deux régions d'un même papyrus sans repère commun : **signalé** (« geometry not checkable »), à contrôler dans l'audit des manifestes T23 ;
