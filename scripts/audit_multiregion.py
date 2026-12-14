@@ -645,8 +645,8 @@ def rederive_selection(regions_spec, state, config, weighting):
             raise ValueError(f"weighting 'papyrus': papyri without tuning ink {sorted(allp - tuned)}, "
                              f"without test tiles {sorted(allp - tested)}")
     n_thr = config.get("threshold_percentiles", 99)
-    if not isinstance(n_thr, int) or isinstance(n_thr, bool) or not 1 <= n_thr <= 99:
-        raise ValueError(f"threshold_percentiles must be an integer in 1..99, got {n_thr!r}")
+    if not isinstance(n_thr, int) or isinstance(n_thr, bool) or not 1 <= n_thr <= 100:
+        raise ValueError(f"threshold_percentiles must be an integer in 1..100, got {n_thr!r}")
     images = {r: {} for r in sel}
     rows, best, best_f = [], {}, {}
     for c in candidates:
@@ -721,6 +721,11 @@ def run_audit(frozen_path, scores_path, data_dir, uncertainty_path=None, report_
               "a certificate needs uncertainty.json (use --partial for a counts-only audit)")
         A.add("mode.plan_preregistered", isinstance(plan, dict),
               "a certificate needs the uncertainty plan in the frozen config")
+
+    if plan is not None:  # any mode, freeze-only included: a freeze whose plan cannot run is not OK
+        A.add("uncertainty.plan_valid", plan_is_valid(plan, config),
+              "plan as the engine validates it: integer seed >= 0, integer n_resamples >= 100, distinct "
+              "integer block_tiles >= 1, distinct non-repeated pairs of known methods, known weighting")
 
     # 1. schema -------------------------------------------------------------
     A.add("schema.engine_tag", frozen.get("engine") == "multiregion"
@@ -1071,6 +1076,21 @@ def _audit_scores(A, scores, regions_spec, state, selected, methods, papyrus_of,
     return blocks_rep
 
 
+def plan_is_valid(plan, config) -> bool:
+    """engine.validate_uncertainty_plan (engine.py:299) + multiregion.validate_uncertainty_plan (multiregion.py:388)."""
+    if not isinstance(plan, dict):
+        return False
+    seed, n_res, sizes = plan.get("seed"), plan.get("n_resamples"), plan.get("block_tiles")
+    known = {b.get("method") for b in config.get("grid", []) if isinstance(b, dict)} | {"all_ink", "all_no_ink"}
+    pairs = [plan.get("primary")] + list(plan.get("secondary", []) or [])
+    ok_pairs = all(isinstance(p, list) and len(p) == 2 and p[0] != p[1] and set(p) <= known for p in pairs)
+    return bool(is_count(seed) and is_count(n_res) and n_res >= 100
+                and isinstance(sizes, list) and sizes and len(set(sizes)) == len(sizes)
+                and all(is_count(k) and k >= 1 for k in sizes)
+                and ok_pairs and len({tuple(p) for p in pairs}) == len(pairs)
+                and plan.get("weighting", config.get("selection", {}).get("weighting", "pooled")) in WEIGHTINGS)
+
+
 def _audit_uncertainty(A, unc, frozen, plan, blocks_rep, papyrus_of, weighting, complete):
     """Section 6: every bootstrap row, re-run on the RECOMPUTED blocks (never the published ones)."""
     A.add("uncertainty.plan_present", isinstance(plan, dict),
@@ -1084,14 +1104,8 @@ def _audit_uncertainty(A, unc, frozen, plan, blocks_rep, papyrus_of, weighting, 
     A.add("uncertainty.weighting", unc.get("weighting") == uw,
           "uncertainty weighting consistent with the plan", uw, unc.get("weighting"))
     seed, n_res, sizes = plan.get("seed"), plan.get("n_resamples"), plan.get("block_tiles")
-    ok_plan = (is_count(seed) and is_count(n_res) and n_res >= 100
-               and isinstance(sizes, list) and sizes and len(set(sizes)) == len(sizes)
-               and all(is_count(k) and k >= 1 for k in sizes)
-               and isinstance(plan.get("primary"), list) and len(plan["primary"]) == 2)
-    A.add("uncertainty.plan_valid", ok_plan,
-          "plan: integer seed >= 0, integer n_resamples >= 100, distinct integer block_tiles >= 1, a primary pair")
-    if not ok_plan:
-        return
+    if not plan_is_valid(plan, frozen.get("config", {})):
+        return  # already reported as uncertainty.plan_valid
     if not complete:
         A.fail("uncertainty.complete", "bootstrap not certified: at least one region could not be recomputed")
         return

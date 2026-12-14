@@ -461,3 +461,23 @@ def test_bootstrap_uses_recomputed_blocks(run, tmp_path):
     ok, rep = audit(run, scores=_write(tmp_path, "s.json", s))
     assert not ok and "region.A1.B1.per_tile_counts" in rep["failed"]
     assert not any(c.startswith("uncertainty.") for c in rep["failed"])
+
+
+@pytest.mark.parametrize("bad", [{"seed": -1}, {"n_resamples": 0}, {"block_tiles": [1, 1]},
+                                 {"primary": ["B1", "B1"]}, {"secondary": [["B1", "rank"]]},
+                                 {"weighting": "voxel"}])
+def test_invalid_plan_rejected_in_freeze_only_mode(run, tmp_path, bad):
+    f = json.loads(run[2].read_text())
+    f["config"]["uncertainty"].update(bad)
+    ok, rep = aud.run_audit(_write(tmp_path, "f.json", f), None, run[1])
+    assert not ok and "uncertainty.plan_valid" in rep["failed"]
+
+
+def test_threshold_percentile_100_accepted(run, tmp_path):
+    """The engine accepts threshold_percentiles = 100 (np.percentile includes the endpoint)."""
+    root, data, frozen_path, _, _ = run
+    config = json.loads(frozen_path.read_text())["config"]
+    config["threshold_percentiles"] = 100
+    frozen = mr.freeze(mr.load_regions(config, data), config)
+    ok, rep = aud.run_audit(_write(tmp_path, "f.json", frozen), None, data)
+    assert ok, rep["failed"]
