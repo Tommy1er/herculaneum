@@ -272,3 +272,91 @@ def test_spatial_split_matches_tiles():
                         == [(t.y0, t.y1, t.x0, t.x1) for t in ref_tune])
                 assert ([(t[0], t[1], t[2], t[3]) for t in mine_test]
                         == [(t.y0, t.y1, t.x0, t.x1) for t in ref_test])
+
+
+# ------------------- mutations correctives (Adam, constats Codex #66) -------------------
+
+def test_tamper_fractional_region_count_detected(run, tmp_path):
+    s = json.loads(run[3].read_text())
+    s["by_region"][0]["scores"]["B1"]["tp"] = 10.9  # l'ancien code tronquait et passait
+    p = tmp_path / "s.json"
+    p.write_text(json.dumps(s))
+    ok, rep = audit(run, scores=p)
+    assert not ok and any("B1.scores" in c for c in rep["failed"])
+
+
+def test_tamper_fractional_pooled_count_detected(run, tmp_path):
+    s = json.loads(run[3].read_text())
+    s["pooled"]["B1"]["fp"] = 5.5
+    p = tmp_path / "s.json"
+    p.write_text(json.dumps(s))
+    ok, rep = audit(run, scores=p)
+    assert not ok and any("pooled" in c for c in rep["failed"])
+
+
+def test_duplicate_block_region_detected(run, tmp_path):
+    s = json.loads(run[3].read_text())
+    dup = json.loads(json.dumps(s["block_counts"]["regions"][0]))
+    dup["counts"]["B1"][0][0] += 3
+    s["block_counts"]["regions"].append(dup)
+    p = tmp_path / "s.json"
+    p.write_text(json.dumps(s))
+    ok, rep = audit(run, scores=p)
+    assert not ok and any("regions_unique" in c for c in rep["failed"])
+
+
+def test_missing_by_region_delta_detected(run, tmp_path):
+    u = json.loads(run[4].read_text())
+    rid0 = next(iter(u["analyses"][0]["by_region"]))
+    u["analyses"][0]["by_region"].pop(rid0)
+    p = tmp_path / "u.json"
+    p.write_text(json.dumps(u))
+    ok, rep = audit(run, uncertainty=p)
+    assert not ok and any("uncertainty" in c for c in rep["failed"])
+
+
+def test_wrong_by_region_delta_detected(run, tmp_path):
+    u = json.loads(run[4].read_text())
+    rid0 = next(iter(u["analyses"][0]["by_region"]))
+    u["analyses"][0]["by_region"][rid0]["delta_f05"] += 0.01
+    p = tmp_path / "u.json"
+    p.write_text(json.dumps(u))
+    ok, rep = audit(run, uncertainty=p)
+    assert not ok and any("uncertainty" in c for c in rep["failed"])
+
+
+def test_missing_uncertainty_fails_certification(run, tmp_path):
+    ok, rep = audit(run, uncertainty=None)
+    assert not ok and any("uncertainty.provided" in c for c in rep["failed"])
+
+
+def test_cross_region_geometry_helper_flags_overlap_and_gap():
+    A = aud.Audit()
+    state = {
+        "A1": {"ink": np.zeros((8, 8), bool), "tune": [(0, 4, 0, 4)], "test": [(4, 8, 4, 8)]},
+        "B1": {"ink": np.zeros((8, 8), bool), "tune": [(0, 4, 2, 6)], "test": [(4, 8, 6, 8)]},
+    }
+    spec = [{"region_id": "A1", "papyrus_id": "P"}, {"region_id": "B1", "papyrus_id": "P"}]
+    cfg = [
+        {"region_id": "A1", "papyrus_id": "P", "frame": "F", "origin_yx": [0, 0]},
+        {"region_id": "B1", "papyrus_id": "P", "frame": "F", "origin_yx": [2, 2]},
+    ]
+    aud.check_cross_region_geometry(A, spec, cfg, state, 0.0)
+    ids = [c["id"] for c in A.failed]
+    assert any("overlap" in i for i in ids)
+    assert any("gap" in i for i in ids)
+
+
+def test_cross_region_geometry_helper_passes_well_separated():
+    A = aud.Audit()
+    state = {
+        "A1": {"ink": np.zeros((8, 8), bool), "tune": [(0, 4, 0, 4)], "test": [(4, 8, 4, 8)]},
+        "B1": {"ink": np.zeros((8, 8), bool), "tune": [(0, 4, 0, 4)], "test": [(4, 8, 4, 8)]},
+    }
+    spec = [{"region_id": "A1", "papyrus_id": "P"}, {"region_id": "B1", "papyrus_id": "P"}]
+    cfg = [
+        {"region_id": "A1", "papyrus_id": "P", "frame": "F", "origin_yx": [0, 0]},
+        {"region_id": "B1", "papyrus_id": "P", "frame": "F", "origin_yx": [0, 100]},
+    ]
+    aud.check_cross_region_geometry(A, spec, cfg, state, 0.0)
+    assert not A.failed
