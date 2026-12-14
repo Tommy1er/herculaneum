@@ -21,7 +21,7 @@
   "source_validity_mask_uri": "https://huggingface.co/buckets/scrollprize/datasets/resolve/ink/phercparis4/w00_20231016151002/w00_20231016151002_supervision_mask.zarr/0",
   "source_index": "https://scrollprize.org/tutorial5",
   "license_and_attribution": "CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/), per https://scrollprize.org/data. PHerc. Paris 4 (Scroll 1) is part of the EduceLab-Scrolls dataset, copyright EduceLab/University of Kentucky, used under the permission granted to Vesuvius Challenge. Cite: Parsons, S., Parker, C. S., Chapman, C., Hayashida, M., & Seales, W. B. (2023). EduceLab-Scrolls: Verifiable Recovery of Text from Herculaneum Papyri using X-ray CT. arXiv:2304.02084. Derived preview files (alignment_tune*.png) carry the same terms and are not covered by the repository MIT license.",
-  "access_date_utc": "2026-12-14T09:30:47+00:00",
+  "access_date_utc": "2026-12-14T10:23:30+00:00",
   "source_array_shape_zyx": [
     65,
     32249,
@@ -43,12 +43,12 @@
       65
     ],
     "y": [
-      3584,
-      5632
+      10368,
+      12416
     ],
     "x": [
-      24192,
-      27264
+      19072,
+      22144
     ]
   },
   "excluded_rois": [
@@ -66,7 +66,7 @@
       "min_clearance_px": 512
     }
   ],
-  "roi_selection_rule": "T23 blind lvl-5 supervision scan (cov=1.000, disjoint from H001/H002 + 512px margin, 128px chunk-aligned)",
+  "roi_selection_rule": "T23 blind lvl-5 supervision scan (cov=0.981, disjoint from H001 [3584,24192], H002 [12928,14592], P4-R2 [12928,18176] with >=512px margin, 128px chunk-aligned)",
   "image_shape_zyx": [
     65,
     2048,
@@ -123,33 +123,33 @@
     "gap": 256,
     "tune_tile_count": 256,
     "test_tile_count": 64,
-    "tune_supervised_px": 4194304,
-    "test_supervised_px": 1048576,
-    "tune_ink_px": 910612,
-    "tune_ink_prevalence": 0.217107,
+    "tune_supervised_px": 4128400,
+    "test_supervised_px": 986928,
+    "tune_ink_px": 1087350,
+    "tune_ink_prevalence": 0.263383,
     "test_ink_px": null,
     "test_ink_note": "NOT inspected before freeze (protocol T05 / issue #16); populated only by run_experiment.py evaluate"
   },
   "counts": {
     "pixels": 6291456,
-    "supervised": 6291456,
-    "supervision_coverage": 1.0,
+    "supervised": 6163904,
+    "supervision_coverage": 0.979726,
     "ink_in_supervised": null,
     "ink_in_supervised_note": "omitted before freeze to prevent deriving test ink count from (total - tune)"
   },
-  "npz_file_sha256": "61818d9813be292d5749f0160a3c0a9b97e5d9183354deb81a18b28040b1dc45",
-  "tune_only_npz_sha256": "c13e1826cdbb68b9ab522785ef27b14f44cf77df4475adae000bc06cf6a97bb6",
+  "npz_file_sha256": "1f893868b5595b866f7e28c67007b1bb39a34013426f9deac1894de2d375713d",
+  "tune_only_npz_sha256": "4dbe534536a6bcf4480c5a8fccb7ecf299986db731bbacd156f4b452846f452f",
   "checksums_sha256": {
-    "volume": "78db9afe31d70723be3b9e5ad72b3b678fcdb855f1e238e798773aa13455b08b",
-    "ink": "1911eddff1b41cc8ac9865ce10fdce668fca7678f4509288dabf5b69e5ab06b3",
-    "supervision": "856a7d62e6bf8b1e8cd815bd086af8cd63158e81eeaacf2228e7179fe5f9dc7c"
+    "volume": "b34e43c6bd52a441f6f73c66c14a3be20aadcf09420e0f88f406770a1c16287b",
+    "ink": "fbe5739feed6fe48086034be46c580bd379d4dcf54e057e6eab0f63d21b3022f",
+    "supervision": "8e1c2275d88585238a125b3b1d05e163f32066a8a3bcdccb86bd9a038c8249c7"
   },
   "resource_usage": {
     "block_rows": 256,
     "blocks_fetched": 8,
-    "fetch_elapsed_seconds": 411.99,
-    "peak_rss_mb": 1744.6,
-    "npz_size_mb": 279.16,
+    "fetch_elapsed_seconds": 433.51,
+    "peak_rss_mb": 1744.9,
+    "npz_size_mb": 274.44,
     "cpu_count": 2
   },
   "dependency_versions": {
