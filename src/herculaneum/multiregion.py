@@ -44,6 +44,8 @@ Guarantees enforced in code:
 
 * region ids are unique, a data file (SHA-256) is used by one region only,
   and the number of distinct papyri is at least ``min_papyri``;
+* every papyrus with test tiles also has tuning tiles, and at least
+  ``min_papyri`` papyri have both (decided from geometry only, no label read);
 * when two regions share a ``frame`` (geometry known), their windows must not
   overlap, and no tuning tile may be closer than twice the largest context
   radius to a test tile of any region of that frame; regions of the same
@@ -304,9 +306,28 @@ def _radius(config) -> float:
     return max(engine.context_radius(c) for c in engine.expand_grid(config["grid"]))
 
 
+def check_papyrus_coverage(regions: list[Region], min_papyri: int) -> dict[str, dict[str, int]]:
+    """Each papyrus scored on test must also be represented in tuning (geometry only)."""
+    cover: dict[str, dict[str, int]] = {}
+    for r in regions:
+        tune, test = region_tiles(r)
+        c = cover.setdefault(r.papyrus_id, {"tune_tiles": 0, "test_tiles": 0})
+        c["tune_tiles"] += len(tune)
+        c["test_tiles"] += len(test)
+    orphans = sorted(p for p, c in cover.items() if c["test_tiles"] and not c["tune_tiles"])
+    if orphans:
+        raise ValueError(f"papyri {orphans} have test tiles but no tuning tile: "
+                         "every test papyrus must also be represented in tuning")
+    both = sorted(p for p, c in cover.items() if c["test_tiles"] and c["tune_tiles"])
+    if len(both) < min_papyri:
+        raise ValueError(f"{len(both)} papyri with both tuning and test tiles {both} < min_papyri = {min_papyri}")
+    return cover
+
+
 def check(regions: list[Region], config: dict) -> dict:
     """Pre-flight report without reading any test label."""
     validate_regions_spec(config)
+    coverage = check_papyrus_coverage(regions, config.get("min_papyri", 1))
     candidates = engine.expand_grid(config["grid"])
     plan = validate_uncertainty_plan(config)
     radius = _radius(config)
@@ -344,7 +365,7 @@ def check(regions: list[Region], config: dict) -> dict:
     if sum(x["test_supervised_px"] for x in rows) == 0:
         warnings.append("no supervised test pixel in any region: evaluate will refuse")
     return {"experiment": config["experiment"], "papyri": sorted({r.papyrus_id for r in regions}),
-            "candidates": len(candidates), "max_context_radius_px": radius, "regions": rows,
+            "papyrus_coverage": coverage, "candidates": len(candidates), "max_context_radius_px": radius, "regions": rows,
             "geometry_notes": notes, "warnings": warnings}
 
 
@@ -393,6 +414,7 @@ def freeze(regions: list[Region], config: dict) -> dict:
         if missing or untested:
             raise ValueError(f"weighting 'papyrus': papyri without annotated tuning ink {missing}, "
                              f"papyri without test tiles {untested}; each papyrus needs both")
+    check_papyrus_coverage(regions, config.get("min_papyri", 1))  # any weighting
     papyrus_of = {r.region_id: r.papyrus_id for r in regions}
     n_thr = int(config.get("threshold_percentiles", 99))
     caches = {r.region_id: {} for r in regions}
@@ -466,6 +488,9 @@ def evaluate(regions: list[Region], frozen: dict, out: Path | str | None = None)
             raise ValueError(f"{r.region_id}: data file does not match the frozen selection (SHA-256)")
         if r.papyrus_id != f["papyrus_id"] or r.split != f["split"]:
             raise ValueError(f"{r.region_id}: papyrus or split differs from the frozen one")
+        origin = list(r.origin_yx) if r.origin_yx else None
+        if r.frame != f.get("frame") or origin != f.get("origin_yx"):
+            raise ValueError(f"{r.region_id}: frame or origin_yx differs from the frozen one")
         tune, test = region_tiles(r)
         if _rects(test) != f["test_rects_yxyx"] or _rects(tune) != f["tune_rects_yxyx"]:
             raise ValueError(f"{r.region_id}: tiles differ from the frozen ones")

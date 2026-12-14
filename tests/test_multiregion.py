@@ -263,16 +263,53 @@ def test_aggregation_with_different_sizes_and_prevalences(setup):
         np.mean([res["by_papyrus"]["PA"]["B1"]["f05"], res["by_papyrus"]["PB"]["B1"]["f05"]]))
 
 
+TEST_ONLY = {"tile": 32, "tune_rects_yxyx": [],
+             "test_rects_yxyx": [[y, x, y + 32, x + 32] for y in (0, 32, 64) for x in (0, 32, 64)]}
+
+
 def test_test_only_region_with_explicit_tiles(tmp_path):
     specs = copy.deepcopy(TWO)
-    specs[2]["split"] = {"tile": 32, "tune_rects_yxyx": [],
-                         "test_rects_yxyx": [[y, x, y + 32, x + 32] for y in (0, 32, 64) for x in (0, 32, 64)]}
+    specs[1]["split"] = TEST_ONLY  # papyrus PA keeps tuning tiles through A1
     cfg = build(tmp_path, specs)
     regions = mr.load_regions(cfg, tmp_path)
     frozen = mr.freeze(regions, cfg)
-    assert [r["used_for_selection"] for r in frozen["regions"]] == [True, True, False]
+    assert [r["used_for_selection"] for r in frozen["regions"]] == [True, False, True]
     res = mr.evaluate(regions, frozen)
-    assert res["by_region"][2]["test_pixels"] == 9 * 32 * 32
+    assert res["by_region"][1]["test_pixels"] == 9 * 32 * 32
+
+
+def test_test_papyrus_without_tuning_refused(tmp_path):
+    specs = copy.deepcopy(TWO)
+    specs[2]["split"] = TEST_ONLY  # PB only on test
+    cfg = build(tmp_path, specs)
+    regions = mr.load_regions(cfg, tmp_path)
+    for step in (mr.check, mr.freeze):
+        with pytest.raises(ValueError, match="no tuning tile"):
+            step(regions, cfg)
+
+
+def test_min_papyri_counts_papyri_in_tuning_and_test(tmp_path):
+    specs = copy.deepcopy(TWO)
+    specs[2]["split"] = {**TEST_ONLY, "tune_rects_yxyx": TEST_ONLY["test_rects_yxyx"], "test_rects_yxyx": []}
+    cfg = build(tmp_path, specs)  # PB only on tuning: one papyrus with both
+    regions = mr.load_regions(cfg, tmp_path)
+    with pytest.raises(ValueError, match="< min_papyri"):
+        mr.freeze(regions, cfg)
+    cfg["min_papyri"] = 1
+    assert mr.check(regions, cfg)["papyrus_coverage"]["PB"] == {"tune_tiles": 9, "test_tiles": 0}
+
+
+def test_evaluate_refuses_changed_frame_or_origin(tmp_path):
+    specs = copy.deepcopy(TWO)
+    specs[0].update(frame="PA/seg", origin_yx=[0, 0])
+    specs[1].update(frame="PA/seg", origin_yx=[200, 0])
+    cfg = build(tmp_path, specs)
+    regions = mr.load_regions(cfg, tmp_path)
+    frozen = mr.freeze(regions, cfg)
+    moved = copy.deepcopy(cfg)
+    moved["regions"][1]["origin_yx"] = [400, 0]
+    with pytest.raises(ValueError, match="frame or origin_yx"):
+        mr.evaluate(mr.load_regions(moved, tmp_path), frozen)
 
 
 # -------------------------------------------------------- uncertainty ---

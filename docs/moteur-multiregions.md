@@ -12,13 +12,14 @@ Le moteur mono-fenêtre (`engine.py`, H001/H002) **n'est pas modifié** : le mot
    - `region` : moyenne des F0.5 par région (chaque région pèse autant) ;
    - `papyrus` : F0.5 micro par papyrus, puis moyenne sur les papyri.
    Les seuils candidats sont les percentiles 1..n des scores de réglage de toutes les régions réunies.
-4. **Évaluation unique pour l'ensemble.** `evaluate` exige toutes les régions gelées, dans l'ordre, et aucune autre ; vérifie chaque SHA-256 et les tuiles ; écrit un seul fichier de résultat, jamais réécrit. On ne peut pas noter une région, puis une autre.
+4. **Évaluation unique pour l'ensemble.** `evaluate` exige toutes les régions gelées, dans l'ordre, et aucune autre ; vérifie chaque SHA-256, les tuiles, le repère et l'origine (`frame`, `origin_yx`) ; écrit un seul fichier de résultat, jamais réécrit. On ne peut pas noter une région, puis une autre.
 5. **Résultats auditables.** Par région, par papyrus, agrégé (pondération gelée) et cumulé ; comptes TP/FP/FN/TN par tuile et par région (`block_counts.regions`), qui se recomposent en totaux (vérifié dans le code). AP tie-aware par région et cumulée.
 6. **Bootstrap apparié intra-région.** `uncertainty` tire les blocs avec remise **à l'intérieur de chaque région** : chaque rééchantillon garde la composition par région du test. La statistique est la différence de F0.5 selon la pondération (`uncertainty.weighting`, par défaut celle de la sélection). Tout (graine, nombre de tirages, tailles de blocs, comparaisons) vient du gel.
 
 ## Garde-fous (refus explicites)
 
 - `region_id` dupliqué, même fichier de données (SHA) utilisé deux fois, moins de `min_papyri` papyri ;
+- papyrus présent en test sans aucune tuile de réglage, ou moins de `min_papyri` papyri ayant **à la fois** des tuiles de réglage et de test (règle T22, décidée sur la géométrie seule, sans lire d'étiquette) ;
 - fichier absent (message qui nomme la région), SHA différent ;
 - découpage en bande : `gap` < plus grand rayon de contexte (règle H001/H002) ;
 - tuiles explicites (`tune_rects_yxyx`, `test_rects_yxyx`) : tuiles de taille `tile`, dans la fenêtre, sans chevauchement, et toute tuile de réglage à au moins **2 × rayon** de toute tuile de test. Elles permettent une région réglage seul ou test seul ;
