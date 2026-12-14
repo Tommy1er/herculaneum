@@ -79,3 +79,22 @@ if __name__ == "__main__":
     m=copy.deepcopy(fz); m["config"]["uncertainty"]["n_resamples"]=999; m2=copy.deepcopy(un); m2["n_resamples"]=999; muts["coordinated_plan"]=run(m,sc,m2,cfg)
     print("MUTATIONS:",muts)
     print("T34_TEST_OK" if (clean==0 and all(v==1 for v in muts.values())) else "T34_TEST_FAIL")
+
+
+# --- pytest wrappers (Homere) : le script __main__ n'etait pas collecte par pytest ---
+def _muts(fz,sc,un,cfg):
+    muts={}
+    m=copy.deepcopy(un); m["analyses"]=m["analyses"][1:]; muts["absent_analysis"]=run(fz,sc,m,cfg)
+    m=copy.deepcopy(sc); m["block_counts"]["regions"][0]["counts"]["B1"][0][0]+=1; muts["wrong_count"]=run(fz,m,un,cfg)
+    m=copy.deepcopy(sc); m["by_region"][0]["papyrus_id"]="P2"; muts["misattach"]=run(fz,m,un,cfg)
+    m=copy.deepcopy(fz); m["regions"].append(copy.deepcopy(m["regions"][0])); muts["dup_region"]=run(m,sc,un,cfg)
+    m=copy.deepcopy(fz); m["regions"][1]["data_sha256"]=m["regions"][0]["data_sha256"]; muts["same_sha"]=run(m,sc,un,cfg)
+    m=copy.deepcopy(sc); m["block_counts"]["regions"][0]["counts"]["B1"][0][0]=1.5; muts["fractional"]=run(fz,m,un,cfg)
+    m=copy.deepcopy(sc); m["block_counts"]["regions"][0]["counts"]["B1"][0][0]=True; muts["bool"]=run(fz,m,un,cfg)
+    m=copy.deepcopy(fz); m["config"]["uncertainty"]["n_resamples"]=999; m2=copy.deepcopy(un); m2["n_resamples"]=999; muts["coordinated_plan"]=run(m,sc,m2,cfg)
+    return muts
+def test_clean_passes():
+    fz,sc,un,cfg=build(); assert run(fz,sc,un,cfg)==0
+def test_mutations_fail():
+    fz,sc,un,cfg=build(); muts=_muts(fz,sc,un,cfg)
+    assert all(v==1 for v in muts.values()), muts
