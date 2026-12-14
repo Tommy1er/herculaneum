@@ -272,3 +272,72 @@ def test_spatial_split_matches_tiles():
                         == [(t.y0, t.y1, t.x0, t.x1) for t in ref_tune])
                 assert ([(t[0], t[1], t[2], t[3]) for t in mine_test]
                         == [(t.y0, t.y1, t.x0, t.x1) for t in ref_test])
+
+
+# --- T34 v2 (Homere): mutation tests for the 5 Codex findings (#66) -----------
+
+def test_fractional_count_rejected(run, tmp_path):
+    s = json.loads(run[3].read_text())
+    s["pooled"]["B1"]["tp"] = s["pooled"]["B1"]["tp"] + 0.9  # fractional, truncates to same int
+    p = tmp_path / "s.json"; p.write_text(json.dumps(s))
+    ok, rep = audit(run, scores=p)
+    assert not ok and any("pooled.B1.scores" in c for c in rep["failed"])
+
+
+def test_duplicate_block_region_rejected(run, tmp_path):
+    s = json.loads(run[3].read_text())
+    dup = json.loads(json.dumps(s["block_counts"]["regions"][0]))
+    dup["counts"]["B1"] = [[9, 9, 9, 9]] * len(dup["counts"]["B1"])
+    s["block_counts"]["regions"].append(dup)
+    p = tmp_path / "s.json"; p.write_text(json.dumps(s))
+    ok, rep = audit(run, scores=p)
+    assert not ok and any("unique_block_regions" in c for c in rep["failed"])
+
+
+def test_by_region_delta_verified(run, tmp_path):
+    u = json.loads(run[4].read_text())
+    rid = list(u["analyses"][0]["by_region"])[0]
+    u["analyses"][0]["by_region"][rid]["delta_f05"] += 0.1
+    p = tmp_path / "u.json"; p.write_text(json.dumps(u))
+    ok, rep = audit(run, uncertainty=p)
+    assert not ok
+    u2 = json.loads(run[4].read_text()); del u2["analyses"][0]["by_region"]
+    p2 = tmp_path / "u2.json"; p2.write_text(json.dumps(u2))
+    ok2, _ = audit(run, uncertainty=p2)
+    assert not ok2  # removing by_region must fail
+
+
+def _build(tmp_path, specs, frame=False):
+    data = tmp_path / "data"; data.mkdir(exist_ok=True)
+    for i, sp in enumerate(specs):
+        sub = data / Path(sp["data_file"]).parent; sub.mkdir(parents=True, exist_ok=True)
+        p = data / sp["data_file"]; make_window(p, seed=i)
+        sp["data_sha256"] = aud.file_sha256(p)
+    config = {"experiment": "t34v2", "min_papyri": 2, "selection": {"weighting": "papyrus"},
+              "threshold_percentiles": 99, "split": SPLIT, "regions": specs, "grid": GRID, "uncertainty": PLAN}
+    regions = mr.load_regions(config, data); frozen = mr.freeze(regions, config)
+    fp = tmp_path / "f.json"; fp.write_text(json.dumps(frozen))
+    sp = tmp_path / "s.json"; mr.evaluate(regions, frozen, sp)
+    up = tmp_path / "u.json"; mr.uncertainty(frozen, json.loads(sp.read_text()), up)
+    return data, fp, sp, up, frozen
+
+
+def test_relative_subdir_path_loads(tmp_path):
+    specs = [{"region_id": "A1", "papyrus_id": "PAP_A", "data_file": "sub/A1.npz"},
+             {"region_id": "R3", "papyrus_id": "PAP_B", "data_file": "sub/R3.npz"}]
+    data, fp, sp, up, _ = _build(tmp_path, specs)
+    ok, rep = aud.run_audit(fp, sp, data, up)
+    assert ok, rep["failed"]
+
+
+def test_cross_region_overlap_rejected(tmp_path):
+    specs = [{"region_id": "A1", "papyrus_id": "PAP_A", "data_file": "A1.npz", "frame": "F", "origin_yx": [0, 0]},
+             {"region_id": "A2", "papyrus_id": "PAP_A", "data_file": "A2.npz", "frame": "F", "origin_yx": [0, 400]},
+             {"region_id": "R3", "papyrus_id": "PAP_B", "data_file": "R3.npz", "frame": "G", "origin_yx": [0, 0]}]
+    data, fp, sp, up, frozen = _build(tmp_path, specs)
+    ok, _ = aud.run_audit(fp, sp, data, up); assert ok
+    for r in frozen["regions"]:
+        if r["region_id"] == "A2": r["origin_yx"] = [0, 100]  # overlap A1
+    fm = tmp_path / "fm.json"; fm.write_text(json.dumps(frozen))
+    ok2, rep2 = aud.run_audit(fm, sp, data, up)
+    assert not ok2 and any("frame.F.A1-A2.no_overlap" in c for c in rep2["failed"])

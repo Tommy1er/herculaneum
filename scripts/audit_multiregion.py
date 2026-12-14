@@ -487,8 +487,11 @@ class Audit:
 def _same_scores_row(rep, stored):
     """Compare one metrics row (ints exactly, floats tightly, ap both None or close)."""
     for k in ("tp", "fp", "fn", "tn"):
-        if int(rep[k]) != int(stored[k]):
-            return False, f"{k}: expected {int(rep[k])}, published {int(stored[k])}"
+        sv = stored.get(k)
+        if isinstance(sv, bool) or not isinstance(sv, int) or sv < 0:
+            return False, f"{k}: published count must be a nonnegative integer, got {sv!r}"
+        if int(rep[k]) != sv:
+            return False, f"{k}: expected {int(rep[k])}, published {sv}"
     for k in ("precision", "recall", "f1", "f05"):
         if not close(rep[k], stored[k], 1e-12):
             return False, f"{k}: expected {rep[k]!r}, published {stored[k]!r}"
@@ -540,12 +543,18 @@ def run_audit(frozen_path, scores_path, data_dir, uncertainty_path=None, report_
     A.add("schema.config_echo",
           [r.get("region_id") for r in regions_spec] == [r.get("region_id") for r in config_regions]
           and all(fr.get("data_sha256") == cr.get("data_sha256")
-                  and fr.get("data_file") == cr.get("data_file")
+                  and fr.get("data_file") == Path(cr.get("data_file", "")).name
                   and fr.get("split") == cr.get("split", config_split_top)
                   and fr.get("papyrus_id") == cr.get("papyrus_id")
                   for fr, cr in zip(regions_spec, config_regions)),
           "frozen regions echo the config (ids, SHA-256, files, effective splits, papyri)")
     min_papyri = int(frozen.get("config", {}).get("min_papyri", 1))
+    block_rids = [b.get("region_id") for b in scores.get("block_counts", {}).get("regions", [])]
+    A.add("schema.unique_block_regions", len(block_rids) == len(set(block_rids)),
+          "block_counts.regions region_ids unique (no duplicate-last shadowing)", block_rids)
+    by_rids = [b.get("region_id") for b in scores.get("by_region", [])]
+    A.add("schema.unique_by_region", len(by_rids) == len(set(by_rids)),
+          "by_region region_ids unique", by_rids)
 
     try:
         max_radius_recomputed = max(context_radius(c) for c in frozen.get("all_candidates_in_order", []))
@@ -560,11 +569,12 @@ def run_audit(frozen_path, scores_path, data_dir, uncertainty_path=None, report_
         A.fail("freeze.radius_fields", f"radius recomputation failed: {e}")
 
     data_dir = Path(data_dir)
+    cfg_path = {cr.get("region_id"): cr.get("data_file") for cr in config_regions}
     state = {}
     for fr in regions_spec:
         rid = fr["region_id"]
         try:
-            volume, ink, sup, sha = load_window(data_dir / fr["data_file"], fr.get("data_sha256"))
+            volume, ink, sup, sha = load_window(data_dir / cfg_path.get(rid, fr["data_file"]), fr.get("data_sha256"))
         except Exception as e:
             A.fail(f"region.{rid}.data_loaded", f"raw window could not be loaded/verified: {e}")
             continue
@@ -600,6 +610,31 @@ def run_audit(frozen_path, scores_path, data_dir, uncertainty_path=None, report_
             ok_g = fr["split"]["gap"] >= max(float(frozen.get("max_context_radius_px", 0.0)), 1)
         A.add(f"region.{rid}.geometry_guard", ok_g,
               "tuning/test separation respects max(2 x radius, 1 px) (explicit) or gap >= max(radius, 1 px) (band)")
+
+    # 3b. cross-region geometry in a common frame (mirrors multiregion.check_geometry)
+    need_x = max(2.0 * float(frozen.get("max_context_radius_px", 0.0)), 1)
+    placed = {}
+    for fr in regions_spec:
+        rid = fr["region_id"]
+        if fr.get("frame") is None or rid not in state:
+            continue
+        oy, ox = (int(v) for v in fr.get("origin_yx", [0, 0]))
+        h, w = state[rid]["ink"].shape
+        box = (oy, oy + h, ox, ox + w)
+        tune_s = [(t[0]+oy, t[1]+oy, t[2]+ox, t[3]+ox) for t in state[rid]["tune"]]
+        test_s = [(t[0]+oy, t[1]+oy, t[2]+ox, t[3]+ox) for t in state[rid]["test"]]
+        placed.setdefault(fr["frame"], []).append((rid, box, tune_s, test_s))
+    for frame, items in placed.items():
+        for i in range(len(items)):
+            for j in range(i + 1, len(items)):
+                ra, boxa, ta, tea = items[i]
+                rb, boxb, tb, teb = items[j]
+                A.add(f"frame.{frame}.{ra}-{rb}.no_overlap", separation(boxa, boxb) >= 0,
+                      "region windows disjoint in the common frame")
+                sep_ok = (all(separation(a, b) >= need_x for a in ta for b in teb)
+                          and all(separation(a, b) >= need_x for a in tb for b in tea))
+                A.add(f"frame.{frame}.{ra}-{rb}.tune_test_sep", sep_ok,
+                      "cross-region tuning/test separation >= 2 x radius in the common frame")
 
     # 4. per region: recompute the whole evaluation --------------------------
     methods = ["all_no_ink", "all_ink", *selected.keys()]
@@ -789,9 +824,12 @@ def run_audit(frozen_path, scores_path, data_dir, uncertainty_path=None, report_
                                 and sum(rep["n_blocks"].values()) == row.get("n_blocks_total")
                                 and row.get("role") == role and row.get("candidate") == cand and row.get("reference") == ref
                                 and row.get("block_tiles") == k)
-                        for rid, d in row.get("by_region", {}).items():
+                        br = row.get("by_region", {})
+                        ok_r = ok_r and set(br.keys()) == set(rep["n_blocks"].keys())
+                        for rid, d in br.items():
                             rr = rep["n_blocks"].get(rid)
-                            ok_r = ok_r and rr == d.get("n_blocks")
+                            dexp = float(f05_of(a[rid].sum(axis=0)) - f05_of(bb[rid].sum(axis=0)))
+                            ok_r = ok_r and rr == d.get("n_blocks") and close(dexp, d.get("delta_f05"), 1e-12)
                         lo, hi = rep["percentile_95"]
                         ok_r = ok_r and row.get("reading") == ("interval above zero" if lo > 0 else
                                                                "interval below zero" if hi < 0 else "interval contains zero")
