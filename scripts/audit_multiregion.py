@@ -797,15 +797,21 @@ def run_audit(frozen_path, scores_path, data_dir, uncertainty_path=None, report_
     for fr in regions_spec:
         rid = fr["region_id"]
         cfg = next((cr for cr in config_regions if cr.get("region_id") == rid), {})
+        # freeze-only audits the tuning-only archive when declared (cloisonnement: no full archive needed)
+        use_tune = (mode == "freeze") and bool(cfg.get("tune_data_file"))
+        fname = cfg.get("tune_data_file") if use_tune else cfg.get("data_file")
+        fsha = cfg.get("tune_data_sha256") if use_tune else cfg.get("data_sha256")
+        fr_sha = fr.get("tune_data_sha256") if use_tune else fr.get("data_sha256")
         try:  # the file named by the config, checked against the SHA-256 of the config
-            volume, ink, sup, sha = load_window(data_dir / cfg["data_file"], cfg.get("data_sha256"))
+            volume, ink, sup, sha = load_window(data_dir / fname, fsha)
         except Exception as e:
             A.fail(f"region.{rid}.data_loaded", f"raw window named by the config could not be loaded/verified: {e}")
             continue
         published_sha = scores.get("data_sha256", {}).get(rid) if scores is not None else sha
-        A.add(f"region.{rid}.data_sha256", sha == fr.get("data_sha256") and sha == published_sha,
-              "data file SHA-256 equals the config, the frozen and the published one", sha,
-              [fr.get("data_sha256"), published_sha])
+        A.add(f"region.{rid}.data_sha256", sha == fr_sha and sha == published_sha,
+              "tuning-only archive SHA-256 equals the config and the frozen (freeze mode)" if use_tune
+              else "data file SHA-256 equals the config, the frozen and the published one", sha,
+              [fr_sha, published_sha])
         try:
             tune, test = region_tiles(fr, ink.shape)
         except Exception as e:
