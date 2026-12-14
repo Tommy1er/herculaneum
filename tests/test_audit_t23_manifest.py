@@ -74,6 +74,17 @@ def test_test_statistic_forbidden():
     assert any("forbidden_stat" in f for f in run_audit([base_manifest(test_prevalence=0.1)]))
 
 
+def test_declared_null_statistic_allowed():
+    # explicit null = declared-absent statistic; documents non-computation
+    assert run_audit([base_manifest(test_ink_px=None)]) == []
+    assert run_audit([base_manifest(test_prevalence=None)]) == []
+
+
+def test_declared_null_must_be_null():
+    # a present, non-null value under a forbidden key still fails
+    assert any("forbidden_stat" in f for f in run_audit([base_manifest(test_ink_px=0)]))
+
+
 def test_tune_test_overlap_fails():
     m = base_manifest(test_rects_yxyx=[[0, 128, 128, 256]])
     assert any("tune_test_overlap" in f for f in run_audit([m]))
