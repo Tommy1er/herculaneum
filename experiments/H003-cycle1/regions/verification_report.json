@@ -1,6 +1,6 @@
 {
   "script": "experiments/H003-cycle1/regions/verify_t23.py",
-  "git_commit": "ea41203d104574739378cad4847f481f96dfc342",
+  "git_commit": "6341d8ae48ffafe19e72e186553feae7f24311af",
   "distinct_papyri": [
     "PHerc1667",
     "PHercParis4"
@@ -97,9 +97,10 @@
       "tune_ink_prevalence": 0.263383,
       "test_ink_px": null,
       "tune_only_verified": true,
+      "ink_px_outside_tune_tiles": 0,
       "nonzero_ct_in_tune_sup": 1.0,
       "tune_mid_ct_mean_ink": 75.57,
-      "tune_mid_ct_mean_non_ink": 78.6
+      "tune_mid_ct_mean_non_ink": 79.7
     },
     {
       "region_id": "P4-R2",
@@ -123,9 +124,10 @@
       "tune_ink_prevalence": 0.235036,
       "test_ink_px": null,
       "tune_only_verified": true,
+      "ink_px_outside_tune_tiles": 0,
       "nonzero_ct_in_tune_sup": 1.0,
       "tune_mid_ct_mean_ink": 73.24,
-      "tune_mid_ct_mean_non_ink": 75.9
+      "tune_mid_ct_mean_non_ink": 72.97
     },
     {
       "region_id": "P1667-R1",
@@ -149,9 +151,10 @@
       "tune_ink_prevalence": 0.224345,
       "test_ink_px": null,
       "tune_only_verified": true,
+      "ink_px_outside_tune_tiles": 0,
       "nonzero_ct_in_tune_sup": 1.0,
       "tune_mid_ct_mean_ink": 98.73,
-      "tune_mid_ct_mean_non_ink": 95.31
+      "tune_mid_ct_mean_non_ink": 94.23
     },
     {
       "region_id": "P1667-R2",
@@ -175,9 +178,10 @@
       "tune_ink_prevalence": 0.321117,
       "test_ink_px": null,
       "tune_only_verified": true,
+      "ink_px_outside_tune_tiles": 0,
       "nonzero_ct_in_tune_sup": 1.0,
       "tune_mid_ct_mean_ink": 91.37,
-      "tune_mid_ct_mean_non_ink": 83.37
+      "tune_mid_ct_mean_non_ink": 83.53
     }
   ]
 }

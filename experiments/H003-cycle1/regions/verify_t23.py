@@ -93,6 +93,10 @@ def main() -> None:
 
         tpath = args.data_dir / f"{rid}_tune_only.npz"
         if tpath.exists():
+            import sys
+            sys.path.insert(0, "src")
+            from herculaneum.tiles import spatial_split, tiles_mask
+
             tsha = hashlib.sha256(tpath.read_bytes()).hexdigest()
             assert tsha == m["tune_only_npz_sha256"], f"tune_only SHA mismatch for {rid}"
             with np.load(tpath) as z:
@@ -101,9 +105,20 @@ def main() -> None:
             assert ink.shape == (2048, 3072) and sup.shape == (2048, 3072)
             assert set(np.unique(ink)).issubset({0, 1})
             assert set(np.unique(sup)).issubset({0, 1})
+            tune_tiles, _ = spatial_split(
+                sup.shape,
+                tile=sp["tile"],
+                test_fraction=sp["test_fraction"],
+                axis=sp["axis"],
+                gap=sp["gap"],
+            )
+            tune_tile_mask = tiles_mask(sup.shape, tune_tiles)
+            assert int((ink[~tune_tile_mask] > 0).sum()) == 0, f"Non-zero ink outside tune tiles in {rid}"
             mid = vol[24:41].mean(axis=0)
-            tmask = sup > 0
+            tmask = tune_tile_mask & (sup > 0)
+            assert int(tmask.sum()) == sp["tune_supervised_px"], f"tune_supervised_px mismatch in {rid}"
             row["tune_only_verified"] = True
+            row["ink_px_outside_tune_tiles"] = 0
             row["nonzero_ct_in_tune_sup"] = round(float((mid[tmask] > 0).mean()), 6)
             row["tune_mid_ct_mean_ink"] = round(float(mid[(ink > 0) & tmask].mean()), 2)
             row["tune_mid_ct_mean_non_ink"] = round(float(mid[(ink == 0) & tmask].mean()), 2)

@@ -47,12 +47,12 @@ La sélection des fenêtres a été effectuée **strictement à l'aveugle** à p
 Vérifiés par `verify_t23.py` (rapport archivé dans [`verification_report.json`](verification_report.json)) :
 
 - **Alignement visuel** : `alignment_tune.png` et `alignment_tune_zoom.png` dans chaque sous-dossier `<region_id>/` (réglage seul).
-- **Alignement quantitatif (réglage seul, couches `[24, 41)`)** :
-  - `P4-R1` : `100,0 %` CT non nul sous supervision ; moyenne `ink = 75,57` vs `non-ink = 78,60`.
-  - `P4-R2` : `100,0 %` CT non nul sous supervision ; moyenne `ink = 73,24` vs `non-ink = 75,90`.
-  - `P1667-R1` : `100,0 %` CT non nul sous supervision ; moyenne `ink = 98,73` vs `non-ink = 95,31`.
-  - `P1667-R2` : `100,0 %` CT non nul sous supervision ; moyenne `ink = 91,37` vs `non-ink = 83,37`.
-  - *Inversion de polarité CT observée sur réglage seul entre `PHerc. Paris 4` (encre plus sombre) et `PHerc. 1667` (encre plus claire).*
+- **Alignement quantitatif (tuiles de réglage strictement : `tune_tile_mask & (sup > 0)`, couches `[24, 41)`, `ink_px_outside_tune_tiles = 0`)** :
+  - `P4-R1` : `100,0 %` CT non nul sous supervision ; moyenne `ink = 75,57` vs `non-ink = 79,70`.
+  - `P4-R2` : `100,0 %` CT non nul sous supervision ; moyenne `ink = 73,24` vs `non-ink = 72,97`.
+  - `P1667-R1` : `100,0 %` CT non nul sous supervision ; moyenne `ink = 98,73` vs `non-ink = 94,23`.
+  - `P1667-R2` : `100,0 %` CT non nul sous supervision ; moyenne `ink = 91,37` vs `non-ink = 83,53`.
+  - *Hétérogénéité de contraste observée sur réglage seul entre `PHerc. Paris 4` (encre plus sombre sur `P4-R1`, quasi neutre sur `P4-R2`) et `PHerc. 1667` (encre plus claire sur les deux régions).*
 - **Séparations 2D exactes (distance de Chebyshev dans le même repère `frame`)** :
   - `H001` ↔ `P4-R1` : **`4 736 px`** ; `H001` ↔ `P4-R2` : **`7 296 px`**
   - `H002` ↔ `P4-R1` : **`1 408 px`** ; `H002` ↔ `P4-R2` : **`512 px`**
