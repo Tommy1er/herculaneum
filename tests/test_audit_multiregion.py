@@ -569,4 +569,4 @@ def test_freeze_only_rejects_ink_outside_tune_tiles(tmp_path):
     fz["config"]["regions"][0]["tune_data_sha256"] = new_sha
     fpj = tmp_path / "frozen.json"; fpj.write_text(json.dumps(fz))
     ok, rep = aud.run_audit(fpj, None, tune, None, mode="freeze")
-    assert not ok and "tune_archive_clean" in rep["failed"]
+    assert not ok and "region.A1.tune_archive_clean" in rep["failed"]
