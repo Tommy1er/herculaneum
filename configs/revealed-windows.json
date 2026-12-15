@@ -1,0 +1,17 @@
+{
+  "note": "Fenetres deja revelees par les tests uniques passes (contamination H003 T23). Completées a chaque cycle ; toute tuile test a moins de min-gap d'une de ces fenetres est inadmissible.",
+  "windows": [
+    {
+      "label": "H002-real-holdout",
+      "frame": "PHercParis4/w00_20231016151002",
+      "rects_yxyx": [
+        [
+          12928,
+          14592,
+          14976,
+          17664
+        ]
+      ]
+    }
+  ]
+}
