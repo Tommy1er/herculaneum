@@ -1,17 +1,42 @@
 {
-  "note": "Fenetres deja revelees par les tests uniques passes (contamination H003 T23). Completées a chaque cycle ; toute tuile test a moins de min-gap d'une de ces fenetres est inadmissible.",
+  "note": "Fenetres deja revelees par les tests uniques passes (contamination H003 T23). Completees a chaque cycle ; toute tuile test a moins de min-gap d'une de ces fenetres est inadmissible.",
   "windows": [
     {
       "label": "H002-real-holdout",
       "frame": "PHercParis4/w00_20231016151002",
       "rects_yxyx": [
-        [
-          12928,
-          14592,
-          14976,
-          17664
-        ]
+        [12928, 14592, 14976, 17664]
       ]
+    },
+    {
+      "label": "H003-cycle1-P4-R1-test",
+      "frame": "PHercParis4/w00_20231016151002",
+      "rects_yxyx": [[10368, 21632, 12416, 22144]]
+    },
+    {
+      "label": "H003-cycle1-P4-R2-test",
+      "frame": "PHercParis4/w00_20231016151002",
+      "rects_yxyx": [[12928, 20736, 14976, 21248]]
+    },
+    {
+      "label": "H003-cycle1-P4-R3-test",
+      "frame": "PHercParis4/w00_20231016151002",
+      "rects_yxyx": [[12800, 33664, 14848, 34176]]
+    },
+    {
+      "label": "H003-cycle1-P1667-R1-test",
+      "frame": "PHerc1667/w013_20240304141531_2um",
+      "rects_yxyx": [[11136, 10624, 13184, 11136]]
+    },
+    {
+      "label": "H003-cycle1-P1667-R2-test",
+      "frame": "PHerc1667/w013_20240304141531_2um",
+      "rects_yxyx": [[2816, 13440, 4864, 13952]]
+    },
+    {
+      "label": "H003-cycle1-P1667-R3-test",
+      "frame": "PHerc1667/w013_20240304141531_2um",
+      "rects_yxyx": [[19712, 15104, 21760, 15616]]
     }
   ]
 }
