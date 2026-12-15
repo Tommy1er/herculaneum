@@ -1,0 +1,18 @@
+{
+  "task": "T21-v2",
+  "author": "Homere",
+  "kind": "indicative_power_non_frozen",
+  "command": "python scripts/t21_power.py",
+  "script_blob_sha256": "3b05401892edc6340e0d5879653adbd9a4fc000a",
+  "script_path": "scripts/t21_power.py",
+  "calibration": "H002 test counts SE128=0.015532 (80 blocs) SE256=0.017189 (24 blocs), prevalence_test=0.100381",
+  "bugfix": "n_total passait P (nb papyri) dans f_prev -> ZeroDivisionError a P=1 ; corrige f_prev(P_TEST), n_total independant de P, npp=n_total/P",
+  "corrections": [
+    "ancrage prevalence TEST 0.100381",
+    "puissance conjointe declaree non estimee (scenarios correles tout-encre requis)",
+    "estimand conditionnel (papyri fixes) vs population (tau2/P)",
+    "sensibilite 256 reelle",
+    "total P papyri + cout surface"
+  ],
+  "generated_utc": "2026-12-14T09:49:47.977319+00:00"
+}
