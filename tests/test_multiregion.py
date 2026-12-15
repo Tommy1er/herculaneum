@@ -587,7 +587,7 @@ def test_tune_archive_freeze_then_full_evaluate(setup):
         assert f["data_sha256"] == spec["data_sha256"]
         assert f["tune_data_sha256"] == spec["tune_data_sha256"]
         assert f["archive_at_freeze"] == "tune"
-    res = mr.evaluate(full, frozen, tmp / "scores.json", tune)
+    res = mr.evaluate(full, frozen, tmp / "scores.json", tune_regions=tune)
     ref_res = mr.evaluate(full0, ref, tmp / "ref.json")
     assert res["pooled"] == ref_res["pooled"]
 
@@ -607,7 +607,7 @@ def test_tune_archive_required_when_declared(setup):
     with pytest.raises(ValueError, match="pass them as tune_regions"):
         mr.evaluate(full, frozen)
     with pytest.raises(ValueError, match="scores the full archives"):
-        mr.evaluate(tune, frozen, None, tune)
+        mr.evaluate(tune, frozen, None, tune_regions=tune)
 
 
 def test_tune_archive_with_test_labels_refused(setup):
@@ -623,11 +623,11 @@ def test_full_archive_must_extend_the_tune_archive(setup):
     tune = mr.load_regions(cfg, tmp, "tune")
     frozen = mr.freeze(tune, cfg)
     with pytest.raises(ValueError, match="B1: the full archive's volume differs"):
-        mr.evaluate(mr.load_regions(cfg, tmp), frozen, None, tune)
+        mr.evaluate(mr.load_regions(cfg, tmp), frozen, None, tune_regions=tune)
     # a tuning archive other than the frozen one is refused
     cfg2 = add_tune_archives(cfg0, tmp)
     with pytest.raises(ValueError, match="tuning archive missing or different"):
-        mr.evaluate(mr.load_regions(cfg, tmp), frozen, None, mr.load_regions(cfg2, tmp, "tune"))
+        mr.evaluate(mr.load_regions(cfg, tmp), frozen, None, tune_regions=mr.load_regions(cfg2, tmp, "tune"))
 
 
 def test_tune_archive_spec_validation(setup):
