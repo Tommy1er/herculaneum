@@ -72,3 +72,18 @@ assert np.array_equal(global_norm(x), global_norm(x.copy()))
 assert not np.array_equal(global_norm(x), global_norm(y))
 print("Mutation detected for global normalization only")
 ```
+
+## Répétition synthétique T32 avec l’adaptateur T29
+
+Le script [check_t32_synthetic.py](check_t32_synthetic.py) requiert le moteur de #68 testé à `e709af11f885cabdbf7954a12018a14e1f298351`. Tant que #68 reste séparée, depuis la racine de cette branche dans un clone disposant des références distantes, exécuter le script de #72 avec le code de #68 dans un répertoire temporaire.
+
+```bash
+set -eu
+adapter=$(mktemp -d)
+git archive e709af11f885cabdbf7954a12018a14e1f298351 src/herculaneum | tar -x -C "$adapter"
+PYTHONPATH="$adapter/src" python experiments/H003-cycle2/check_t32_synthetic.py
+```
+
+Après intégration de T29, utiliser directement `PYTHONPATH=src python experiments/H003-cycle2/check_t32_synthetic.py`.
+
+Exécution locale Python 3.12, NumPy 2.3.5 et SciPy 1.17.0, avec le code de #68 puis le correctif #79. Résultat dans les deux cas, quatre régions simulées sur deux papyri fictifs, cinq candidats et quatre intervalles sur 10 000 tirages. Les archives et cartes complètes sont déplacées hors de leurs chemins attendus pendant le gel. Les prédictions du témoin local restent identiques sur le réglage après deux mutations du CT réservé. Le prédicteur synthétique est une transformation ponctuelle de l’intensité. Son empreinte factice ne désigne aucun poids réel. Cette répétition valide le raccord informatique uniquement. T28 et T35 restent nécessaires avant de renseigner la configuration réelle.
