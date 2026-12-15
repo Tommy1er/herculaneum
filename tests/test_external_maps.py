@@ -168,6 +168,17 @@ def test_tuning_file_with_test_values_refused(setup):
         mr.load_external_maps(cfg, regions, tmp, "tune")
 
 
+@pytest.mark.parametrize("value", [np.inf, -np.inf])
+@pytest.mark.parametrize("phase", ["tune", "full"])
+def test_tuning_map_rejects_infinity_outside_tuning_tiles(setup, value, phase):
+    cfg, regions, tmp = setup
+    tune = np.load(tmp / "good_A1_tune.npy")
+    tune.flat[np.flatnonzero(np.isnan(tune))[0]] = value
+    resave(tmp, cfg, "good", "A1", "tune", tune)
+    with pytest.raises(ValueError, match="outside tuning tiles"):
+        mr.load_external_maps(cfg, regions, tmp, phase)
+
+
 def test_full_map_must_equal_tuning_map_on_tuning_tiles(setup):
     cfg, regions, tmp = setup
     full = np.load(tmp / "good_A2_full.npy").astype(np.float64)
