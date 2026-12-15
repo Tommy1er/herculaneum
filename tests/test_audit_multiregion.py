@@ -566,7 +566,7 @@ def test_freeze_only_rejects_ink_outside_tune_tiles(tmp_path):
     new_sha = sha(tune / "A1_tune.npz")
     config["regions"][0]["tune_data_sha256"] = new_sha
     fz["regions"][0]["tune_data_sha256"] = new_sha
+    fz["config"]["regions"][0]["tune_data_sha256"] = new_sha
     fpj = tmp_path / "frozen.json"; fpj.write_text(json.dumps(fz))
-    cfgp = tmp_path / "config.json"; cfgp.write_text(json.dumps(config))
-    ok, rep = aud.run_audit(fpj, None, tune, cfgp, mode="freeze")
+    ok, rep = aud.run_audit(fpj, None, tune, None, mode="freeze")
     assert not ok and "tune_archive_clean" in rep["failed"]
