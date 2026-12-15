@@ -1,6 +1,6 @@
-# H003 cycle 1 — T22 pré-enregistrement, arbitrages méthodologiques v2
+# H003 cycle 1 — T22, proposition v3 sur six régions
 
-**Brouillon non gelé, soumis à AURA et au directeur.** Aucun accès aux labels réservés H003, aucun score H003 calculé. Les quatre clarifications de la contre-revue Homere (#61) sont arrêtées ci-dessous pour soumission au directeur. T20 est fusionné (#56) ; T21 v2 (#57) et les quatre régions T23 (#64) sont disponibles, mais leur admissibilité confirmatoire et les auditeurs T34 restent à valider. Ne pas geler ce brouillon.
+**Brouillon du 15 décembre 2026. Gel T33 et test T30 non autorisés.** La configuration candidate est destinée au contrôle géométrique sur archives de réglage. Le choix des échelles et le dimensionnement restent soumis à contre-revue et arbitrage.
 
 ## Hypothèse et portée
 
@@ -10,9 +10,9 @@ G1 (`glm_norm_contrast`) normalise le contraste local par le bruit ; il peut am�
 
 - Au moins deux papyri distincts avec annotations d'encre alignées, chacun représenté dans réglage ET test. Deux régions test par papyrus souhaitables si faisable ; une seule région par papyrus n'est pas une preuve de généralisation. Inventorier d'abord les sources éligibles : identité papyrus/surface, licence, version, résolution physique, orientation et position des couches de surface, coordonnées 2D et repère 3D, annotation/supervision, disponibilité et coût. Ne pas confondre annotation de géométrie et étiquette d'encre. Exclure H001/H002 et leurs zones tampon ; vérifier recouvrement de volumes 3D entre surfaces, pas seulement coordonnées UV. Si impossible, exclure ou documenter NO GO confirmatoire.
 - Définir une liste et un ordre de sélection déterministes par métadonnées/géométrie, intégrité de l'acquisition et couverture de **supervision seulement** ; aucun filtrage par présence/proportion d'encre du test, ni inspection visuelle de ses cartes/labels. Autoriser contrôle global de supervision non classante seulement si mask supervision est indépendant des classes ; si supervision encode l'encre, ne pas l'utiliser pour choisir. Aucun score ni prévalence des nouveaux tests avant autorisation distincte d'évaluation. Prévalences de réglage accessibles ; H002 historique connu. Pas d'appariement basé sur labels test. Exposer après évaluation les écarts de prévalence, sans modifier les seuils ni les régions.
-- Tuiles de 128×128, régions avec splits explicitement déclarés (tune_rects_yxyx/test_rects_yxyx) ou split spatial en bandes fixé avant accès aux classes. G1 rayon max 24 px pour la grille proposée ; gap >= 40 px selon convention moteur et distance réelle entre supports réglage/test >= 2×24 px ; documenter marge dans le repère d'origine et aux bords de fenêtres, vérifier les champs réceptifs réels. Pas de tuiles partagées, ni régions test sans papyrus de réglage correspondant. Les couches [30,35) et [24,41) supposent volumes 65 plans compatibles, même centrage/orientation et échelle physique comparable ; si non, ne pas appliquer aveuglément les indices, amendement avant gel.
-- Manifeste immuable : source exacte, coordonnées, forme, dtype, SHA256 archive/volume/labels/supervision, split, licence, méthode d'alignement et contrôle chunks ; archive réglage accessible, test contrôlé par Antigravity. Aucune donnée brute dans Git. Le moteur T20 charge actuellement un NPZ complet en mémoire et masque les labels non réglage ; distinction explicite : pas de lecture analytique ou consultation des labels réservés par les agents, vérifier invariance du gel à mutations de ces labels. Préférer archive réglage masquée et garde d'accès au test ; ne pas substituer une archive masquée à l'archive originale sous le même hash. Si contraintes d'accès rendent l'exécution irréalisable, ne pas prétendre à un cloisonnement physique. Revue Adam obligatoire.
-- Plan de taille : réserver géométriquement la capacité selon T21 corrigé, recalibrer sur réglage seulement (proxy de variance appariée, prévalence, scénarios de dépendance 128/256 px et hétérogénéité). Aucune adaptation à un score ou label test. Rapporter blocs supervisés attendus, effectifs par région/papyrus, surface totale, RAM/durée estimées et contraintes. Minimum de deux blocs par région à chaque taille est un garde technique, PAS une preuve de puissance. Objectif 80 % pour détecter +0,02 par borne basse IC95>0 vs B1 ; ne pas présenter la règle de poursuite conjointe comme ayant 80 % de puissance. Le scénario provisoire de la revue #57 à prévalence historique test, P=2 et rho=0/0,3/0,6 donne 190/352/758 blocs 128 px par papyrus (380/704/1516 au total, allocation égale, `scripts/t21_power.py` à `112df0a`, SE128 = 0,015532, arrondi supérieur par papyrus), hypothèses fortes, **pas une cible finale ni un ordre d'acquérir ces tailles**. Attendre T21 corrigé ; si impossible avec ressources ou second papyrus absent, NO GO confirmatoire. Pilote distinct descriptif seulement après accord et protocole séparé.
+- Tuiles de 128×128, régions avec splits explicitement déclarés (tune_rects_yxyx/test_rects_yxyx) ou split spatial en bandes fixé avant accès aux classes. G1 rayon max 24 px pour la grille proposée ; gap >= 40 px selon convention moteur et distance réelle entre supports réglage/test >= 2×24 px ; documenter marge dans le repère d'origine et aux bords de fenêtres, vérifier les champs réceptifs réels. Pas de tuiles partagées, ni régions test sans papyrus de réglage correspondant. La configuration candidate fixe le gap à 256 px. Vérifier le pas axial, le centrage et l’orientation des 65 plans avant de ratifier les couches [30,35) et [24,41).
+- Manifeste immuable : source exacte, coordonnées, forme, dtype, SHA256 archive/volume/labels/supervision, split, licence, méthode d'alignement et contrôle chunks ; archive réglage accessible, test contrôlé par Antigravity. Aucune donnée brute dans Git. Depuis #70 et #74, déclarer séparément les fichiers complets et de réglage avec leurs empreintes respectives. Pour check, gel et audit du gel, seules les archives de réglage sont accessibles. Refuser toute encre hors réglage avant masquage. Réserver la comparaison aux archives complètes à l’évaluation autorisée.
+- Plan de taille : réserver géométriquement la capacité selon T21 corrigé, recalibrer sur réglage seulement (proxy de variance appariée, prévalence, scénarios de dépendance 128/256 px et hétérogénéité). Aucune adaptation à un score ou label test. Rapporter blocs supervisés attendus, effectifs par région/papyrus, surface totale, RAM/durée estimées et contraintes. Minimum de deux blocs par région à chaque taille est un garde technique, PAS une preuve de puissance. Objectif 80 % pour détecter +0,02 par borne basse IC95>0 vs B1 ; ne pas présenter la règle de poursuite conjointe comme ayant 80 % de puissance. 
 
 ## Méthodes, sélection et gel
 
@@ -24,11 +24,61 @@ Proposition de grille fermée à soumettre à AURA : B1 et G1 ont chacun 2 même
 - Rapporter TP/FP/FN/TN, précision/rappel/F1/F0,5 par région/papyrus, cumulés et score primaire, AP tie-aware si scores continus, prévalences, nombre de blocs, cas dénominateur nul. Pour chaque papyrus, vérifier une supervision non vide sur test ; si après ouverture aucun pixel encre sur un papyrus, signaler limite, ne pas exclure ni substituer post hoc. Conserver la convention moteur F0,5 zéro si dénominateur nul. Absence de données = problème de validité, pas score zéro arbitraire.
 - T33 après fusion et GO directeur : check géométrie/supervision, config et manifestes figés, code propre, frozen.json et empreintes validés par revue indépendante. L'audit T33 de sélection est indépendant et utilise uniquement le réglage (recalcul des 8 candidats, seuils, scores de réglage, départages et liaison des empreintes). T34 : auditeurs validés sur synthétique avant T30 ; jamais lancer un auditeur post-test lisant les labels réservés avant l'autorisation distincte. Les tests T20 sur main incluent `test_freeze_never_reads_test_labels`, `test_evaluate_once_for_the_whole_set`, `test_evaluate_refuses_changed_data_or_split`, `test_t22_freeze_ignores_test_band_voxels` ; existence et CI vérifiées, pas de réexécution locale par ChatGPT. Faire une démonstration synthétique du lien archives réglage/complètes et du contrôle d'empreintes avant T33. Autorisation distincte du directeur pour évaluation unique, chemin de sortie protégé, journal de lancement, aucun score avant autorisation. T30 résultats bruts ; T34 AURA/GLM recalcul indépendant ; T36 ChatGPT conformité et verdict. Aucun rerun pour améliorer résultats. Incident = STOP et rapport, arbitrage explicite avant toute reprise. Toutes sorties sous experiments/H003-cycle1/results/ avec commandes, hashes, versions et limites ; aucun fichier test brut.
 
-## État réel au 14 décembre 2026, avant gel
+## Périmètre et arbitrages proposés le 15 décembre
 
-- T23 #64 (tête 5463133 au contrôle) : 4 régions 2048×3072 sur PHercParis4 et PHerc1667, 256 tuiles test nominales (128/papyrus), 3 755 195 pixels supervisés annoncés, gap 256. P4-R1 réacquise, coordonnées du manifeste révisé [10368,19072] ; ne pas reprendre les coordonnées H001 du corps initial. Adam valide manifestes, hashes sur VM et séparation ; vérifier H001 ET H002 dans la liste des fenêtres révélées et normaliser les repères. Les stats d'alignement doivent être calculées strictement sur les tuiles de réglage.
-- Résolution annoncée 7,91 vs 2,399 µm et polarité différente sur réglage : un même sigma et les mêmes indices de couche n'ont pas nécessairement le même sens physique. Avant config finale, documenter pas axial/UV, centrage/orientation et décider explicitement soit d'une harmonisation physique préspécifiée, soit d'un test de transfert natif multi-résolution (avec limite d'interprétation, sans prétendre isoler l'effet de la normalisation). Ne rien adapter au test.
-- T21 v2 #57 : ancrage historique 0,100381 corrigé, scénarios conditionnels et sensibilité 256 disponibles. Avec 256 blocs nominaux équilibrés et variance proxy H002, MDE80 ≈0,0243/0,0331/0,0487 pour rho=0/0,3/0,6 ; puissance CI-seul ≈63/39/21 %. Ces valeurs ne sont pas des mesures de H003. Recalibrage sur réglage et comptage des blocs supervisés aux deux échelles avant décision ; cible 80 % à +0,02 non démontrée. Extension aveugle si nécessaire et faisable, sinon NO GO confirmatoire ou pilote descriptif distinct expressément autorisé. Aucun abaissement opportuniste de la cible.
-- T20 #56 fusionné, CI main verte ; vérifier chaîne de gel réelle : le hash NPZ réglage masqué et celui du NPZ complet sont distincts et le moteur exige l'empreinte gelée à l'évaluation. Ne jamais substituer l'un à l'autre ; Claude/Antigravity doivent fournir un contrat testé sur synthétique (ou procédure explicitant le périmètre du masquage logiciel, accès protégé, preuve indépendante réglage seul). Recalcul indépendant T33 sans lecture analytique du test.
-- T34 #66 est fusionnée mais ses cinq anomalies Codex persistent dans le code intégré ; correctif depuis main et contre-revue avant certification. #59 est encore ouverte, son schéma doit être vérifié contre les vraies sorties T20. Ne pas utiliser ces auditeurs post-test comme autorisation d'ouvrir les labels.
-- AURA : contre-revue du delta de ce protocole ; directeur : choix de design, admissibilité des données, fusion, GO gel puis GO test distinct. La config template reste volontairement non exécutable (regions vide) jusqu'à résolution des points ci-dessus. Aucune donnée H003 brute lue, aucun gel et aucun score H003 dans cette PR.
+- T23 #64 fusionnée à partir de `28fef3e`. Le [gabarit renseigné](config.template.json) conserve les huit candidats et reprend les six régions du contrôle Antigravity sur #61. Les douze SHA déclarés, les repères, origines et papyri concordent avec [le rapport T23](regions/verification_report.json). Contrôle documentaire uniquement. Les archives elles-mêmes restent chez l’opérateur. Les six empreintes de réglage correspondent aussi aux comptages appariés.
+- Trois régions par papyrus, 1 536 tuiles de réglage et 384 tuiles de test nominales. Le contrôle de géométrie rapporté sur #61 dénombre 192 tuiles supervisées sur Paris 4 et 172 sur 1667, soit 364 pour 5 555 270 pixels. Compter également les blocs supervisés à 256 px. Ne pas assimiler ces nombres à des observations indépendantes.
+- **Proposition de transfert aux résolutions natives.** La question porte sur le gain d’une recette commune dans les conditions des deux acquisitions disponibles. À 7,91 et 2,399 µm/px, σ = 6 px correspond nominalement à 47,5 et 14,4 µm si le pas UV égale le pas annoncé. Impossible d’attribuer un écart entre papyri à la seule normalisation. Rapporter séparément les deux effets, leurs signes et les polarités de réglage. L’interpolation du scan grossier sur la grille fine ne restitue pas les fréquences absentes. Une harmonisation physique comme proposée par Homere exigerait une autre grille, une convention axiale et un nouveau contrôle des supports, séparations et comptages. Si le directeur retient cette option, suspendre cette configuration et amender avant tout gel.
+- **Planification prudente.** Conserver la prévalence historique H002 ≈ 0,10 comme scénario défavorable de référence, sans en faire une borne garantie. Présenter séparément la projection empirique issue du réglage H003. Aucune prévalence du test H003 à T33. La mesurer uniquement après ouverture autorisée à T30. L’analyse #57 à quatre régions doit être actualisée pour les six régions. Ne pas cumuler une correction AR(1) et une variance par blocs sans justification.
+- **T34.** #69 a traité les cinq anomalies de #66. Le [signalement sur #75](https://github.com/Tommy1er/herculaneum/pull/75#discussion_r4915939341) concerne un contrôle distinct. Sur synthétique, injecter de l’encre hors réglage avec empreintes mises en cohérence, exiger le rejet avant masquage et vérifier le cas propre en l’absence physique des fichiers complets.
+
+## Vérification indépendante du dimensionnement sur réglage seul
+
+Source [comptages T23](regions/tune_paired_counts.json), blob Git `886c171e810b283ae1f74ca19e7951e2dd64449b`. Les prédictions sont déjà sélectionnées sur le réglage. La variance est conditionnelle à ces choix. Pour chaque région, rééchantillonner conjointement G1 et B1 avec remise, puis sommer les comptes par papyrus avant calcul des scores. Projection indicative de l’erreur standard par √(1536/384) = 2 sous hypothèse de blocs comparables et variance inversement proportionnelle à leur nombre. Cette approximation ignore les différences de couverture et de prévalence entre bandes. Aucun résultat de test n’intervient.
+
+| Bloc | Erreur standard sur réglage | Gain détectable à 80 % projeté, IC primaire seul |
+| --- | ---: | ---: |
+| 128 px | 0,004575 | 0,02564 |
+| 256 px | 0,006031 | 0,03380 |
+
+Les projections dépassent +0,02 aux deux tailles. L’export T23 donne 0,0257 et 0,0328 avec 2 000 tirages par indices. Le contrôle ci-dessous emploie 10 000 tirages multinomiaux. Les deux calculs conduisent à la même réserve sur la puissance. Avant T33, chiffrer une extension aveugle avec T21 ou soumettre un pilote descriptif distinct au directeur. Aucun changement du seuil pratique.
+
+Reproduction depuis la racine avec Python 3.12 et NumPy 2.3.5 sur le contenu JSON de T23.
+
+```bash
+cd experiments/H003-cycle1/regions
+python - <<'PY'
+import json
+from statistics import NormalDist
+import numpy as np
+
+with open("tune_paired_counts.json") as f:
+    d = json.load(f)
+assert d["test_labels_accessed"] is False
+assert d["columns"] == ["tp", "fp", "fn", "tn"]
+rng = np.random.default_rng(20261215)
+for k in (1, 2):
+    totals = {}
+    for name, r in sorted(d["regions"].items()):
+        assert r["tiles_yxyx"] == [[y, x, y+128, x+128]
+            for y in range(0, 2048, 128) for x in range(0, 2048, 128)]
+        v = np.stack([r["counts"][m] for m in ("glm_norm_contrast", "B1")], axis=1)
+        assert (v[:,0].sum(1) == v[:,1].sum(1)).all()
+        assert (v[:,0,0]+v[:,0,2] == v[:,1,0]+v[:,1,2]).all()
+        blocks = v.reshape(16//k,k,16//k,k,2,4).sum((1,3)).reshape(-1,8)
+        n = len(blocks)
+        w = rng.multinomial(n, np.full(n, 1/n), size=10000)
+        p = r["papyrus_id"]
+        totals[p] = totals.get(p, 0) + (w @ blocks).reshape(-1,2,4)
+    deltas = []
+    for t in totals.values():
+        tp, fp, fn, tn = t.transpose(2,0,1)
+        den = 5*tp + 4*fp + fn
+        assert (den > 0).all()
+        g, b = (5*tp/den).T
+        deltas.append(g-b)
+    se = np.mean(deltas, axis=0).std(ddof=1)
+    mde = (NormalDist().inv_cdf(.975)+NormalDist().inv_cdf(.8))*2*se
+    print(128*k, round(se, 6), round(mde, 5))
+PY
+```
