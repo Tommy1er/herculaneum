@@ -1,0 +1,106 @@
+{
+  "task": "T35",
+  "purpose": "CPU feasibility benchmark of F1 on TUNING-ONLY pixels of uncontaminated PHerc. 1667",
+  "git_commit": "c202dccbbcf7e62b91687a6d4c74fde30bd266d9",
+  "test_labels_accessed": false,
+  "ink_px_outside_tune_tiles": 0,
+  "model": {
+    "repo": "scrollprize/timesformer_GP_scroll1",
+    "hf_revision": "61b81d31ddb93c89a2b3b00c66769d18bd96ccb2",
+    "license": "MIT",
+    "weights_file": "model.safetensors",
+    "weights_sha256": "490a98f9491e1180274ed3a0c0a9c611d73a0109c0e0c0fbba1097562a972488",
+    "trained_on": "PHerc. Paris 4 (Scroll 1)",
+    "contamination_on_PHerc1667": "NONE (unseen scroll)",
+    "layers_used": [
+      19,
+      45
+    ],
+    "preprocessing": "uint8 / 255.0, non-overlapping 64x64 patches, bilinear 16x upsample",
+    "native_resolution_mismatch_note": "Model trained on 7.91 um (Scroll 1); P1667-R1 is 2.399 um (~3.3x finer native voxel size)"
+  },
+  "data": {
+    "region_id": "P1667-R1",
+    "papyrus_id": "PHerc1667",
+    "archive": "data/h003/P1667-R1_tune_only.npz",
+    "tune_only_npz_sha256": "53eb337f08540ba234b5e70fc02ad9f8bfed8952637285c7e9271e12fa755442",
+    "subwindow_local_yxyx": [
+      0,
+      0,
+      1024,
+      1024
+    ],
+    "n_pixels": 1048576,
+    "supervised_px": 1048576,
+    "cal_half_sup_px": 524288,
+    "val_half_sup_px": 524288,
+    "val_half_prevalence": 0.20244
+  },
+  "probability_map": {
+    "shape": [
+      1024,
+      1024
+    ],
+    "dtype": "float32",
+    "sha256": "de557963ca36c782085aceba537edb75de0ad7e656d71351b656159770c4f4e2",
+    "min": 0.133623,
+    "max": 0.930381,
+    "mean": 0.503116
+  },
+  "resources": {
+    "device": "cpu",
+    "cpu_count": 2,
+    "n_patches_64x64": 256,
+    "batch_size": 16,
+    "inference_seconds": 111.07,
+    "ms_per_patch": 433.9,
+    "projected_minutes_per_2048x3072_region": 11.11,
+    "peak_rss_mb": 1560.8,
+    "torch_version": "2.15.0+cpu",
+    "numpy_version": "2.5.5"
+  },
+  "tuning_comparison": {
+    "timesformer_GP_scroll1": {
+      "calibrated_threshold": 0.753844,
+      "cal_half_f05": 0.535596,
+      "val_half_metrics": {
+        "tp": 31358,
+        "fp": 83281,
+        "fn": 74779,
+        "tn": 334870,
+        "precision": 0.273537,
+        "recall": 0.295448,
+        "f1": 0.284071,
+        "f05": 0.277655,
+        "ap": 0.26853
+      },
+      "full_1024_ap": 0.440613
+    },
+    "B1_layers_24_41_pol_plus1": {
+      "calibrated_threshold": 0.378777,
+      "cal_half_f05": 0.47367,
+      "val_half_metrics": {
+        "tp": 45174,
+        "fp": 148821,
+        "fn": 60963,
+        "tn": 269330,
+        "precision": 0.232862,
+        "recall": 0.42562,
+        "f1": 0.301028,
+        "f05": 0.256054,
+        "ap": 0.236277
+      },
+      "full_1024_ap": 0.36722
+    },
+    "all_ink": {
+      "tp": 106137,
+      "fp": 418151,
+      "fn": 0,
+      "tn": 0,
+      "precision": 0.20244,
+      "recall": 1.0,
+      "f1": 0.336716,
+      "f05": 0.24086
+    }
+  }
+}
