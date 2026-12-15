@@ -570,3 +570,159 @@ def test_freeze_only_rejects_ink_outside_tune_tiles(tmp_path):
     fpj = tmp_path / "frozen.json"; fpj.write_text(json.dumps(fz))
     ok, rep = aud.run_audit(fpj, None, tune, None, mode="freeze")
     assert not ok and "region.A1.tune_archive_clean" in rep["failed"]
+
+
+# ------------------------- external candidates (T29 F1 / T32 prerequisite) ---
+
+EXT_ENGINE = pytest.mark.skipif(not hasattr(mr, "load_external_maps"),
+                                reason="external-maps engine (T29) not available on this base")
+
+
+def _external_run(tmp_path):
+    """Engine run (T29 style) with one external F1 candidate next to B1/C1/G1:
+    writes the windows, the tuning/full .npy maps and the frozen + scores JSONs.
+    Returns (data, maps_dir, frozen_path, scores_path, tune_masks)."""
+    from herculaneum.tiles import spatial_split, tiles_mask
+    data = tmp_path / "data"; data.mkdir()
+    maps_dir = tmp_path / "maps"; maps_dir.mkdir()
+    specs, tune_masks = [], {}
+    for i, (rid, pid) in enumerate([("A1", "PAP_A"), ("R3", "PAP_B")]):
+        p = data / f"{rid}.npz"; make_window(p, seed=i)
+        ink = np.load(p)["ink"]
+        tt, _ = spatial_split(ink.shape, SPLIT["tile"], test_fraction=SPLIT["test_fraction"],
+                              axis=SPLIT["axis"], gap=SPLIT["gap"])
+        tune_masks[rid] = tiles_mask(ink.shape, tt)
+        specs.append({"region_id": rid, "papyrus_id": pid, "data_file": f"{rid}.npz",
+                      "data_sha256": aud.file_sha256(p)})
+    rng = np.random.default_rng(42)
+    ext_regions = {}
+    for rid in ("A1", "R3"):
+        shape = np.load(data / f"{rid}.npz")["ink"].shape
+        tm = tune_masks[rid]
+        tune = np.full(shape, np.nan, dtype=np.float32)
+        tune[tm] = (rng.random(int(tm.sum())) * 0.9 + 0.05).astype(np.float32)
+        full = tune.copy()
+        rest = np.isnan(full)
+        full[rest] = (rng.random(int(rest.sum())) * 0.9 + 0.05).astype(np.float32)
+        tp = maps_dir / f"f1a_{rid}_tune.npy"; np.save(tp, tune)
+        fp = maps_dir / f"f1a_{rid}_full.npy"; np.save(fp, full)
+        data_sha = next(s["data_sha256"] for s in specs if s["region_id"] == rid)
+        ext_regions[rid] = {"region_data_sha256": data_sha,
+                            "tune_file": tp.name, "tune_sha256": aud.file_sha256(tp),
+                            "full_file": fp.name, "full_sha256": aud.file_sha256(fp)}
+    config = {"experiment": "T34-audit-external", "min_papyri": 2,
+              "selection": {"weighting": "papyrus"}, "threshold_percentiles": 99,
+              "split": SPLIT, "regions": specs, "grid": GRID, "uncertainty": PLAN,
+              "external_maps": {"f1_a": {"model_id": "ink-f1-a", "model_sha256": "a" * 64,
+                                         "context_radius_px": 10, "tune_full_atol": 0.0,
+                                         "regions": ext_regions}}}
+    config["grid"] = GRID + [{"method": "external", "name": "F1", "maps": ["f1_a"]}]
+    regions = mr.load_regions(config, data)
+    maps_tune = mr.load_external_maps(config, regions, maps_dir, "tune")
+    frozen = mr.freeze(regions, config, maps=maps_tune)
+    frozen_path = tmp_path / "frozen.json"; frozen_path.write_text(json.dumps(frozen))
+    maps_full = mr.load_external_maps(config, regions, maps_dir, "full")
+    scores_path = tmp_path / "scores.json"
+    mr.evaluate(regions, frozen, scores_path, maps=maps_full)
+    return data, maps_dir, frozen_path, scores_path, tune_masks
+
+
+def _redeclare(frozen, mid, rid, key, sha):
+    """Declare a new file SHA in the embedded config and refresh the manifest digest,
+    so that only the target check can fail."""
+    frozen["config"]["external_maps"][mid]["regions"][rid][key] = sha
+    frozen["external_maps_manifest_sha256"] = aud.external_manifest_digest(frozen["config"])
+
+
+@EXT_ENGINE
+def test_external_clean_run_passes(tmp_path):
+    data, maps_dir, frozen_path, scores_path, _ = _external_run(tmp_path)
+    ok, rep = aud.run_audit(frozen_path, scores_path, data, None, maps_dir=maps_dir)
+    assert ok, rep["failed"]
+    ids = {c["id"] for c in rep["checks"]}
+    assert "external.manifest_digest" in ids and "external.schema" in ids
+    assert "external.selected_known" in ids
+    assert "external.f1_a.A1.tune_file_nan_outside" in ids
+    assert "external.f1_a.A1.full_equals_tune" in ids
+
+
+@EXT_ENGINE
+def test_external_freeze_only_never_opens_full_maps(tmp_path):
+    """Freeze mode loads the tuning maps only: the full maps may even be absent."""
+    data, maps_dir, frozen_path, scores_path, _ = _external_run(tmp_path)
+    for p in maps_dir.glob("*_full.npy"):
+        p.rename(p.with_suffix(".hidden"))
+    ok, rep = aud.run_audit(frozen_path, None, data, None, mode="freeze", maps_dir=maps_dir)
+    assert ok and rep["mode"] == "freeze" and rep["certificate"] is False, rep["failed"]
+
+
+@EXT_ENGINE
+def test_external_tampered_tune_file_sha(tmp_path):
+    data, maps_dir, frozen_path, scores_path, _ = _external_run(tmp_path)
+    p = maps_dir / "f1a_A1_tune.npy"
+    a = np.load(p); a[0, 0] = 0.5; np.save(p, a)  # content changed, SHA not redeclared
+    ok, rep = aud.run_audit(frozen_path, scores_path, data, None, maps_dir=maps_dir)
+    assert not ok and "external.f1_a.A1.tune_file" in rep["failed"]
+
+
+@EXT_ENGINE
+def test_external_tune_nan_outside_tune_tiles(tmp_path):
+    """A tuning map with a finite value outside the tuning tiles (the freeze would
+    have seen a test prediction) is refused even when every SHA is redeclared."""
+    data, maps_dir, frozen_path, scores_path, tm = _external_run(tmp_path)
+    p = maps_dir / "f1a_A1_tune.npy"
+    a = np.load(p)
+    ys, xs = np.where(~tm["A1"])
+    a[ys[0], xs[0]] = 0.5
+    np.save(p, a)
+    f = json.loads(frozen_path.read_text())
+    _redeclare(f, "f1_a", "A1", "tune_sha256", aud.file_sha256(p))
+    fp = _write(tmp_path, "frozen2.json", f)
+    ok, rep = aud.run_audit(fp, scores_path, data, None, maps_dir=maps_dir)
+    assert not ok and "external.f1_a.A1.tune_file_nan_outside" in rep["failed"]
+
+
+@EXT_ENGINE
+def test_external_full_differs_from_tune_on_tune_tiles(tmp_path):
+    """A full map that disagrees with the frozen tuning map on tuning tiles means the
+    model was rerun or saw the test band: refused even with every SHA redeclared."""
+    data, maps_dir, frozen_path, scores_path, tm = _external_run(tmp_path)
+    p = maps_dir / "f1a_A1_full.npy"
+    a = np.load(p)
+    ys, xs = np.where(tm["A1"])
+    a[ys[0], xs[0]] = min(1.0, float(a[ys[0], xs[0]]) + 0.5)
+    np.save(p, a)
+    f = json.loads(frozen_path.read_text())
+    _redeclare(f, "f1_a", "A1", "full_sha256", aud.file_sha256(p))
+    fp = _write(tmp_path, "frozen2.json", f)
+    ok, rep = aud.run_audit(fp, scores_path, data, None, maps_dir=maps_dir)
+    assert not ok and "external.f1_a.A1.full_equals_tune" in rep["failed"]
+
+
+@EXT_ENGINE
+def test_external_manifest_digest_tampered(tmp_path):
+    data, maps_dir, frozen_path, scores_path, _ = _external_run(tmp_path)
+    f = json.loads(frozen_path.read_text())
+    f["external_maps_manifest_sha256"] = "0" * 64
+    fp = _write(tmp_path, "frozen2.json", f)
+    ok, rep = aud.run_audit(fp, scores_path, data, None, maps_dir=maps_dir)
+    assert not ok and "external.manifest_digest" in rep["failed"]
+
+
+@EXT_ENGINE
+def test_external_maps_dir_missing(tmp_path):
+    data, maps_dir, frozen_path, scores_path, _ = _external_run(tmp_path)
+    ok, rep = aud.run_audit(frozen_path, scores_path, data, None)
+    assert not ok and "external.maps_supplied" in rep["failed"]
+
+
+@EXT_ENGINE
+def test_external_cli(tmp_path):
+    data, maps_dir, frozen_path, scores_path, _ = _external_run(tmp_path)
+    base = [sys.executable, str(ROOT / "scripts" / "audit_multiregion.py"),
+            "--frozen", str(frozen_path), "--scores", str(scores_path),
+            "--data-dir", str(data), "--partial"]
+    without = subprocess.run(base, capture_output=True, text=True)
+    assert without.returncode == 1 and "external.maps_supplied" in without.stdout
+    with_dir = subprocess.run(base + ["--maps-dir", str(maps_dir)], capture_output=True, text=True)
+    assert with_dir.returncode == 0 and "AUDIT OK" in with_dir.stdout
