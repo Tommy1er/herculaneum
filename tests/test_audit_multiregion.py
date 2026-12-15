@@ -527,3 +527,46 @@ def test_freeze_only_tuning_archive(tmp_path):
     fpm = tmp_path / "fzm.json"; fpm.write_text(json.dumps(fzm))
     ok2, _ = aud.run_audit(fpm, None, tune, None, mode="freeze")
     assert not ok2
+
+
+def test_freeze_only_rejects_ink_outside_tune_tiles(tmp_path):
+    """T34 (Adam, P2 #75): a tuning-only archive carrying ink outside the tuning
+    tiles is refused by the engine (_check_tune_archive); the freeze-only audit
+    must refuse it too, even when every declared SHA matches."""
+    from herculaneum.tiles import spatial_split, tiles_mask
+    import hashlib
+    full = tmp_path / "full"; tune = tmp_path / "tune"; full.mkdir(); tune.mkdir()
+    def sha(p): return hashlib.sha256(p.read_bytes()).hexdigest()
+    specs = []
+    for i, (rid, pid) in enumerate([("A1", "PAP_A"), ("R3", "PAP_B")]):
+        fp = full / f"{rid}.npz"; make_window(fp, seed=i)
+        d = np.load(fp); vol, ink, sup = d["volume"], d["ink"], d["supervision"]
+        tt, _ = spatial_split(ink.shape, SPLIT["tile"], test_fraction=SPLIT["test_fraction"],
+                              axis=SPLIT["axis"], gap=SPLIT["gap"])
+        tm = tiles_mask(ink.shape, tt)
+        tp = tune / f"{rid}_tune.npz"; np.savez_compressed(tp, volume=vol, ink=ink & tm, supervision=sup)
+        specs.append({"region_id": rid, "papyrus_id": pid, "data_file": f"{rid}.npz",
+                      "data_sha256": sha(fp), "tune_data_file": f"{rid}_tune.npz",
+                      "tune_data_sha256": sha(tp)})
+    config = {"experiment": "archsep", "min_papyri": 2, "selection": {"weighting": "papyrus"},
+              "threshold_percentiles": 99, "split": SPLIT, "regions": specs, "grid": GRID,
+              "uncertainty": PLAN}
+    reg = mr.load_regions(config, tune, archive="tune"); fz = mr.freeze(reg, config)
+    # contaminate A1's tuning-only archive with held-out ink OUTSIDE the tuning tiles,
+    # then redeclare its SHA everywhere (config + frozen) so only the clean check can fail
+    bad = np.load(tune / "A1_tune.npz")
+    vol, ink_b, sup = bad["volume"], bad["ink"].copy(), bad["supervision"]
+    tt, _ = spatial_split(ink_b.shape, SPLIT["tile"], test_fraction=SPLIT["test_fraction"],
+                          axis=SPLIT["axis"], gap=SPLIT["gap"])
+    tm = tiles_mask(ink_b.shape, tt)
+    outside = ~tm
+    ys, xs = np.where(outside & sup)
+    ink_b[ys[0], xs[0]] = True
+    np.savez_compressed(tune / "A1_tune.npz", volume=vol, ink=ink_b, supervision=sup)
+    new_sha = sha(tune / "A1_tune.npz")
+    config["regions"][0]["tune_data_sha256"] = new_sha
+    fz["regions"][0]["tune_data_sha256"] = new_sha
+    fpj = tmp_path / "frozen.json"; fpj.write_text(json.dumps(fz))
+    cfgp = tmp_path / "config.json"; cfgp.write_text(json.dumps(config))
+    ok, rep = aud.run_audit(fpj, None, tune, cfgp, mode="freeze")
+    assert not ok and "tune_archive_clean" in rep["failed"]
