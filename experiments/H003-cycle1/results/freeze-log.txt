@@ -1,0 +1,136 @@
+# Exact commands executed on clean commit 8633ae0daecf27eb8ceba98db62dda4a695b7696 (code_dirty_at_freeze: false)
+# Interpreter: .venv/bin/python (Python 3.12.16, numpy 2.5.5, scipy 1.18.1)
+#
+# Command 1 (check — tune-only archives, zero test labels accessed):
+#   .venv/bin/python scripts/run_multiregion.py check \
+#     --config experiments/H003-cycle1/config.json \
+#     --data-dir data
+#
+# Command 2 (freeze — tune-only archives, zero test labels accessed):
+#   .venv/bin/python scripts/run_multiregion.py freeze \
+#     --config experiments/H003-cycle1/config.json \
+#     --data-dir data \
+#     --out experiments/H003-cycle1/results/frozen.json
+
+=== CHECK ===
+{
+  "experiment": "H003-cycle1",
+  "papyri": [
+    "PHerc1667",
+    "PHercParis4"
+  ],
+  "papyrus_coverage": {
+    "PHercParis4": {
+      "tune_tiles": 768,
+      "test_tiles": 192,
+      "tune_supervised_px": 12359040,
+      "test_supervised_px": 3028720
+    },
+    "PHerc1667": {
+      "tune_tiles": 768,
+      "test_tiles": 192,
+      "tune_supervised_px": 11507701,
+      "test_supervised_px": 2526550
+    }
+  },
+  "candidates": 8,
+  "max_context_radius_px": 24.0,
+  "regions": [
+    {
+      "region_id": "P4-R1",
+      "papyrus_id": "PHercParis4",
+      "data_sha256": "4dbe534536a6bcf4480c5a8fccb7ecf299986db731bbacd156f4b452846f452f",
+      "shape": [
+        2048,
+        3072
+      ],
+      "tune_tiles": 256,
+      "test_tiles": 64,
+      "test_tiles_supervised": 64,
+      "tune_supervised_px": 4128400,
+      "tune_ink_px": 1087350,
+      "test_supervised_px": 986928
+    },
+    {
+      "region_id": "P4-R2",
+      "papyrus_id": "PHercParis4",
+      "data_sha256": "576a66d09a14b6aacbf29da32be5540b850e8595e561b725f7d376d3e3cd0f34",
+      "shape": [
+        2048,
+        3072
+      ],
+      "tune_tiles": 256,
+      "test_tiles": 64,
+      "test_tiles_supervised": 64,
+      "tune_supervised_px": 4194304,
+      "tune_ink_px": 985812,
+      "test_supervised_px": 1048576
+    },
+    {
+      "region_id": "P4-R3",
+      "papyrus_id": "PHercParis4",
+      "data_sha256": "c15465f13427adbf5ce7e67f747e11b36c1f59fd7ef14d06ba9b479d337bca0d",
+      "shape": [
+        2048,
+        3072
+      ],
+      "tune_tiles": 256,
+      "test_tiles": 64,
+      "test_tiles_supervised": 64,
+      "tune_supervised_px": 4036336,
+      "tune_ink_px": 1231616,
+      "test_supervised_px": 993216
+    },
+    {
+      "region_id": "P1667-R1",
+      "papyrus_id": "PHerc1667",
+      "data_sha256": "53eb337f08540ba234b5e70fc02ad9f8bfed8952637285c7e9271e12fa755442",
+      "shape": [
+        2048,
+        3072
+      ],
+      "tune_tiles": 256,
+      "test_tiles": 64,
+      "test_tiles_supervised": 64,
+      "tune_supervised_px": 4173150,
+      "tune_ink_px": 936225,
+      "test_supervised_px": 1021545
+    },
+    {
+      "region_id": "P1667-R2",
+      "papyrus_id": "PHerc1667",
+      "data_sha256": "7e2852bba1f2db778e831112dd9bd861ed4cdc3e67efb9b1bc22d99fa97f1a59",
+      "shape": [
+        2048,
+        3072
+      ],
+      "tune_tiles": 256,
+      "test_tiles": 64,
+      "test_tiles_supervised": 52,
+      "tune_supervised_px": 3913266,
+      "tune_ink_px": 1256615,
+      "test_supervised_px": 698146
+    },
+    {
+      "region_id": "P1667-R3",
+      "papyrus_id": "PHerc1667",
+      "data_sha256": "64094db36179ae3c9e8a12fa81ee1166062c22cc5ea0d8f032926ae5db764b36",
+      "shape": [
+        2048,
+        3072
+      ],
+      "tune_tiles": 256,
+      "test_tiles": 64,
+      "test_tiles_supervised": 56,
+      "tune_supervised_px": 3421285,
+      "tune_ink_px": 1063249,
+      "test_supervised_px": 806859
+    }
+  ],
+  "geometry_notes": [],
+  "warnings": []
+}
+=== FREEZE ===
+B1                 layers=[24, 41] params={'polarity': 1} threshold=0.23714 tune F0.5 (papyrus)=0.3304
+glm_norm_contrast  layers=[30, 35] params={'sigma_background': 6, 'sigma_noise': 2, 'z_scale': 8, 'std_floor': 0.0001, 'polarity': -1} threshold=0 tune F0.5 (papyrus)=0.3055
+frozen selection written to experiments/H003-cycle1/results/frozen.json; commit it before `evaluate`.

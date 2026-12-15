@@ -1,0 +1,100 @@
+[
+ {
+  "blk": 128,
+  "rho": 0.0,
+  "P": 1,
+  "n_per_papyrus": 379,
+  "n_total": 379,
+  "Mpx_total": 6.2
+ },
+ {
+  "blk": 128,
+  "rho": 0.0,
+  "P": 2,
+  "n_per_papyrus": 190,
+  "n_total": 379,
+  "Mpx_total": 6.2
+ },
+ {
+  "blk": 128,
+  "rho": 0.3,
+  "P": 1,
+  "n_per_papyrus": 704,
+  "n_total": 704,
+  "Mpx_total": 11.5
+ },
+ {
+  "blk": 128,
+  "rho": 0.3,
+  "P": 2,
+  "n_per_papyrus": 352,
+  "n_total": 704,
+  "Mpx_total": 11.5
+ },
+ {
+  "blk": 128,
+  "rho": 0.6,
+  "P": 1,
+  "n_per_papyrus": 1515,
+  "n_total": 1515,
+  "Mpx_total": 24.8
+ },
+ {
+  "blk": 128,
+  "rho": 0.6,
+  "P": 2,
+  "n_per_papyrus": 758,
+  "n_total": 1515,
+  "Mpx_total": 24.8
+ },
+ {
+  "blk": 256,
+  "rho": 0.0,
+  "P": 1,
+  "n_per_papyrus": 140,
+  "n_total": 140,
+  "Mpx_total": 9.1
+ },
+ {
+  "blk": 256,
+  "rho": 0.0,
+  "P": 2,
+  "n_per_papyrus": 70,
+  "n_total": 140,
+  "Mpx_total": 9.1
+ },
+ {
+  "blk": 256,
+  "rho": 0.3,
+  "P": 1,
+  "n_per_papyrus": 259,
+  "n_total": 259,
+  "Mpx_total": 16.9
+ },
+ {
+  "blk": 256,
+  "rho": 0.3,
+  "P": 2,
+  "n_per_papyrus": 130,
+  "n_total": 259,
+  "Mpx_total": 16.9
+ },
+ {
+  "blk": 256,
+  "rho": 0.6,
+  "P": 1,
+  "n_per_papyrus": 557,
+  "n_total": 557,
+  "Mpx_total": 36.5
+ },
+ {
+  "blk": 256,
+  "rho": 0.6,
+  "P": 2,
+  "n_per_papyrus": 279,
+  "n_total": 557,
+  "Mpx_total": 36.5
+ }
+]
+JOINT_POWER: non estimee (scenarios correles tout-encre requis) ; a effet 0.02, P(primaire bas>0)~0.5
+ESTIMAND: papyri fixes -> IC conditionnel ; population -> + tau^2/P (IC distinct). Pas de sous-couverture declaree du seul fait d'effets heterogenes.

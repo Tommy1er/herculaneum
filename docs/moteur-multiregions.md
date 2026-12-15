@@ -66,6 +66,19 @@ Points du contrat qui ne demandent pas de changement du moteur : B1 sans divisio
 
 Point à trancher par T22 : le contrat demande `gap >= 40` et une distance entre supports réglage/test `>= 2 × 24 px`. En découpage en bandes, le moteur vérifie `gap >= rayon` (24 px, suffisant pour que le gel ne lise pas la bande de test) ; un `gap` de 40 px est accepté mais vaut moins que 2 × 24 = 48 px. Si la règle 2 × rayon doit aussi s'appliquer aux bandes, il faut `gap >= 48` dans la config (ou une option du moteur, à demander).
 
+## Archives « réglage seul » (T23, #64)
+
+T23 livre pour chaque région deux archives : l'archive complète (`data_file`, `data_sha256`) et une archive réglage seul (`*_tune_only.npz`) où l'encre est mise à zéro hors des tuiles de réglage. Le gel doit lire la seconde, l'évaluation la première ; jusqu'ici le moteur gelait et évaluait la même archive (même empreinte exigée), ce qui rendait ce schéma impossible.
+
+Les régions peuvent maintenant déclarer `tune_data_file` et `tune_data_sha256` (les deux ou aucun, et pour toutes les régions ou aucune ; fichier et empreinte distincts de l'archive complète et des autres régions). Dans ce cas :
+
+- `freeze` refuse les archives complètes et exige les archives réglage seul (`load_regions(config, dossier, "tune")`) ; il refuse une archive réglage seul qui porte de l'encre hors des tuiles de réglage (autre découpage, ou mauvais fichier) ;
+- `frozen.json` enregistre pour chaque région les deux empreintes, après avoir vérifié que l'archive chargée est bien celle que déclare la config, (`data_sha256` de l'archive complète, `tune_data_sha256`) et `archive_at_freeze` ;
+- `evaluate` lit les archives complètes **et** les archives réglage seul gelées, et refuse si le volume ou la supervision diffèrent, ou si l'encre diffère sur les tuiles de réglage : l'archive complète doit être l'archive gelée plus les seules étiquettes test ;
+- la CLI charge l'archive qu'il faut à chaque étape, sans option nouvelle.
+
+Sans ces clés, rien ne change (masquage logiciel sur l'archive complète). Un test vérifie que la sélection et les scores sont identiques dans les deux modes sur données synthétiques.
+
 ## Ordre d'exécution (inchangé)
 
 `check` (aucune étiquette de test lue) → `freeze` → **commit de `frozen.json`** → autorisation distincte du directeur → `evaluate` (une fois) → `uncertainty` → audit indépendant (T34, sans importer ce module).
