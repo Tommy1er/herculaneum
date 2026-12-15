@@ -38,3 +38,9 @@ jobs:
           cp t66/scripts/audit_multiregion.py t56/scripts/
           cp t66/tests/test_audit_multiregion.py t56/tests/
           cd t56 && PYTHONPATH=src python -m pytest tests/test_audit_multiregion.py -q -p no:cacheprovider 2>&1 | tail -30
+      - uses: actions/checkout@v4
+        with: { repository: Tommy1er/herculaneum, ref: 17ed3438c2c86841f3dd8da3ad0f5aac057645f1, path: t75 }
+      - name: T34 (#75) auditeur freeze-only archives separees
+        continue-on-error: true
+        run: |
+          cd t75 && PYTHONPATH=src python -m pytest tests/test_audit_multiregion.py -q -p no:cacheprovider 2>&1 | tail -20
