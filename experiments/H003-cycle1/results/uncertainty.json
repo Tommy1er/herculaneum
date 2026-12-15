@@ -1,0 +1,335 @@
+{
+  "experiment": "H003-cycle1",
+  "engine": "multiregion",
+  "frozen_commit": "8633ae0daecf27eb8ceba98db62dda4a695b7696",
+  "frozen_sha256": "e102bb3ff20a8238c247a5096420f652e6f3192a5ff370634deb272008dca22c",
+  "code_commit_at_uncertainty": "529a6ea47a7f258f2824965e1886197dc4484067",
+  "code_dirty_at_uncertainty": false,
+  "plan": {
+    "seed": 20261215,
+    "n_resamples": 10000,
+    "block_tiles": [
+      1,
+      2
+    ],
+    "weighting": "papyrus",
+    "primary": [
+      "glm_norm_contrast",
+      "B1"
+    ],
+    "secondary": [
+      [
+        "glm_norm_contrast",
+        "all_ink"
+      ],
+      [
+        "B1",
+        "all_ink"
+      ]
+    ]
+  },
+  "weighting": "papyrus",
+  "scope": "descriptive, conditional on these regions, papyri and block definition; blocks resampled within each region; says nothing about other papyri or scrolls",
+  "analyses": [
+    {
+      "role": "primary",
+      "candidate": "glm_norm_contrast",
+      "reference": "B1",
+      "block_tiles": 1,
+      "n_blocks_total": 364,
+      "delta_f05": -0.06150657340740068,
+      "percentile_95": [
+        -0.08253963440889672,
+        -0.04030829952427047
+      ],
+      "n_blocks": {
+        "P4-R1": 64,
+        "P4-R2": 64,
+        "P4-R3": 64,
+        "P1667-R1": 64,
+        "P1667-R2": 52,
+        "P1667-R3": 56
+      },
+      "n_resamples": 10000,
+      "seed": 20261215,
+      "weighting": "papyrus",
+      "by_region": {
+        "P4-R1": {
+          "delta_f05": -0.06911290121626945,
+          "n_blocks": 64
+        },
+        "P4-R2": {
+          "delta_f05": -0.07265859947779485,
+          "n_blocks": 64
+        },
+        "P4-R3": {
+          "delta_f05": -0.0662433796378891,
+          "n_blocks": 64
+        },
+        "P1667-R1": {
+          "delta_f05": -0.0518987214675779,
+          "n_blocks": 64
+        },
+        "P1667-R2": {
+          "delta_f05": 0.01623272032144829,
+          "n_blocks": 52
+        },
+        "P1667-R3": {
+          "delta_f05": -0.08034227628971352,
+          "n_blocks": 56
+        }
+      },
+      "reading": "interval below zero"
+    },
+    {
+      "role": "secondary",
+      "candidate": "glm_norm_contrast",
+      "reference": "all_ink",
+      "block_tiles": 1,
+      "n_blocks_total": 364,
+      "delta_f05": -0.01895038052346365,
+      "percentile_95": [
+        -0.02491553090311545,
+        -0.013577583825058642
+      ],
+      "n_blocks": {
+        "P4-R1": 64,
+        "P4-R2": 64,
+        "P4-R3": 64,
+        "P1667-R1": 64,
+        "P1667-R2": 52,
+        "P1667-R3": 56
+      },
+      "n_resamples": 10000,
+      "seed": 20261215,
+      "weighting": "papyrus",
+      "by_region": {
+        "P4-R1": {
+          "delta_f05": -0.022330440331728263,
+          "n_blocks": 64
+        },
+        "P4-R2": {
+          "delta_f05": -0.008409871965218169,
+          "n_blocks": 64
+        },
+        "P4-R3": {
+          "delta_f05": -0.007943025823131028,
+          "n_blocks": 64
+        },
+        "P1667-R1": {
+          "delta_f05": -0.037503512737999234,
+          "n_blocks": 64
+        },
+        "P1667-R2": {
+          "delta_f05": -0.033481422509579695,
+          "n_blocks": 52
+        },
+        "P1667-R3": {
+          "delta_f05": -0.011617623608743577,
+          "n_blocks": 56
+        }
+      },
+      "reading": "interval below zero"
+    },
+    {
+      "role": "secondary",
+      "candidate": "B1",
+      "reference": "all_ink",
+      "block_tiles": 1,
+      "n_blocks_total": 364,
+      "delta_f05": 0.04255619288393703,
+      "percentile_95": [
+        0.023584876831162126,
+        0.061442853339368095
+      ],
+      "n_blocks": {
+        "P4-R1": 64,
+        "P4-R2": 64,
+        "P4-R3": 64,
+        "P1667-R1": 64,
+        "P1667-R2": 52,
+        "P1667-R3": 56
+      },
+      "n_resamples": 10000,
+      "seed": 20261215,
+      "weighting": "papyrus",
+      "by_region": {
+        "P4-R1": {
+          "delta_f05": 0.04678246088454119,
+          "n_blocks": 64
+        },
+        "P4-R2": {
+          "delta_f05": 0.06424872751257668,
+          "n_blocks": 64
+        },
+        "P4-R3": {
+          "delta_f05": 0.058300353814758066,
+          "n_blocks": 64
+        },
+        "P1667-R1": {
+          "delta_f05": 0.014395208729578668,
+          "n_blocks": 64
+        },
+        "P1667-R2": {
+          "delta_f05": -0.049714142831027985,
+          "n_blocks": 52
+        },
+        "P1667-R3": {
+          "delta_f05": 0.06872465268096994,
+          "n_blocks": 56
+        }
+      },
+      "reading": "interval above zero"
+    },
+    {
+      "role": "primary",
+      "candidate": "glm_norm_contrast",
+      "reference": "B1",
+      "block_tiles": 2,
+      "n_blocks_total": 92,
+      "delta_f05": -0.06150657340740068,
+      "percentile_95": [
+        -0.09298107205175576,
+        -0.029678724206990074
+      ],
+      "n_blocks": {
+        "P4-R1": 16,
+        "P4-R2": 16,
+        "P4-R3": 16,
+        "P1667-R1": 16,
+        "P1667-R2": 14,
+        "P1667-R3": 14
+      },
+      "n_resamples": 10000,
+      "seed": 20261215,
+      "weighting": "papyrus",
+      "by_region": {
+        "P4-R1": {
+          "delta_f05": -0.06911290121626945,
+          "n_blocks": 16
+        },
+        "P4-R2": {
+          "delta_f05": -0.07265859947779485,
+          "n_blocks": 16
+        },
+        "P4-R3": {
+          "delta_f05": -0.0662433796378891,
+          "n_blocks": 16
+        },
+        "P1667-R1": {
+          "delta_f05": -0.0518987214675779,
+          "n_blocks": 16
+        },
+        "P1667-R2": {
+          "delta_f05": 0.01623272032144829,
+          "n_blocks": 14
+        },
+        "P1667-R3": {
+          "delta_f05": -0.08034227628971352,
+          "n_blocks": 14
+        }
+      },
+      "reading": "interval below zero"
+    },
+    {
+      "role": "secondary",
+      "candidate": "glm_norm_contrast",
+      "reference": "all_ink",
+      "block_tiles": 2,
+      "n_blocks_total": 92,
+      "delta_f05": -0.01895038052346365,
+      "percentile_95": [
+        -0.02923486720156168,
+        -0.01034708141325087
+      ],
+      "n_blocks": {
+        "P4-R1": 16,
+        "P4-R2": 16,
+        "P4-R3": 16,
+        "P1667-R1": 16,
+        "P1667-R2": 14,
+        "P1667-R3": 14
+      },
+      "n_resamples": 10000,
+      "seed": 20261215,
+      "weighting": "papyrus",
+      "by_region": {
+        "P4-R1": {
+          "delta_f05": -0.022330440331728263,
+          "n_blocks": 16
+        },
+        "P4-R2": {
+          "delta_f05": -0.008409871965218169,
+          "n_blocks": 16
+        },
+        "P4-R3": {
+          "delta_f05": -0.007943025823131028,
+          "n_blocks": 16
+        },
+        "P1667-R1": {
+          "delta_f05": -0.037503512737999234,
+          "n_blocks": 16
+        },
+        "P1667-R2": {
+          "delta_f05": -0.033481422509579695,
+          "n_blocks": 14
+        },
+        "P1667-R3": {
+          "delta_f05": -0.011617623608743577,
+          "n_blocks": 14
+        }
+      },
+      "reading": "interval below zero"
+    },
+    {
+      "role": "secondary",
+      "candidate": "B1",
+      "reference": "all_ink",
+      "block_tiles": 2,
+      "n_blocks_total": 92,
+      "delta_f05": 0.04255619288393703,
+      "percentile_95": [
+        0.014165619957195227,
+        0.06974249853779615
+      ],
+      "n_blocks": {
+        "P4-R1": 16,
+        "P4-R2": 16,
+        "P4-R3": 16,
+        "P1667-R1": 16,
+        "P1667-R2": 14,
+        "P1667-R3": 14
+      },
+      "n_resamples": 10000,
+      "seed": 20261215,
+      "weighting": "papyrus",
+      "by_region": {
+        "P4-R1": {
+          "delta_f05": 0.04678246088454119,
+          "n_blocks": 16
+        },
+        "P4-R2": {
+          "delta_f05": 0.06424872751257668,
+          "n_blocks": 16
+        },
+        "P4-R3": {
+          "delta_f05": 0.058300353814758066,
+          "n_blocks": 16
+        },
+        "P1667-R1": {
+          "delta_f05": 0.014395208729578668,
+          "n_blocks": 16
+        },
+        "P1667-R2": {
+          "delta_f05": -0.049714142831027985,
+          "n_blocks": 14
+        },
+        "P1667-R3": {
+          "delta_f05": 0.06872465268096994,
+          "n_blocks": 14
+        }
+      },
+      "reading": "interval above zero"
+    }
+  ]
+}
