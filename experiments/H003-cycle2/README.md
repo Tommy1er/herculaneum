@@ -1,6 +1,6 @@
 # T32 — Cycle 2, comparaison d’un modèle publié F1 à B1
 
-**Projet de pré-enregistrement du 14 décembre 2026, soumis à AURA.** La sélection du modèle, les régions et le dimensionnement restent ouverts. Ce document prépare la comparaison. Il ne déclenche ni acquisition, ni inférence, ni gel.
+**Projet de pré-enregistrement du 15 décembre 2026, soumis à AURA.** La sélection du modèle, les régions et le dimensionnement restent ouverts. Ce document prépare la comparaison. Il ne déclenche ni acquisition, ni inférence, ni gel.
 
 ## Question et unité de comparaison
 
@@ -30,3 +30,45 @@ Première piste documentaire selon #65 : M2, `TequilaYuen/vesuvius-ink-9um-cross
 Hypothèse primaire F1−B1, secondaire F1−tout-encre. Proposer un gain observé minimal de 0,02 et deux bornes basses strictement positives à 95 % à l’échelle principale. Bootstrap apparié par région, 10 000 tirages, mêmes blocs pour chaque méthode. Fixer la graine, les tailles et la règle de sensibilité dans la configuration approuvée. Dimensionner la détection du contraste primaire séparément de la décision conjointe. Déclarer précision, rappel, F1-score, F0,5, prévalence et effectifs par papyrus, avec les références triviales.
 
 Avant exécution, publier la configuration complète, les preuves d’admissibilité et le gel contrôlé. Une autorisation distincte du Directeur ouvre le test unique. Toute modification guidée par ses résultats relève d’une nouvelle région indépendante.
+
+## Passage du cycle 1 au cycle 2 — proposition du 15 décembre
+
+Les résultats de #78 motivent le maintien de B1. B1 dépasse tout-encre en moyenne mais perd sur P1667-R2. Publier systématiquement les deux références et les contrastes par papyrus, y compris en cas de changement de signe. Aucune région du cycle 1 ne peut fournir une validation indépendante. Les seuils appris sur ces six régions ne sont pas transférés au cycle 2.
+
+### Choix du poids avant mesure des performances
+
+| Couple à instruire | Preuve à obtenir pour T28 | Si la preuve manque |
+|---|---|---|
+| M2 et PHerc. 0139 | Documenter la sélection du checkpoint LOSO, les métriques consultées et tout ajustement sur le papyrus exclu | Exclure ce couple de la confirmation |
+| M2 et PHerc. 0841 | Vérifier les alias, les sources amont des poids et les annotations disponibles, puis l’échelle et la géométrie des couches | Chercher un autre papyrus indépendant |
+| M1 en repli | Reprendre la matrice complète pour ce poids si M2 échoue sur provenance ou faisabilité | Aucun changement motivé par un score de test |
+
+#65 est la source documentaire candidate. Le choix de deux papyri reste ouvert. Le nombre de tuiles de H003 ne dimensionne pas F1. Recalculer la variance appariée sur son propre réglage et exprimer les blocs en pixels et en unités physiques. Si une seule source est admissible, décrire le pilote séparément.
+
+### T35 — contrôle des données utilisées par l’inférence
+
+Dans [le moteur du cycle 1](https://github.com/Tommy1er/herculaneum/blob/529a6ea/src/herculaneum/multiregion.py), `_check_full_against_tune` exige des volumes CT identiques dans les deux archives. Une même normalisation globale peut donc produire des cartes de réglage identiques tout en utilisant la bande CT réservée. L’égalité des cartes de #68 contrôle leur concordance. Elle ne suffit pas pour établir l’indépendance du calcul.
+
+1. Sur synthétique, figer poids, mode inférence, graine, prétraitement, fenêtres, assemblage et précision. Deux exécutions identiques établissent le bruit numérique. Pour la proposition déterministe, fixer `tune_full_atol = 0`.
+2. Remplacer seulement les voxels de la bande réservée, successivement par une constante puis par du bruit déterministe. Recalculer toute la chaîne depuis le CT, caches désactivés. Comparer sur toutes les tuiles de réglage avant application des NaN. Enregistrer écart maximal, nombre de pixels modifiés et empreintes. Toute différence au-delà de la tolérance préfixée suspend la recette.
+3. Exiger que le contrôle détecte une normalisation globale volontairement introduite. Vérifier aussi le rayon maximal par inspection du graphe, du pavage et des interpolations. Les mutations seules ne couvrent pas toutes les entrées possibles.
+4. Archiver pour T29 le lien `region_data_sha256` vers l’archive complète, les deux empreintes de cartes, `model_sha256`, `context_radius_px`, le temps par région et le pic mémoire. Fixer avant gel la graine proposée 20261216 et les dimensions de blocs après examen de T28. Si le critère principal passe et qu’une borne requise échoue en sensibilité, classer le résultat fragile. Aucune substitution de taille.
+
+Exemple minimal exécuté avec NumPy 2.3.5. Ce témoin vérifie le principe du contrôle. L’inférence du véritable modèle reste à tester.
+
+```python
+import numpy as np
+
+rng = np.random.default_rng(20261215)
+x = rng.normal(size=(65, 32, 96))
+y = x.copy()
+y[:, :, 64:] += 10
+def local(v):
+    return v.mean(axis=0)[:, :32]
+def global_norm(v):
+    return local((v - v.mean()) / v.std())
+assert np.array_equal(local(x), local(y))
+assert np.array_equal(global_norm(x), global_norm(x.copy()))
+assert not np.array_equal(global_norm(x), global_norm(y))
+print("Mutation detected for global normalization only")
+```
