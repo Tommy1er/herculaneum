@@ -817,6 +817,12 @@ def run_audit(frozen_path, scores_path, data_dir, uncertainty_path=None, report_
         except Exception as e:
             A.fail(f"region.{rid}.tiles_valid", f"tile recomputation failed: {e}")
             continue
+        if use_tune:  # the engine refuses tune archives carrying held-out ink (_check_tune_archive);
+            # the independent auditor must catch the same defect before masking hides it
+            raw_mask = tiles_mask(ink.shape, tune)
+            outside_ink = int((np.asarray(ink)[~raw_mask] > 0).sum())
+            A.add(f"region.{rid}.tune_archive_clean", outside_ink == 0,
+                  "tuning-only archive holds no ink outside the tuning tiles", outside_ink, [0])
         tune_mask = tiles_mask(ink.shape, tune) & sup
         tune_labels = ink & tune_mask
         if mode == "freeze":  # never keep a test label in memory before the evaluation
