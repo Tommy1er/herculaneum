@@ -817,6 +817,12 @@ def run_audit(frozen_path, scores_path, data_dir, uncertainty_path=None, report_
         except Exception as e:
             A.fail(f"region.{rid}.tiles_valid", f"tile recomputation failed: {e}")
             continue
+        if use_tune:
+            tm = tiles_mask(ink.shape, tune)
+            outside = int((np.asarray(ink)[~tm] > 0).sum())
+            A.add(f"region.{rid}.tune_archive_clean", outside == 0,
+                  "tuning-only archive contains no ink outside tuning tiles (independent re-check of the engine _check_tune_archive)",
+                  outside, [0])
         tune_mask = tiles_mask(ink.shape, tune) & sup
         tune_labels = ink & tune_mask
         if mode == "freeze":  # never keep a test label in memory before the evaluation
