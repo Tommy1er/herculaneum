@@ -17,6 +17,13 @@ Sur des régions nouvelles de deux papyri physiques au minimum, un modèle publi
 
 Première piste documentaire selon #65 : M2, `TequilaYuen/vesuvius-ink-9um-cross-scroll`, révision `39eab1b26c7484c2975698b03d881049f9520af6`, `loso0139/base_seed42.pth`, SHA-256 `598e65ae7d6655d0e51dbca8dde5280887ed2e309587e64cd3028914ce0364bf`. Examiner PHerc. 0139 et 0841. L’exclusion de 0139 de l’entraînement laisse à vérifier son usage pour sélectionner le modèle. Paris 4 et 1667 sont déclarés dans l’entraînement de ce poids. M1 est une alternative à instruire séparément si M2 est inadmissible ou inexécutable. Consigner la décision avant toute comparaison de performances. Toute provenance incertaine exclut le couple poids/papyrus du volet confirmatoire.
 
+## Conditions confirmatoires proposées après la revue Homere
+
+- Pour M2, vérifier si 0139 a orienté le choix du checkpoint, des hyperparamètres ou de l’époque d’arrêt, même sans mise à jour des poids. Exclure 0139 en cas d’utilisation ou d’incertitude. Pour chaque couple, tracer aussi les ancêtres du modèle, notamment les données de préentraînement et de sélection du réseau de base. Conserver les références de chaque étape. Une exposition indirecte disqualifie le couple.
+- Exiger une grille physique commune pour le volet confirmatoire. Choisir avant inférence la cible compatible avec les données et la recette du poids. Documenter pas UV et axial, origine, orientation, profondeur physique, méthode d’interpolation, filtrage avant décimation, masques et traitement des bords. Utiliser la même géométrie pour B1 et F1. Recalculer marges et blocs dans le repère physique et conserver les empreintes avant et après transformation. L’interpolation ne restaure pas les détails absents. Faute de géométrie fiable, limiter le travail à un pilote descriptif.
+- L’alternative +0,02 sert à dimensionner la détection par la borne primaire seule. Sous une estimation continue symétrique centrée sur +0,02, la probabilité de franchir le seuil pratique à cet effet est de 50 % et la probabilité conjointe est au plus de 50 %. Cette borne dépend de ces hypothèses. Ne jamais annoncer 80 % pour la conjonction sur la base du dimensionnement primaire.
+- Consigner le GO distinct du directeur avec heure UTC et empreinte du gel avant la commande de test. Archiver séparément l’heure de départ et la sortie unique. Les contrôles de contexte #80, la production des cartes #81 et l’audit indépendant #82 doivent être vérifiés ensemble sur la recette retenue.
+
 ## Configuration à arrêter avant le gel
 
 1. Exclure H001, H002, H003 cycle 1 et toute zone déjà exploitée, avec marges dans les repères communs. Sélectionner les régions à l’aveugle sur géométrie et supervision. Documenter les recouvrements 3D, le pas physique, la profondeur, le sens et le centrage des couches, le rééchantillonnage et le rattachement de chaque pixel à la carte.
@@ -84,6 +91,38 @@ git archive e709af11f885cabdbf7954a12018a14e1f298351 src/herculaneum | tar -x -C
 PYTHONPATH="$adapter/src" python experiments/H003-cycle2/check_t32_synthetic.py
 ```
 
-Après intégration de T29, utiliser directement `PYTHONPATH=src python experiments/H003-cycle2/check_t32_synthetic.py`.
+T29 étant intégré à main, utiliser directement `PYTHONPATH=src python experiments/H003-cycle2/check_t32_synthetic.py`.
 
 Exécution locale Python 3.12, NumPy 2.3.5 et SciPy 1.17.0, avec le code de #68 puis le correctif #79. Résultat dans les deux cas, quatre régions simulées sur deux papyri fictifs, cinq candidats et quatre intervalles sur 10 000 tirages. Les archives et cartes complètes sont déplacées hors de leurs chemins attendus pendant le gel. Les prédictions du témoin local restent identiques sur le réglage après deux mutations du CT réservé. Le prédicteur synthétique est une transformation ponctuelle de l’intensité. Son empreinte factice ne désigne aucun poids réel. Cette répétition valide le raccord informatique uniquement. T28 et T35 restent nécessaires avant de renseigner la configuration réelle.
+
+## T35 — lecture indépendante de la PR #83
+
+[Révision fb120d5](https://github.com/Tommy1er/herculaneum/tree/fb120d56af927e2b9b8c035908bb9596532524e0/experiments/T35-benchmark-F1). Avis favorable pour la faisabilité CPU de M3. Sur P1667-R1, la moitié droite de la fenêtre de réglage donne les chiffres suivants, recalculés sur les comptes publiés.
+
+| Méthode | F0,5 | Précision | Rappel |
+|---|---:|---:|---:|
+| M3 TimeSformer GP | 0,277655 | 0,273537 | 0,295448 |
+| B1 fixe | 0,256054 | 0,232862 | 0,425620 |
+| Tout-encre | 0,240860 | 0,202440 | 1,000000 |
+
+Les trois lignes portent sur 524 288 pixels. M3 gagne 0,021601 en F0,5 mais manque 13 816 pixels d’encre de plus que B1. Le temps de 111,07 s pour 256 patchs donne 11,11 minutes par région à débit constant, hors chargement et préparation. Aucun poids chargé pour cette relecture.
+
+Réserves pour le passage à T32, dans `benchmark_timesformer_gp.py` à cette révision :
+
+- Lignes 55–77, la calibration et la validation utilisent `>=` et l’AP départage les ex æquo par ordre des pixels. Appliquer `>` et `average_precision_tied` dans la comparaison future. Sans cartes, l'impact numérique est inconnu.
+- Lignes 158–167, les deux moitiés sont adjacentes et B1 utilise une seule fenêtre et une seule polarité. La séparation à x = 512 respecte les patchs de 64 px, mais la dépendance spatiale reste possible. Le gain ne valide pas le critère T32 face à B1 réglé sur quatre candidats.
+- Lignes 95–116, les contrôles d’empreinte et de masque utilisent des assertions désactivables par Python optimisé. Exiger des exceptions explicites pour le chemin d’évaluation.
+- Conserver M3 comme option de faisabilité. Les résultats de cette région déjà étudiée ne justifient ni le remplacement automatique de M2 ni une déclaration d’absence de contamination indirecte.
+
+Recalcul depuis le répertoire de la révision T35 ci-dessus.
+
+```bash
+python - <<'PY'
+import json
+from pathlib import Path
+for name, entry in json.loads(Path("results.json").read_text())["tuning_comparison"].items():
+    row = entry.get("val_half_metrics", entry)
+    t, f, n, z = (row[k] for k in ("tp", "fp", "fn", "tn"))
+    print(name, t+f+n+z, 5*t/(5*t+4*f+n), t/(t+f), t/(t+n))
+PY
+```
