@@ -1,7 +1,7 @@
 {
   "task": "T35",
   "purpose": "CPU feasibility benchmark of F1 on TUNING-ONLY pixels of uncontaminated PHerc. 1667",
-  "git_commit": "c202dccbbcf7e62b91687a6d4c74fde30bd266d9",
+  "git_commit": "fb120d56af927e2b9b8c035908bb9596532524e0",
   "test_labels_accessed": false,
   "ink_px_outside_tune_tiles": 0,
   "model": {
@@ -11,13 +11,22 @@
     "weights_file": "model.safetensors",
     "weights_sha256": "490a98f9491e1180274ed3a0c0a9c611d73a0109c0e0c0fbba1097562a972488",
     "trained_on": "PHerc. Paris 4 (Scroll 1)",
-    "contamination_on_PHerc1667": "NONE (unseen scroll)",
+    "contamination_on_PHerc1667": "no declared overlap for this training run (full pretraining/selection chain pending T28 verification)",
     "layers_used": [
       19,
       45
     ],
     "preprocessing": "uint8 / 255.0, non-overlapping 64x64 patches, bilinear 16x upsample",
     "native_resolution_mismatch_note": "Model trained on 7.91 um (Scroll 1); P1667-R1 is 2.399 um (~3.3x finer native voxel size)"
+  },
+  "exploratory_protocol_notes": {
+    "threshold_rule": "strict_gt (scores > t)",
+    "ap_rule": "tie_aware_grouped",
+    "differences_vs_T32": [
+      "adjacent cal/val halves inside tuning without spatial guard band",
+      "single fixed B1 config ([24,41), pol +1) instead of 4-candidate B1 grid",
+      "single 1024x1024 tuning sub-window, exploratory feasibility only (no bootstrap CI)"
+    ]
   },
   "data": {
     "region_id": "P1667-R1",
@@ -55,14 +64,14 @@
     "inference_seconds": 111.07,
     "ms_per_patch": 433.9,
     "projected_minutes_per_2048x3072_region": 11.11,
-    "peak_rss_mb": 1560.8,
+    "peak_rss_mb": 1565.6,
     "torch_version": "2.15.0+cpu",
     "numpy_version": "2.5.5"
   },
   "tuning_comparison": {
     "timesformer_GP_scroll1": {
       "calibrated_threshold": 0.753844,
-      "cal_half_f05": 0.535596,
+      "cal_half_f05": 0.535617,
       "val_half_metrics": {
         "tp": 31358,
         "fp": 83281,
@@ -72,25 +81,25 @@
         "recall": 0.295448,
         "f1": 0.284071,
         "f05": 0.277655,
-        "ap": 0.26853
+        "ap": 0.268558
       },
-      "full_1024_ap": 0.440613
+      "full_1024_ap": 0.440624
     },
     "B1_layers_24_41_pol_plus1": {
-      "calibrated_threshold": 0.378777,
-      "cal_half_f05": 0.47367,
+      "calibrated_threshold": 0.371857,
+      "cal_half_f05": 0.473704,
       "val_half_metrics": {
-        "tp": 45174,
-        "fp": 148821,
-        "fn": 60963,
-        "tn": 269330,
-        "precision": 0.232862,
-        "recall": 0.42562,
-        "f1": 0.301028,
-        "f05": 0.256054,
-        "ap": 0.236277
+        "tp": 48216,
+        "fp": 160183,
+        "fn": 57921,
+        "tn": 257968,
+        "precision": 0.231364,
+        "recall": 0.454281,
+        "f1": 0.306585,
+        "f05": 0.256541,
+        "ap": 0.236466
       },
-      "full_1024_ap": 0.36722
+      "full_1024_ap": 0.367445
     },
     "all_ink": {
       "tp": 106137,

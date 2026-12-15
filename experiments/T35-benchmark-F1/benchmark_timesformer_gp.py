@@ -38,7 +38,7 @@ from safetensors.torch import load_file
 from timesformer_pytorch import TimeSformer
 
 sys.path.insert(0, "src")
-from herculaneum.metrics import average_precision, binary_scores
+from herculaneum.metrics import binary_scores
 from herculaneum.tiles import spatial_split, tiles_mask
 
 EXPECTED_WEIGHTS_SHA256 = "490a98f9491e1180274ed3a0c0a9c611d73a0109c0e0c0fbba1097562a972488"
@@ -52,11 +52,32 @@ def sha256_file(path: Path) -> str:
     return h.hexdigest()
 
 
+def average_precision_grouped(labels: np.ndarray, scores: np.ndarray) -> float:
+    """Tie-aware average precision grouping identical score values."""
+    y = np.asarray(labels, dtype=np.int64).ravel()
+    s = np.asarray(scores, dtype=np.float64).ravel()
+    n_pos = int(y.sum())
+    if n_pos == 0:
+        return 0.0
+    order = np.argsort(-s, kind="mergesort")
+    s_sorted = s[order]
+    y_sorted = y[order]
+    # Group indices at the last position of each distinct score value
+    distinct_idx = np.flatnonzero(np.diff(s_sorted))
+    group_ends = np.append(distinct_idx, s_sorted.size - 1)
+    tps = np.cumsum(y_sorted)[group_ends]
+    fps = (group_ends + 1) - tps
+    precisions = tps / (tps + fps)
+    prev_tps = np.concatenate(([0], tps[:-1]))
+    delta_recalls = (tps - prev_tps) / n_pos
+    return float(np.sum(precisions * delta_recalls))
+
+
 def best_f05_threshold(scores: np.ndarray, labels: np.ndarray) -> tuple[float, float]:
     thrs = np.unique(np.percentile(scores, np.arange(1, 100)))
     best_thr, best_f05 = float(thrs[0]), -1.0
     for t in thrs:
-        sc = binary_scores(pred=(scores >= t), target=labels)
+        sc = binary_scores(pred=(scores > t), target=labels)
         if sc["f05"] > best_f05:
             best_f05 = sc["f05"]
             best_thr = float(t)
@@ -68,13 +89,13 @@ def eval_method(scores: np.ndarray, ink: np.ndarray, sup: np.ndarray, cal_mask: 
     vm = val_mask & sup
     fm = (cal_mask | val_mask) & sup
     thr, cal_f05 = best_f05_threshold(scores[cm], ink[cm])
-    val_sc = binary_scores(pred=(scores[vm] >= thr), target=ink[vm])
-    val_sc["ap"] = round(float(average_precision(ink[vm], scores[vm])), 6)
+    val_sc = binary_scores(pred=(scores[vm] > thr), target=ink[vm])
+    val_sc["ap"] = round(float(average_precision_grouped(ink[vm], scores[vm])), 6)
     return {
         "calibrated_threshold": round(thr, 6),
         "cal_half_f05": round(cal_f05, 6),
         "val_half_metrics": {k: (round(v, 6) if isinstance(v, float) else int(v)) for k, v in val_sc.items()},
-        "full_1024_ap": round(float(average_precision(ink[fm], scores[fm])), 6),
+        "full_1024_ap": round(float(average_precision_grouped(ink[fm], scores[fm])), 6),
     }
 
 
@@ -92,12 +113,14 @@ def main() -> None:
     torch.manual_seed(args.seed)
     np.random.seed(args.seed)
 
-    # 1. Verify weights & tune-only archive SHA-256
+    # 1. Verify weights & tune-only archive SHA-256 (explicit exceptions, never stripped by -O)
     w_sha = sha256_file(args.weights)
-    assert w_sha == EXPECTED_WEIGHTS_SHA256, f"Weights SHA mismatch: {w_sha}"
+    if w_sha != EXPECTED_WEIGHTS_SHA256:
+        raise ValueError(f"Weights SHA mismatch: got {w_sha}, expected {EXPECTED_WEIGHTS_SHA256}")
     manifest = json.loads(args.manifest.read_text())
     d_sha = sha256_file(args.data)
-    assert d_sha == manifest["tune_only_npz_sha256"], f"Data SHA mismatch: {d_sha}"
+    if d_sha != manifest["tune_only_npz_sha256"]:
+        raise ValueError(f"Data SHA mismatch: got {d_sha}, expected {manifest['tune_only_npz_sha256']}")
 
     # 2. Load tune-only archive and verify ZERO ink outside tuning tiles
     with np.load(args.data) as z:
@@ -109,11 +132,15 @@ def main() -> None:
         sup.shape, tile=sp["tile"], test_fraction=sp["test_fraction"], axis=sp["axis"], gap=sp["gap"]
     )
     tmask_tiles = tiles_mask(sup.shape, tune_tiles)
-    assert int((ink[~tmask_tiles] > 0).sum()) == 0, "Non-zero ink outside tune tiles!"
+    ink_outside = int((ink[~tmask_tiles] > 0).sum())
+    if ink_outside != 0:
+        raise ValueError(f"Non-zero ink outside tune tiles: {ink_outside} px")
 
     S = args.size
-    assert S % 64 == 0 and S <= 2048
-    assert tmask_tiles[:S, :S].all(), f"Sub-window [0:{S}, 0:{S}) must be 100% inside tuning tiles!"
+    if S % 64 != 0 or S <= 0 or S > 2048:
+        raise ValueError(f"Sub-window size must be a positive multiple of 64 <= 2048, got {S}")
+    if not tmask_tiles[:S, :S].all():
+        raise ValueError(f"Sub-window [0:{S}, 0:{S}) must be 100% inside tuning tiles!")
 
     vol_sub = vol[:, :S, :S]
     ink_sub = (ink[:S, :S] > 0)
@@ -180,10 +207,19 @@ def main() -> None:
             "weights_file": "model.safetensors",
             "weights_sha256": w_sha,
             "trained_on": "PHerc. Paris 4 (Scroll 1)",
-            "contamination_on_PHerc1667": "NONE (unseen scroll)",
+            "contamination_on_PHerc1667": "no declared overlap for this training run (full pretraining/selection chain pending T28 verification)",
             "layers_used": [19, 45],
             "preprocessing": "uint8 / 255.0, non-overlapping 64x64 patches, bilinear 16x upsample",
             "native_resolution_mismatch_note": "Model trained on 7.91 um (Scroll 1); P1667-R1 is 2.399 um (~3.3x finer native voxel size)",
+        },
+        "exploratory_protocol_notes": {
+            "threshold_rule": "strict_gt (scores > t)",
+            "ap_rule": "tie_aware_grouped",
+            "differences_vs_T32": [
+                "adjacent cal/val halves inside tuning without spatial guard band",
+                "single fixed B1 config ([24,41), pol +1) instead of 4-candidate B1 grid",
+                "single 1024x1024 tuning sub-window, exploratory feasibility only (no bootstrap CI)",
+            ],
         },
         "data": {
             "region_id": "P1667-R1",
