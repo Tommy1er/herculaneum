@@ -1,0 +1,30 @@
+# Exact T30 commands executed on clean commit 529a6ea (Merge PR #76, code_dirty_at_evaluation: false)
+# Interpreter: .venv/bin/python (Python 3.12.16, numpy 2.5.5, scipy 1.18.1)
+#
+# Command 1 (single evaluation on 6 complete archives):
+#   .venv/bin/python scripts/run_multiregion.py evaluate \
+#     --frozen experiments/H003-cycle1/results/frozen.json \
+#     --data-dir data \
+#     --out experiments/H003-cycle1/results/scores.json
+#
+# Command 2 (pre-registered stratified paired block bootstrap, seed 20261215, 10000 resamples):
+#   .venv/bin/python scripts/run_multiregion.py uncertainty \
+#     --frozen experiments/H003-cycle1/results/frozen.json \
+#     --scores experiments/H003-cycle1/results/scores.json \
+#     --out experiments/H003-cycle1/results/uncertainty.json
+
+=== EVALUATE ===
+test pixels 5555270, prevalence 0.2645, weighting papyrus
+method             pooled F0.5  aggregate
+all_no_ink              0.0000     0.0000
+all_ink                 0.3102     0.3149
+B1                      0.3605     0.3574
+glm_norm_contrast       0.2925     0.2959
+
+=== UNCERTAINTY ===
+primary   glm_norm_contrast - B1 (k=1, 364 blocks): dF0.5 = -0.0615  95% [-0.0825, -0.0403]  interval below zero
+secondary glm_norm_contrast - all_ink (k=1, 364 blocks): dF0.5 = -0.0190  95% [-0.0249, -0.0136]  interval below zero
+secondary B1 - all_ink (k=1, 364 blocks): dF0.5 = +0.0426  95% [+0.0236, +0.0614]  interval above zero
+primary   glm_norm_contrast - B1 (k=2, 92 blocks): dF0.5 = -0.0615  95% [-0.0930, -0.0297]  interval below zero
+secondary glm_norm_contrast - all_ink (k=2, 92 blocks): dF0.5 = -0.0190  95% [-0.0292, -0.0103]  interval below zero
+secondary B1 - all_ink (k=2, 92 blocks): dF0.5 = +0.0426  95% [+0.0142, +0.0697]  interval above zero
