@@ -496,3 +496,34 @@ def test_nested_data_file_path_accepted(run, tmp_path):
     assert frozen["regions"][0]["data_file"] == "A1.npz"
     ok, rep = aud.run_audit(_write(tmp_path, "f.json", frozen), None, nested)
     assert ok, rep["failed"]
+
+
+def test_freeze_only_tuning_archive(tmp_path):
+    """T34 (Homere): freeze-only audits the tuning-only archive (cloisonnement),
+    no full archive needed; a tampered tuning SHA fails."""
+    from herculaneum.tiles import spatial_split, tiles_mask
+    import hashlib
+    full = tmp_path / "full"; tune = tmp_path / "tune"; full.mkdir(); tune.mkdir()
+    def sha(p): return hashlib.sha256(p.read_bytes()).hexdigest()
+    specs = []
+    for i, (rid, pid) in enumerate([("A1", "PAP_A"), ("R3", "PAP_B")]):
+        fp = full / f"{rid}.npz"; make_window(fp, seed=i)
+        d = np.load(fp); vol, ink, sup = d["volume"], d["ink"], d["supervision"]
+        tt, _ = spatial_split(ink.shape, SPLIT["tile"], test_fraction=SPLIT["test_fraction"],
+                              axis=SPLIT["axis"], gap=SPLIT["gap"])
+        tm = tiles_mask(ink.shape, tt)
+        tp = tune / f"{rid}_tune.npz"; np.savez_compressed(tp, volume=vol, ink=ink & tm, supervision=sup)
+        specs.append({"region_id": rid, "papyrus_id": pid, "data_file": f"{rid}.npz",
+                      "data_sha256": sha(fp), "tune_data_file": f"{rid}_tune.npz",
+                      "tune_data_sha256": sha(tp)})
+    config = {"experiment": "archsep", "min_papyri": 2, "selection": {"weighting": "papyrus"},
+              "threshold_percentiles": 99, "split": SPLIT, "regions": specs, "grid": GRID,
+              "uncertainty": PLAN}
+    reg = mr.load_regions(config, tune, archive="tune"); fz = mr.freeze(reg, config)
+    fpj = tmp_path / "frozen.json"; fpj.write_text(json.dumps(fz))
+    ok, rep = aud.run_audit(fpj, None, tune, None, mode="freeze")
+    assert ok, rep["failed"]
+    fzm = json.loads(fpj.read_text()); fzm["regions"][0]["tune_data_sha256"] = "0" * 64
+    fpm = tmp_path / "fzm.json"; fpm.write_text(json.dumps(fzm))
+    ok2, _ = aud.run_audit(fpm, None, tune, None, mode="freeze")
+    assert not ok2
