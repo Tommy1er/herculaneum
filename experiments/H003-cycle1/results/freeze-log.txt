@@ -1,3 +1,17 @@
+# Exact commands executed on clean commit 8633ae0daecf27eb8ceba98db62dda4a695b7696 (code_dirty_at_freeze: false)
+# Interpreter: .venv/bin/python (Python 3.12.16, numpy 2.5.5, scipy 1.18.1)
+#
+# Command 1 (check — tune-only archives, zero test labels accessed):
+#   .venv/bin/python scripts/run_multiregion.py check \
+#     --config experiments/H003-cycle1/config.json \
+#     --data-dir data
+#
+# Command 2 (freeze — tune-only archives, zero test labels accessed):
+#   .venv/bin/python scripts/run_multiregion.py freeze \
+#     --config experiments/H003-cycle1/config.json \
+#     --data-dir data \
+#     --out experiments/H003-cycle1/results/frozen.json
+
 === CHECK ===
 {
   "experiment": "H003-cycle1",
