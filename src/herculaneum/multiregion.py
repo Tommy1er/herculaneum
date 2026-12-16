@@ -71,6 +71,7 @@ from pathlib import Path
 import numpy as np
 
 from . import engine
+from . import external_maps as xm
 from .metrics import average_precision_tied, binary_scores
 from .spatial_uncertainty import _f05
 from .tiles import Tile, spatial_split, tiles_mask
@@ -86,6 +87,7 @@ __all__ = [
     "uncertainty",
     "stratified_paired_bootstrap",
     "aggregate_f05",
+    "load_external_maps",
 ]
 
 WEIGHTINGS = ("pooled", "region", "papyrus")
@@ -156,6 +158,7 @@ def validate_regions_spec(config: dict) -> None:
     weighting = config.get("selection", {}).get("weighting", "pooled")
     if weighting not in WEIGHTINGS:
         raise ValueError(f"selection.weighting must be one of {WEIGHTINGS}")
+    xm.validate_manifest(config)  # external F1 maps (T29), static checks only
 
 
 ARCHIVES = ("full", "tune")
@@ -358,7 +361,44 @@ def _tuning(region: Region):
 
 
 def _radius(config) -> float:
-    return max(engine.context_radius(c) for c in engine.expand_grid(config["grid"]))
+    return max(xm.candidate_radius(c, config) for c in xm.expand_candidates(config))
+
+
+def _has_external(config: dict) -> bool:
+    return any(c.get("source") == xm.SOURCE for c in xm.expand_candidates(config))
+
+
+def _tile_masks(regions: list[Region]) -> dict:
+    out = {}
+    for r in regions:
+        tune, test = region_tiles(r)
+        out[r.region_id] = (tiles_mask(r.data.shape, tune), tiles_mask(r.data.shape, test))
+    return out
+
+
+def load_external_maps(config: dict, regions: list[Region], maps_dir: Path | str, phase: str) -> xm.LoadedMaps:
+    """External F1 maps: phase ``tune`` for check/freeze, ``full`` for evaluate (T29)."""
+    return xm.load_maps(config, regions, _tile_masks(regions), maps_dir, phase)
+
+
+def _require_maps(config: dict, maps, phase: str, regions: list[Region]) -> None:
+    if maps is None:
+        if _has_external(config):
+            raise ValueError(f"the grid has external maps: load them first (phase {phase!r})")
+        return
+    if maps.phase != phase:
+        raise ValueError(f"external maps loaded for phase {maps.phase!r}, this step needs {phase!r}")
+    if maps.manifest_sha256 != xm.manifest_digest(config):
+        raise ValueError("external maps were loaded from another external_maps manifest")
+    if maps.tiles_sha256 != xm.tiles_digest(_tile_masks(regions)):
+        raise ValueError("external maps were validated against other tuning/test tiles "
+                         "(split changed after loading): load them again")
+
+
+def _score(r: Region, c: dict, cache: dict, maps) -> np.ndarray:
+    if c.get("source") == xm.SOURCE:
+        return maps.get(c["map_id"], r.region_id)
+    return engine.score_map(r.data.volume, c, cache)
 
 
 def check_papyrus_coverage(regions: list[Region], min_papyri: int) -> dict[str, dict[str, int]]:
@@ -390,15 +430,19 @@ def check_papyrus_coverage(regions: list[Region], min_papyri: int) -> dict[str, 
     return cover
 
 
-def check(regions: list[Region], config: dict) -> dict:
-    """Pre-flight report without reading any test label."""
+def check(regions: list[Region], config: dict, maps=None) -> dict:
+    """Pre-flight report without reading any test label (nor any full external map)."""
     validate_regions_spec(config)
+    if maps is not None:
+        _require_maps(config, maps, "tune", regions)
     coverage = check_papyrus_coverage(regions, config.get("min_papyri", 1))
-    candidates = engine.expand_grid(config["grid"])
+    candidates = xm.expand_candidates(config)
     plan = validate_uncertainty_plan(config)
     radius = _radius(config)
     for r in regions:
         for c in candidates:
+            if c.get("source") == xm.SOURCE:
+                continue
             z0, z1 = c["layers"]
             if not 0 <= z0 < z1 <= r.data.volume.shape[0]:
                 raise ValueError(f"{r.region_id}: candidate {c['order']} layers {c['layers']} outside "
@@ -437,7 +481,8 @@ def check(regions: list[Region], config: dict) -> dict:
 
 def validate_uncertainty_plan(config: dict) -> dict | None:
     """Engine plan + optional ``weighting`` (default: the selection weighting)."""
-    plan = engine.validate_uncertainty_plan(config)
+    named = [{"method": b.get("name")} if b.get("method") == xm.SOURCE else b for b in config["grid"]]
+    plan = engine.validate_uncertainty_plan({**config, "grid": named})  # external blocks by their name
     if plan is not None:
         w = plan.get("weighting", config.get("selection", {}).get("weighting", "pooled"))
         if w not in WEIGHTINGS:
@@ -453,14 +498,15 @@ def _counts_at(scores: np.ndarray, labels: np.ndarray, thresholds: np.ndarray) -
     return np.stack([tp, fp, pos.size - tp, neg.size - fp], axis=1).astype(np.int64)
 
 
-def freeze(regions: list[Region], config: dict) -> dict:
+def freeze(regions: list[Region], config: dict, maps=None) -> dict:
     """One common selection (configuration + threshold per method) on tuning pixels only."""
     validate_regions_spec(config)
     validate_uncertainty_plan(config)
     if [r.region_id for r in regions] != [s["region_id"] for s in config["regions"]]:
         raise ValueError("regions given do not match config.regions (same ids, same order)")
+    _require_maps(config, maps, "tune", regions)
     weighting = config.get("selection", {}).get("weighting", "pooled")
-    candidates = engine.expand_grid(config["grid"])
+    candidates = xm.expand_candidates(config)
     radius = _radius(config)
     notes = check_geometry(regions, radius)
     tuning = {r.region_id: _tuning(r) for r in regions}
@@ -496,7 +542,7 @@ def freeze(regions: list[Region], config: dict) -> dict:
         per = {}
         for r in sel:
             labels, mask = tuning[r.region_id]
-            per[r.region_id] = (engine.score_map(r.data.volume, c, caches[r.region_id])[mask], labels[mask])
+            per[r.region_id] = (_score(r, c, caches[r.region_id], maps)[mask], labels[mask])
         pooled = np.concatenate([s for s, _ in per.values()])
         thresholds = np.percentile(pooled, np.arange(1, n_thr + 1))
         counts = {rid: _counts_at(s, lab, thresholds) for rid, (s, lab) in per.items()}
@@ -505,7 +551,7 @@ def freeze(regions: list[Region], config: dict) -> dict:
             f = aggregate_f05({rid: v[i] for rid, v in counts.items()}, papyrus_of, weighting)
             if f > best_fc + 1e-12:
                 best_t, best_fc = float(t), float(f)
-        row = {**c, "context_radius_px": engine.context_radius(c), "threshold": best_t,
+        row = {**c, "context_radius_px": xm.candidate_radius(c, config), "threshold": best_t,
                "tune_f05": round(best_fc, 6)}
         tried.append(row)
         if c["method"] not in best_f or best_fc > best_f[c["method"]] + 1e-12:
@@ -538,6 +584,7 @@ def freeze(regions: list[Region], config: dict) -> dict:
         "code_dirty_at_freeze": engine.git_dirty(),
         "config": config,
         "max_context_radius_px": radius,
+        "external_maps_manifest_sha256": xm.manifest_digest(config) if _has_external(config) else None,
         "weighting": weighting,
         "regions": regions_out,
         "geometry_notes": notes,
@@ -556,11 +603,15 @@ def frozen_digest(frozen: dict) -> str:
 
 # ------------------------------------------------------------- evaluate ---
 
-def evaluate(regions: list[Region], frozen: dict, out: Path | str | None = None,
-             tune_regions: list[Region] | None = None) -> dict:
+def evaluate(regions: list[Region], frozen: dict, out: Path | str | None = None, *,
+             maps=None, tune_regions: list[Region] | None = None) -> dict:
     """Score the frozen selection once on the test tiles of every region together."""
     if out is not None and Path(out).exists():
         raise FileExistsError(f"{out} already exists: the test set has already been scored")
+    _require_maps(frozen["config"], maps, "full", regions)
+    if maps is not None and maps.manifest_sha256 != frozen.get("external_maps_manifest_sha256"):
+        raise ValueError("external maps differ from the manifest recorded at freeze")
+    ext_maps = maps  # the name ``maps`` is reused below for score maps
     fr = {x["region_id"]: x for x in frozen["regions"]}
     given = [r.region_id for r in regions]
     if given != [x["region_id"] for x in frozen["regions"]]:
@@ -607,7 +658,7 @@ def evaluate(regions: list[Region], frozen: dict, out: Path | str | None = None,
         maps = {"all_no_ink": np.zeros(d.shape), "all_ink": np.ones(d.shape)}
         cache: dict = {}
         for m, c in frozen["selected"].items():
-            maps[m] = engine.score_map(d.volume, c, cache)
+            maps[m] = _score(r, c, cache, ext_maps)
             preds[m] = maps[m] > c["threshold"]
         n_ink = int((d.ink & test_eval).sum())
         scores = {}
