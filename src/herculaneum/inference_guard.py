@@ -88,7 +88,8 @@ def _run(infer: Infer, volume: np.ndarray, shape) -> np.ndarray:
     m = np.asarray(infer(np.array(volume, copy=True)), dtype=np.float64)
     if m.shape != tuple(shape):
         raise ValueError(f"the recipe returned a map of shape {m.shape}, expected {tuple(shape)}")
-    return m
+    # Inference may reuse its output buffer. Preserve each run independently.
+    return m.copy()
 
 
 def check_tune_independence(infer: Infer, volume: np.ndarray, tune: list[Tile], test: list[Tile], *,
@@ -105,8 +106,11 @@ def check_tune_independence(infer: Infer, volume: np.ndarray, tune: list[Tile], 
     """
     if volume.ndim != 3:
         raise ValueError("volume must be (Z, H, W)")
-    if atol < 0:
-        raise ValueError("atol must be >= 0")
+    if not np.isfinite(atol) or atol < 0:
+        raise ValueError("atol must be >= 0 and finite")
+    mutations = tuple(mutations)
+    if not mutations:
+        raise ValueError("at least one mutation is required")
     shape = volume.shape[1:]
     tune_m = tiles_mask(shape, tune)
     if not tune_m.any():
