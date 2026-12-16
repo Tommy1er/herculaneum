@@ -1,4 +1,6 @@
 """T32 synthetic rehearsal. Run with PYTHONPATH=src and the T29 adapter."""
+import argparse
+import json
 import tempfile
 from pathlib import Path
 
@@ -11,7 +13,18 @@ def predict(ct):
     return 1.0 - ct[2:6].mean(axis=0) / 255.0
 
 
-def run(root):
+def verify(auditor, root, *, complete):
+    ok, report = auditor.run_audit(
+        root / "frozen.json", root / "scores.json" if complete else None, root,
+        root / "uncertainty.json" if complete else None, maps_dir=root,
+        mode="certificate" if complete else "freeze",
+    )
+    if not ok or (complete and not report["certificate"]):
+        raise RuntimeError(f"Synthetic audit failed: {report['failed']}")
+    print(report["mode"], report["version"], report["n_checks"], "checks passed")
+
+
+def run(root, auditor=None):
     rng = np.random.default_rng(20261216)
     files = {}
     cfg = {
@@ -68,6 +81,9 @@ def run(root):
     tr = mr.load_regions(cfg, root, "tune")
     tm = mr.load_external_maps(cfg, tr, root, "tune")
     frozen = mr.freeze(tr, cfg, tm)
+    if auditor is not None:
+        (root / "frozen.json").write_text(json.dumps(frozen), encoding="utf-8")
+        verify(auditor, root, complete=False)
     assert len(frozen["all_candidates_in_order"]) == 5
     assert all(r["archive_at_freeze"] == "tune" for r in frozen["regions"])
     for path in hidden:
@@ -76,10 +92,18 @@ def run(root):
     fm = mr.load_external_maps(cfg, regions, root, "full")
     scores = mr.evaluate(regions, frozen, root / "scores.json", maps=fm, tune_regions=tr)
     out = mr.uncertainty(frozen, scores, root / "uncertainty.json")
+    if auditor is not None:
+        verify(auditor, root, complete=True)
     assert len(out["analyses"]) == 4
     print("OK: 4 regions, 5 candidates, 4 intervals, synthetic data only")
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--audit", action="store_true",
+                        help="Run with PYTHONPATH=src:scripts and the T34 auditor")
+    auditor = None
+    if parser.parse_args().audit:
+        import audit_multiregion as auditor
     with tempfile.TemporaryDirectory() as tmp:
-        run(Path(tmp))
+        run(Path(tmp), auditor)
