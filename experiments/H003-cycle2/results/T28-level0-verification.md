@@ -17,20 +17,14 @@ Chaque fenêtre `2048 × 3072` est alignée sur la grille de chunks Zarr `128 ×
 
 - **Écart 2D intra-repère `P0009B-R1` ↔ `P0009B-R2`** : **`1 536 px`** sur l'axe `x` (`≥ 3 × 512 px` de garde).
 
-## 2. Contrôle de séparation 3D entre `P0841-R1` (`ag1`) et `P0841-R2` (`ag2`)
+## 2. Contrôles de séparation physique 3D (`cKDTree`, marge contexte `64 px`)
 
-Les deux surfaces `auto_grown_20260220144552896` (`ag1`) et `auto_grown_20260220174252405` (`ag2`) partagent le même repère volumique 3D déclaré dans `meta.json` (`volume = "4.681um_113keV_1.2m_binmean_2_PHerc_0841"`). Les nuages de points 3D (`x.tif`, `y.tif`, `z.tif`) des deux fenêtres élargies d'une marge de contexte de **`64 px`** de chaque côté ont été comparés par distance euclidienne exacte (`scipy.spatial.cKDTree`) :
+1. **`P0841-R1` (`ag1`) ↔ `P0841-R2` (`ag2`)** (nuages `x.tif/y.tif/z.tif`, repère 3D réel `2,403 µm` confirmé par les bornes S3 dans la PR #90) :
+   - Distance euclidienne 3D **minimale = `2 414,84` unités 3D** (`p01 = 2 468,40`, médiane `3 475,73`), soit **`5 802,9 µm` (`~5,80 mm`)**.
+2. **`P0009B-R1` ↔ `P0009B-R2`** (nuages `x.tif/y.tif/z.tif` sur la surface `auto_grown_20250919055754487_inp_hr_2um`, `17 710` points par fenêtre avec marge `64 px`, repère `2,401 µm`) :
+   - Distance euclidienne 3D **minimale = `1 360,05` unités 3D** (`p01 = 1 401,47`, médiane `2 909,85`), soit **`3 265,5 µm` (`~3,27 mm`)** — aucun recouvrement 3D par repliement de surface (`> 21×` l'épaisseur de la dalle de `154 µm`).
 
-| Métrique 3D (`ag1` ↔ `ag2`, marge contexte `64 px`) | Valeur |
-|---|---:|
-| Distance euclidienne 3D **minimale** | **`2 414,84` unités 3D** |
-| Centile 1 % (`p01`) | `2 468,40` unités 3D |
-| Distance médiane | `3 475,73` unités 3D |
-| Distance minimale physique (borne basse à `2,403 µm/unité`) | **`~5,80 mm` (`5 802,9 µm`)** |
-| Distance minimale physique (à `4,681 µm/unité`, repère `meta.json`) | **`~11,30 mm` (`11 303,9 µm`)** |
-| Verdict de disjonction 3D | **PHYSICALLY DISJOINT** (`> 37 ×` l'épaisseur de la dalle 65 couches) |
-
-**Conclusion technique** : les **4 fenêtres** (`P0009B-R1`, `P0009B-R2`, `P0841-R1`, `P0841-R2`) sont toutes vérifiées au niveau 0, alignées sur chunks `128 px`, et **strictement disjointes dans l'espace physique 3D**, sans aucun accès aux étiquettes d'encre. Elles sont prêtes pour le dimensionnement T32 et une acquisition aveugle dès validation de la configuration cycle 2.
+**Conclusion technique** : les **4 fenêtres** (`P0009B-R1`, `P0009B-R2`, `P0841-R1`, `P0841-R2`) sont toutes vérifiées au niveau 0, alignées sur chunks `128 px`, et **strictement disjointes dans l'espace physique 3D** (`≥ 3,27 mm` sur `0009B`, `≥ 5,80 mm` sur `0841`), sans aucun accès aux étiquettes d'encre. Elles sont prêtes pour le dimensionnement T32 et une acquisition aveugle dès validation de la configuration cycle 2.
 
 ## 3. Reproductibilité
 
