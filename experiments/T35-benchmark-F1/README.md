@@ -71,7 +71,7 @@ Les seuils sont calibrés exclusivement sur la moitié gauche (`x = [0, 512)`) p
 
 ## 6. Reproductibilité
 
-Hash Git de base lors de l'exécution : `fb120d56af927e2b9b8c035908bb9596532524e0`.
+Le champ `git_commit` de `results.json` indique la base `fb120d56af927e2b9b8c035908bb9596532524e0`. Pour reproduire les métriques corrigées, utiliser [le script à la révision 9fa2d7e](https://github.com/Tommy1er/herculaneum/blob/9fa2d7e4e8886a91d1ed55095bc9bba8b1f59471/experiments/T35-benchmark-F1/benchmark_timesformer_gp.py), qui contient la comparaison stricte et le regroupement des ex æquo. Conserver le JSON archivé et comparer le nouveau fichier séparément.
 
 ```bash
 # 1. Environnement CPU isolé (hors dépôt Git)
@@ -90,7 +90,7 @@ echo "490a98f9491e1180274ed3a0c0a9c611d73a0109c0e0c0fbba1097562a972488  /tmp/f1_
     --weights /tmp/f1_cache/timesformer_GP_scroll1.safetensors \
     --data data/h003/P1667-R1_tune_only.npz \
     --manifest experiments/H003-cycle1/regions/P1667-R1/data-manifest.json \
-    --out experiments/T35-benchmark-F1/results.json
+    --out /tmp/f1_cache/results-reproduction.json
 ```
 
 Les sorties chiffrées complètes sont archivées dans [`results.json`](results.json).
