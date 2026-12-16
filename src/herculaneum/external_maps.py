@@ -243,7 +243,7 @@ def load_maps(config: dict, regions, tile_masks: dict, maps_dir: Path | str, pha
             if f["region_data_sha256"] != windows[r.region_id]:
                 raise ValueError(f"{what}: computed on another window than the region loaded (SHA-256)")
             tune = _read(maps_dir / f["tune_file"], f["tune_sha256"], r.data.shape, f"{what} (tuning file)")
-            if np.isfinite(tune[~tune_m]).any():
+            if not np.isnan(tune[~tune_m]).all():
                 raise ValueError(f"{what}: the tuning file holds values outside tuning tiles "
                                  "(it must be NaN there, so that freeze never sees test predictions)")
             _probabilities(tune, tune_m, f"{what} (tuning file)")

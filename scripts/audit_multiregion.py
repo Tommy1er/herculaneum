@@ -26,6 +26,12 @@ Checks, all against frozen.json / scores.json / uncertainty.json:
      thresholds at percentiles 1..n of the pooled tuning scores, F0.5 under the
      frozen weighting, ties (1e-12, first wins), every candidate row and the
      selected one per method;
+  3c. external candidates (config.external_maps, T32): the manifest digest
+      recorded at freeze, the manifest schema (external_maps.validate_manifest
+      mirrored), every map file (SHA-256, window shape, probabilities in
+      [0, 1]), the NaN cloisonnement of the tuning maps and the tune/full
+      coherence on the tuning tiles; external predictions are recomputed from
+      the FULL maps, never trusted from the published counts;
   4. per region and per method (including the all_no_ink / all_ink trivial
      baselines): test counts, per-tile counts, internal identity, prevalence;
   5. pooled scores and AP, by-papyrus scores, aggregated F0.5, totals;
@@ -51,6 +57,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -63,7 +70,10 @@ SCIPY_TRUNCATE = 4.0
 WEIGHTINGS = ("pooled", "region", "papyrus")
 COUNT_COLUMNS = ("tp", "fp", "fn", "tn")
 MIN_BLOCKS_WARNING = 20
-AUDIT_VERSION = "t34-1.1"
+MAX_ATOL = 1e-3            # external_maps.py:47 (tune_full_atol ceiling)
+EXTERNAL_SOURCE = "external"  # external_maps.py:46
+EXTERNAL_RESERVED = {"all_ink", "all_no_ink"}  # external_maps.py:48
+AUDIT_VERSION = "t34-1.3"
 
 
 # --------------------------------------------------------------- basics ---
@@ -330,6 +340,195 @@ def expand_grid(grid):
                             "layers": [int(layers[0]), int(layers[1])],
                             "params": dict(zip(names, combo))})
     return out
+
+
+# ------------------------------------------------------ external maps (T32) ---
+
+def _hex64(x) -> bool:
+    return isinstance(x, str) and len(x) == 64 and all(ch in "0123456789abcdef" for ch in x)
+
+
+def external_manifest_digest(config: dict) -> str:
+    """external_maps.manifest_digest (external_maps.py:126-127), canonical JSON."""
+    blob = json.dumps(config.get("external_maps", {}), sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(blob.encode()).hexdigest()
+
+
+def external_grid_names(config: dict) -> list:
+    """Block names of the external grid blocks, in listed order (external_maps.py:109)."""
+    return [b.get("name") for b in config.get("grid", []) if b.get("method") == EXTERNAL_SOURCE]
+
+
+def expand_candidates(config: dict) -> list:
+    """xm.expand_candidates (external_maps.py:127-139): engine blocks and external
+    blocks in listed order; external rows carry source/map_id and layers=None."""
+    out = []
+    for block in config.get("grid", []):
+        if block.get("method") == EXTERNAL_SOURCE:
+            for mid in block.get("maps", []) or []:
+                out.append({"order": len(out), "method": block.get("name"), "source": EXTERNAL_SOURCE,
+                            "map_id": mid, "layers": None, "params": {"map_id": mid}})
+        else:
+            out.extend({**c, "order": len(out)} for c in expand_grid([block]))
+    return out
+
+
+def candidate_radius(c: dict, config: dict) -> float:
+    """xm.candidate_radius (external_maps.py:140-142) + engine context_radius."""
+    if c.get("source") == EXTERNAL_SOURCE:
+        return float(config["external_maps"][c["map_id"]]["context_radius_px"])
+    return context_radius(c)
+
+
+def validate_external(A, config: dict) -> dict:
+    """xm.validate_manifest (external_maps.py:52-124), mirrored fail-closed (no file read)."""
+    ext = config.get("external_maps", {})
+    blocks = [b for b in config.get("grid", []) if b.get("method") == EXTERNAL_SOURCE]
+    region_ids = sorted(cr.get("region_id") for cr in config.get("regions", []))
+    data_sha = {cr.get("region_id"): cr.get("data_sha256") for cr in config.get("regions", [])}
+    problems = []
+    if not isinstance(ext, dict):
+        problems.append("external_maps must be an object {map_id: spec}")
+        ext = {}
+    if blocks and not ext:
+        problems.append("grid has an external block but config.external_maps is empty")
+    for mid, spec in (ext.items() if isinstance(ext, dict) else []):
+        if not isinstance(spec, dict):
+            problems.append(f"{mid}: spec must be an object")
+            continue
+        if not isinstance(spec.get("model_id"), str) or not spec["model_id"]:
+            problems.append(f"{mid}: model_id is required")
+        if not _hex64(spec.get("model_sha256")):
+            problems.append(f"{mid}: model_sha256 (64 lowercase hex) is required")
+        rad = spec.get("context_radius_px")
+        if isinstance(rad, bool) or not isinstance(rad, (int, float)) or not math.isfinite(rad) or rad < 0:
+            problems.append(f"{mid}: context_radius_px must be a number >= 0")
+        atol = spec.get("tune_full_atol", 0.0)
+        if isinstance(atol, bool) or not isinstance(atol, (int, float)) or not 0 <= atol <= MAX_ATOL:
+            problems.append(f"{mid}: tune_full_atol must be in [0, {MAX_ATOL}]")
+        regs = spec.get("regions")
+        if not isinstance(regs, dict):
+            problems.append(f"{mid}: regions must be an object {{region_id: files}}")
+            continue
+        if sorted(regs) != region_ids:
+            problems.append(f"{mid}: regions must cover exactly the config regions")
+        for rid, f in regs.items():
+            if not isinstance(f, dict):
+                problems.append(f"{mid}/{rid}: files must be an object")
+                continue
+            for k in ("tune_file", "full_file"):
+                if not isinstance(f.get(k), str) or not f[k].endswith(".npy"):
+                    problems.append(f"{mid}/{rid}: {k} must be a .npy file name")
+            if f.get("tune_file") == f.get("full_file"):
+                problems.append(f"{mid}/{rid}: tuning and full maps must be two files")
+            for k in ("tune_sha256", "full_sha256", "region_data_sha256"):
+                if not _hex64(f.get(k)):
+                    problems.append(f"{mid}/{rid}: {k} (64 lowercase hex) is required")
+            if f.get("region_data_sha256") != data_sha.get(rid):
+                problems.append(f"{mid}/{rid}: region_data_sha256 differs from the region's data_sha256")
+    names = external_grid_names(config)
+    engine_names = {b.get("method") for b in config.get("grid", []) if b.get("method") != EXTERNAL_SOURCE}
+    for name in names:
+        if not isinstance(name, str) or not name or name in METHODS or name in EXTERNAL_RESERVED \
+                or name == EXTERNAL_SOURCE:
+            problems.append(f"external grid block needs a new method name, got {name!r}")
+        if names.count(name) > 1:
+            problems.append(f"external method name {name!r} used twice")
+        block = next(b for b in config.get("grid", []) if b.get("name") == name)
+        maps = block.get("maps")
+        if not isinstance(maps, list) or not maps or len(set(maps)) != len(maps):
+            problems.append(f"{name!r}: maps must be a non-empty list without repeats")
+        else:
+            for mid in maps:
+                if mid not in ext:
+                    problems.append(f"{name!r}: map {mid!r} is not declared in external_maps")
+    clash = sorted(set(names) & engine_names)
+    if clash:
+        problems.append(f"external method names clash with engine methods of the grid: {clash}")
+    A.add("external.schema", not problems,
+          "external_maps manifest validates like external_maps.validate_manifest "
+          "(model fingerprints, per-region files, SHAs, window binding, name clashes)",
+          "ok", problems[:5] or "ok")
+    return ext if isinstance(ext, dict) else {}
+
+
+def load_external_maps(A, config: dict, state: dict, maps_dir, mode: str) -> None:
+    """xm.load_maps (external_maps.py:145-219), mirrored: the tuning maps are opened
+    in every mode (freeze included, full files never); the evaluation modes also
+    open the full maps and require them to equal the tuning maps on tuning tiles."""
+    ext = config.get("external_maps", {})
+    if not ext:
+        return
+    if maps_dir is None:
+        A.fail("external.maps_supplied",
+               "the frozen config declares external maps: pass --maps-dir with the map files")
+        return
+    maps_dir = Path(maps_dir)
+    for mid, spec in ext.items():
+        atol = float(spec.get("tune_full_atol", 0.0))
+        regs = spec.get("regions", {})
+        if not isinstance(regs, dict):
+            continue
+        for rid, f in regs.items():
+            st = state.get(rid)
+            if st is None or not isinstance(f, dict) or not _hex64(f.get("tune_sha256")):
+                continue
+            shape = st["ink"].shape
+            tune_mask = tiles_mask(shape, st["tune"])
+            test_mask = tiles_mask(shape, st["test"])
+
+            def _read(name: str, sha: str):
+                p = maps_dir / name
+                if not p.is_file():
+                    raise FileNotFoundError(f"{name} not found in {maps_dir}")
+                if file_sha256(p) != sha:
+                    raise ValueError(f"SHA-256 {file_sha256(p)} differs from the declared {sha}")
+                a = np.load(p, allow_pickle=False)
+                if a.dtype not in (np.float32, np.float64) or a.ndim != 2 or tuple(a.shape) != tuple(shape):
+                    raise ValueError(f"expected a float32/float64 2D map of the window shape, "
+                                     f"got {a.dtype} {a.shape}")
+                return a.astype(np.float64)
+
+            try:
+                tune = _read(f["tune_file"], f["tune_sha256"])
+            except Exception as e:
+                A.fail(f"external.{mid}.{rid}.tune_file", f"tuning map could not be loaded/verified: {e}")
+                continue
+            if not np.isnan(tune[~tune_mask]).all():
+                A.fail(f"external.{mid}.{rid}.tune_file_nan_outside",
+                       "the tuning map holds values outside the tuning tiles (any non-NaN "
+                       "value, finite or infinite, is refused; it must be NaN there, so the "
+                       "freeze never saw test predictions — mirrors external_maps #79)")
+            else:
+                A.add(f"external.{mid}.{rid}.tune_file_nan_outside", True,
+                      "the tuning map is NaN everywhere outside the tuning tiles")
+            v = tune[tune_mask]
+            A.add(f"external.{mid}.{rid}.tune_probabilities",
+                  bool(np.isfinite(v).all()) and (v.size == 0 or (float(v.min()) >= 0.0 and float(v.max()) <= 1.0)),
+                  "tuning map values are probabilities in [0, 1] on the tuning tiles")
+            st.setdefault("ext_tune", {})[mid] = tune
+            if mode == "freeze":
+                continue  # the engine never opens the full maps before the evaluation
+            try:
+                full = _read(f["full_file"], f["full_sha256"])
+            except Exception as e:
+                A.fail(f"external.{mid}.{rid}.full_file", f"full map could not be loaded/verified: {e}")
+                continue
+            v = full[tune_mask | test_mask]
+            A.add(f"external.{mid}.{rid}.full_probabilities",
+                  bool(np.isfinite(v).all()) and (v.size == 0 or (float(v.min()) >= 0.0 and float(v.max()) <= 1.0)),
+                  "full map values are probabilities in [0, 1] wherever a prediction is used")
+            if tune_mask.any() and (not np.isfinite(full[tune_mask]).all()
+                                    or not np.isfinite(tune[tune_mask]).all()
+                                    or float(np.abs(full[tune_mask] - tune[tune_mask]).max()) > atol):
+                A.fail(f"external.{mid}.{rid}.full_equals_tune",
+                       f"the full map differs from the frozen tuning map on tuning tiles "
+                       f"(max |diff| > {atol}): the model was rerun or saw the test band")
+            else:
+                A.add(f"external.{mid}.{rid}.full_equals_tune", True,
+                      "the full map equals the frozen tuning map on every tuning tile "
+                      f"(within tune_full_atol = {atol})")
+            st.setdefault("ext_full", {})[mid] = full
 
 
 def counts_at(scores, labels, thresholds):
@@ -628,7 +827,7 @@ def rederive_selection(regions_spec, state, config, weighting):
     Returns (rows in candidate order, best row per method, used_for_selection per
     region). Raises ValueError where the engine's freeze would refuse.
     """
-    candidates = expand_grid(config["grid"])
+    candidates = expand_candidates(config)
     papyrus_of = {fr["region_id"]: fr["papyrus_id"] for fr in regions_spec}
     sel = [fr["region_id"] for fr in regions_spec if state[fr["region_id"]]["tune_mask"].any()]
     if not sel or not any(state[r]["tune_labels"].any() for r in sel):
@@ -652,12 +851,17 @@ def rederive_selection(regions_spec, state, config, weighting):
     for c in candidates:
         per = {}
         for r in sel:
-            key = tuple(c["layers"])
-            if key not in images[r]:
-                images[r][key] = layer_mean01(state[r]["volume"], key)
-            m = np.asarray(METHODS[c["method"]](images[r][key], **c["params"]), dtype=np.float64)
+            if c.get("source") == EXTERNAL_SOURCE:
+                m = state[r].get("ext_tune", {}).get(c["map_id"])
+                if m is None:
+                    raise ValueError(f"external map {c['map_id']!r} not loaded for region {r}")
+            else:
+                key = tuple(c["layers"])
+                if key not in images[r]:
+                    images[r][key] = layer_mean01(state[r]["volume"], key)
+                m = np.asarray(METHODS[c["method"]](images[r][key], **c["params"]), dtype=np.float64)
             mask = state[r]["tune_mask"]
-            per[r] = (m[mask], state[r]["tune_labels"][mask])
+            per[r] = (np.asarray(m, dtype=np.float64)[mask], state[r]["tune_labels"][mask])
         pooled = np.concatenate([s for s, _ in per.values()])
         thresholds = np.percentile(pooled, np.arange(1, n_thr + 1))
         counts = {r: counts_at(s, lab, thresholds) for r, (s, lab) in per.items()}
@@ -666,7 +870,7 @@ def rederive_selection(regions_spec, state, config, weighting):
             f = aggregate_f05({r: v[i] for r, v in counts.items()}, papyrus_of, weighting)
             if f > best_fc + 1e-12:
                 best_t, best_fc = float(t), float(f)
-        row = {**c, "context_radius_px": context_radius(c), "threshold": best_t, "tune_f05": round(best_fc, 6)}
+        row = {**c, "context_radius_px": candidate_radius(c, config), "threshold": best_t, "tune_f05": round(best_fc, 6)}
         rows.append(row)
         if c["method"] not in best_f or best_fc > best_f[c["method"]] + 1e-12:
             best_f[c["method"]], best[c["method"]] = best_fc, row
@@ -692,7 +896,8 @@ def _row_diff(expected, published):
 MODES = ("certificate", "partial", "freeze")
 
 
-def run_audit(frozen_path, scores_path, data_dir, uncertainty_path=None, report_path=None, *, mode=None):
+def run_audit(frozen_path, scores_path, data_dir, uncertainty_path=None, report_path=None, *,
+              mode=None, maps_dir=None):
     """Run every check; return (ok, report dict). Never raises for a data mismatch.
 
     mode = "certificate" (default when scores are given): scores AND uncertainty
@@ -744,11 +949,18 @@ def run_audit(frozen_path, scores_path, data_dir, uncertainty_path=None, report_
     else:
         A.add("schema.weighting", weighting in WEIGHTINGS, "weighting known", list(WEIGHTINGS), weighting)
     selected = frozen.get("selected", {})
-    unknown = sorted(m for m in selected if m not in METHODS)
-    A.add("schema.methods_known", not unknown, "every selected method is reimplemented in the auditor",
-          sorted(METHODS), unknown or "ok")
+    ext_names = set(external_grid_names(config))
+    unknown = sorted(m for m in selected if m not in METHODS and m not in ext_names)
+    A.add("schema.methods_known", not unknown, "every selected method is reimplemented in the auditor "
+          "or is a declared external block name", sorted(list(METHODS) + sorted(ext_names)), unknown or "ok")
     if unknown:
-        selected = {m: c for m, c in selected.items() if m in METHODS}
+        selected = {m: c for m, c in selected.items() if m in METHODS or m in ext_names}
+    bad_ext_sel = {m: c.get("map_id") for m, c in selected.items()
+                   if m in ext_names and (c.get("source") != EXTERNAL_SOURCE
+                                          or c.get("map_id") not in config.get("external_maps", {}))}
+    A.add("external.selected_known", not bad_ext_sel,
+          "every selected external method carries source='external' and a declared map_id",
+          "ok", bad_ext_sel or "ok")
 
     # 2. frozen digest ------------------------------------------------------
     digest = frozen_digest(frozen)
@@ -758,6 +970,14 @@ def run_audit(frozen_path, scores_path, data_dir, uncertainty_path=None, report_
     if unc is not None:
         A.add("digest.frozen_vs_uncertainty", unc.get("frozen_sha256") == digest,
               "uncertainty.json must carry the same frozen digest", digest, unc.get("frozen_sha256"))
+
+    # 2b. external maps: manifest digest and schema (no file read yet) --------
+    if config.get("external_maps") or external_grid_names(config):
+        A.add("external.manifest_digest",
+              frozen.get("external_maps_manifest_sha256") == external_manifest_digest(config),
+              "external_maps manifest digest recomputed (external_maps.py:126-127) equals the frozen record",
+              external_manifest_digest(config), frozen.get("external_maps_manifest_sha256"))
+        validate_external(A, config)
 
     # 3. per region: config echo, raw data, tiles, tuning pixels --------------
     regions_spec = frozen.get("regions", [])
@@ -786,9 +1006,10 @@ def run_audit(frozen_path, scores_path, data_dir, uncertainty_path=None, report_
 
     radius = None
     try:
-        radius = max(context_radius(c) for c in expand_grid(config.get("grid", [])))
+        radius = max(candidate_radius(c, config) for c in expand_candidates(config))
         A.add("freeze.max_context_radius", close(radius, frozen.get("max_context_radius_px", -1), 1e-12),
-              "max context radius recomputed from the config grid", radius, frozen.get("max_context_radius_px"))
+              "max context radius recomputed from the config grid (external context_radius_px included)",
+              radius, frozen.get("max_context_radius_px"))
     except Exception as e:
         A.fail("freeze.max_context_radius", f"radius recomputation from the config grid failed: {e}")
 
@@ -842,9 +1063,14 @@ def run_audit(frozen_path, scores_path, data_dir, uncertainty_path=None, report_
               [int(tune_mask.sum()), int(tune_labels.sum())],
               [fr.get("tune_supervised_px"), fr.get("tune_ink_px")])
         bad_layers = [c["order"] for c in frozen.get("all_candidates_in_order", [])
-                      if not 0 <= c["layers"][0] < c["layers"][1] <= volume.shape[0]]
+                      if c.get("layers") is not None
+                      and not 0 <= c["layers"][0] < c["layers"][1] <= volume.shape[0]]
         A.add(f"region.{rid}.layers_within_volume", not bad_layers,
               "every candidate's layers fit the volume Z", "ok", bad_layers or "ok")
+
+    # 3a2. external map files (tuning maps in every mode, full maps otherwise)
+    if config.get("external_maps"):
+        load_external_maps(A, config, state, maps_dir, mode)
 
     # geometry, within and across regions (frame / origin_yx)
     if radius is not None:
@@ -913,7 +1139,8 @@ def run_audit(frozen_path, scores_path, data_dir, uncertainty_path=None, report_
         "mode": mode,
         "certificate": ok and mode == "certificate",
         "inputs": {"frozen": str(frozen_path), "scores": str(scores_path) if scores_path else None,
-                   "uncertainty": str(uncertainty_path) if uncertainty_path else None, "data_dir": str(data_dir)},
+                   "uncertainty": str(uncertainty_path) if uncertainty_path else None, "data_dir": str(data_dir),
+                   "maps_dir": str(maps_dir) if maps_dir else None},
         "frozen_sha256_recomputed": digest,
         "geometry_not_checkable": notes,
         "n_checks": len(A.checks),
@@ -973,8 +1200,14 @@ def _audit_scores(A, scores, regions_spec, state, selected, methods, papyrus_of,
         maps = {"all_no_ink": np.zeros(ink.shape), "all_ink": np.ones(ink.shape)}
         for m, c in selected.items():
             try:
-                maps[m] = np.asarray(METHODS[m](layer_mean01(st["volume"], c["layers"]), **c["params"]),
-                                     dtype=np.float64)
+                if c.get("source") == EXTERNAL_SOURCE:
+                    got = st.get("ext_full", {}).get(c["map_id"])
+                    if got is None:
+                        raise ValueError("full external map not loaded (see the external.* failures above)")
+                    maps[m] = got
+                else:
+                    maps[m] = np.asarray(METHODS[m](layer_mean01(st["volume"], c["layers"]), **c["params"]),
+                                         dtype=np.float64)
             except Exception as e:
                 A.fail(f"region.{rid}.{m}.score_map", f"score map could not be computed: {e}")
                 maps[m] = np.zeros(ink.shape)
@@ -1094,7 +1327,9 @@ def plan_is_valid(plan, config) -> bool:
     if not isinstance(plan, dict):
         return False
     seed, n_res, sizes = plan.get("seed"), plan.get("n_resamples"), plan.get("block_tiles")
-    known = {b.get("method") for b in config.get("grid", []) if isinstance(b, dict)} | {"all_ink", "all_no_ink"}
+    known = ({b.get("method") for b in config.get("grid", [])
+              if isinstance(b, dict) and b.get("method") != EXTERNAL_SOURCE}
+             | set(external_grid_names(config)) | {"all_ink", "all_no_ink"})
     pairs = [plan.get("primary")] + list(plan.get("secondary", []) or [])
     ok_pairs = all(isinstance(p, list) and len(p) == 2 and p[0] != p[1] and set(p) <= known for p in pairs)
     return bool(is_count(seed) and is_count(n_res) and n_res >= 100
@@ -1177,6 +1412,8 @@ def main(argv=None) -> int:
     ap.add_argument("--scores", help="scores.json produced by run_multiregion.py evaluate")
     ap.add_argument("--uncertainty", help="uncertainty.json produced by run_multiregion.py uncertainty")
     ap.add_argument("--data-dir", required=True, help="directory holding the regions' npz windows")
+    ap.add_argument("--maps-dir", help="directory holding the external maps (.npy) when the frozen "
+                    "config declares external_maps (tuning maps in --freeze-only, full maps otherwise)")
     ap.add_argument("--report", help="write the full check list to this JSON file")
     group = ap.add_mutually_exclusive_group()
     group.add_argument("--partial", action="store_true",
@@ -1189,7 +1426,8 @@ def main(argv=None) -> int:
     if not args.freeze_only and not args.scores:
         ap.error("--scores is required (or --freeze-only before the evaluation)")
     mode = "freeze" if args.freeze_only else "partial" if args.partial else "certificate"
-    ok, report = run_audit(args.frozen, args.scores, args.data_dir, args.uncertainty, args.report, mode=mode)
+    ok, report = run_audit(args.frozen, args.scores, args.data_dir, args.uncertainty, args.report, mode=mode,
+                           maps_dir=args.maps_dir)
     print(f"audit_multiregion {AUDIT_VERSION} [{mode}]: "
           f"{report['n_checks'] - report['n_failed']}/{report['n_checks']} checks passed")
     print(f"frozen SHA-256 (recomputed): {report['frozen_sha256_recomputed']}")
