@@ -1,7 +1,8 @@
 {
   "task": "T28",
-  "generated_utc": "2026-12-15T14:40:54Z",
+  "generated_utc": "2026-12-16T09:26:38Z",
   "ink_labels_accessed": false,
+  "http_transport": "StrictHTTPZarrStore (fail-closed)",
   "bucket": "scrollprize/datasets (Hugging Face public bucket)",
   "candidates": [
     {
@@ -22,10 +23,34 @@
         128,
         128
       ],
+      "level2_shape_zyx": [
+        17,
+        6496,
+        5312
+      ],
+      "level2_scale_zyx": [
+        {
+          "scale": [
+            1.0,
+            4.0,
+            4.0
+          ],
+          "type": "scale"
+        },
+        {
+          "translation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "type": "translation"
+        }
+      ],
       "dtype": "|u1",
       "shapes_match_vol_sup_ink": true,
       "chunks_match_vol_sup_ink": true,
       "blind_supervision_scan": {
+        "reader": "StrictHTTPZarrStore (fail-closed)",
         "pyramid_level": 5,
         "level_shape_zyx": [
           65,
@@ -34,7 +59,31 @@
         ],
         "global_supervision_fraction": 0.046,
         "best_2048x3072_coverage": 0.9557,
-        "windows_ge_90pct": 1998
+        "greedy_disjoint_2048x3072_ge_90pct_guard512": [
+          {
+            "approx_level0_y0": 18848,
+            "approx_level0_x0": 6976,
+            "level5_coverage": 0.9557
+          },
+          {
+            "approx_level0_y0": 18944,
+            "approx_level0_x0": 11552,
+            "level5_coverage": 0.9448
+          }
+        ],
+        "greedy_disjoint_2048x3072_ge_80pct_guard512": [
+          {
+            "approx_level0_y0": 18848,
+            "approx_level0_x0": 6976,
+            "level5_coverage": 0.9557
+          },
+          {
+            "approx_level0_y0": 18944,
+            "approx_level0_x0": 11552,
+            "level5_coverage": 0.9448
+          }
+        ],
+        "note": "Level-5 indicative upper bound only; level-0 verification required before dimensioning."
       }
     },
     {
@@ -55,10 +104,34 @@
         128,
         128
       ],
+      "level2_shape_zyx": [
+        17,
+        4191,
+        4678
+      ],
+      "level2_scale_zyx": [
+        {
+          "scale": [
+            1.0,
+            4.0,
+            4.0
+          ],
+          "type": "scale"
+        },
+        {
+          "translation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "type": "translation"
+        }
+      ],
       "dtype": "|u1",
       "shapes_match_vol_sup_ink": true,
       "chunks_match_vol_sup_ink": true,
       "blind_supervision_scan": {
+        "reader": "StrictHTTPZarrStore (fail-closed)",
         "pyramid_level": 5,
         "level_shape_zyx": [
           65,
@@ -67,7 +140,15 @@
         ],
         "global_supervision_fraction": 0.0245,
         "best_2048x3072_coverage": 0.8519,
-        "windows_ge_90pct": 0
+        "greedy_disjoint_2048x3072_ge_90pct_guard512": [],
+        "greedy_disjoint_2048x3072_ge_80pct_guard512": [
+          {
+            "approx_level0_y0": 2528,
+            "approx_level0_x0": 9568,
+            "level5_coverage": 0.8519
+          }
+        ],
+        "note": "Level-5 indicative upper bound only; level-0 verification required before dimensioning."
       }
     },
     {
@@ -88,10 +169,34 @@
         128,
         128
       ],
+      "level2_shape_zyx": [
+        17,
+        3567,
+        4854
+      ],
+      "level2_scale_zyx": [
+        {
+          "scale": [
+            1.0,
+            4.0,
+            4.0
+          ],
+          "type": "scale"
+        },
+        {
+          "translation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "type": "translation"
+        }
+      ],
       "dtype": "|u1",
       "shapes_match_vol_sup_ink": true,
       "chunks_match_vol_sup_ink": true,
       "blind_supervision_scan": {
+        "reader": "StrictHTTPZarrStore (fail-closed)",
         "pyramid_level": 5,
         "level_shape_zyx": [
           65,
@@ -100,7 +205,15 @@
         ],
         "global_supervision_fraction": 0.0281,
         "best_2048x3072_coverage": 0.8325,
-        "windows_ge_90pct": 0
+        "greedy_disjoint_2048x3072_ge_90pct_guard512": [],
+        "greedy_disjoint_2048x3072_ge_80pct_guard512": [
+          {
+            "approx_level0_y0": 4928,
+            "approx_level0_x0": 9568,
+            "level5_coverage": 0.8325
+          }
+        ],
+        "note": "Level-5 indicative upper bound only; level-0 verification required before dimensioning."
       }
     },
     {
@@ -121,10 +234,34 @@
         128,
         128
       ],
+      "level2_shape_zyx": [
+        17,
+        3968,
+        4736
+      ],
+      "level2_scale_zyx": [
+        {
+          "scale": [
+            1.0,
+            4.0,
+            4.0
+          ],
+          "type": "scale"
+        },
+        {
+          "translation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "type": "translation"
+        }
+      ],
       "dtype": "|u1",
       "shapes_match_vol_sup_ink": true,
       "chunks_match_vol_sup_ink": true,
       "blind_supervision_scan": {
+        "reader": "StrictHTTPZarrStore (fail-closed)",
         "pyramid_level": 5,
         "level_shape_zyx": [
           65,
@@ -133,7 +270,9 @@
         ],
         "global_supervision_fraction": 0.057,
         "best_2048x3072_coverage": 0.7723,
-        "windows_ge_90pct": 0
+        "greedy_disjoint_2048x3072_ge_90pct_guard512": [],
+        "greedy_disjoint_2048x3072_ge_80pct_guard512": [],
+        "note": "Level-5 indicative upper bound only; level-0 verification required before dimensioning."
       }
     },
     {
@@ -154,10 +293,34 @@
         128,
         128
       ],
+      "level2_shape_zyx": [
+        17,
+        6165,
+        3424
+      ],
+      "level2_scale_zyx": [
+        {
+          "scale": [
+            1.0,
+            4.0,
+            4.0
+          ],
+          "type": "scale"
+        },
+        {
+          "translation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "type": "translation"
+        }
+      ],
       "dtype": "|u1",
       "shapes_match_vol_sup_ink": true,
       "chunks_match_vol_sup_ink": true,
       "blind_supervision_scan": {
+        "reader": "StrictHTTPZarrStore (fail-closed)",
         "pyramid_level": 5,
         "level_shape_zyx": [
           65,
@@ -166,7 +329,15 @@
         ],
         "global_supervision_fraction": 0.0767,
         "best_2048x3072_coverage": 0.8761,
-        "windows_ge_90pct": 0
+        "greedy_disjoint_2048x3072_ge_90pct_guard512": [],
+        "greedy_disjoint_2048x3072_ge_80pct_guard512": [
+          {
+            "approx_level0_y0": 11296,
+            "approx_level0_x0": 4096,
+            "level5_coverage": 0.8761
+          }
+        ],
+        "note": "Level-5 indicative upper bound only; level-0 verification required before dimensioning."
       }
     },
     {
@@ -187,10 +358,34 @@
         128,
         128
       ],
+      "level2_shape_zyx": [
+        17,
+        5920,
+        7936
+      ],
+      "level2_scale_zyx": [
+        {
+          "scale": [
+            1.0,
+            4.0,
+            4.0
+          ],
+          "type": "scale"
+        },
+        {
+          "translation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "type": "translation"
+        }
+      ],
       "dtype": "|u1",
       "shapes_match_vol_sup_ink": true,
       "chunks_match_vol_sup_ink": true,
       "blind_supervision_scan": {
+        "reader": "StrictHTTPZarrStore (fail-closed)",
         "pyramid_level": 5,
         "level_shape_zyx": [
           65,
@@ -199,7 +394,9 @@
         ],
         "global_supervision_fraction": 0.007,
         "best_2048x3072_coverage": 0.4827,
-        "windows_ge_90pct": 0
+        "greedy_disjoint_2048x3072_ge_90pct_guard512": [],
+        "greedy_disjoint_2048x3072_ge_80pct_guard512": [],
+        "note": "Level-5 indicative upper bound only; level-0 verification required before dimensioning."
       }
     },
     {
@@ -220,10 +417,34 @@
         128,
         128
       ],
+      "level2_shape_zyx": [
+        17,
+        5835,
+        7974
+      ],
+      "level2_scale_zyx": [
+        {
+          "scale": [
+            1.0,
+            4.0,
+            4.0
+          ],
+          "type": "scale"
+        },
+        {
+          "translation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "type": "translation"
+        }
+      ],
       "dtype": "|u1",
       "shapes_match_vol_sup_ink": true,
       "chunks_match_vol_sup_ink": true,
       "blind_supervision_scan": {
+        "reader": "StrictHTTPZarrStore (fail-closed)",
         "pyramid_level": 5,
         "level_shape_zyx": [
           65,
@@ -232,7 +453,9 @@
         ],
         "global_supervision_fraction": 0.003,
         "best_2048x3072_coverage": 0.1789,
-        "windows_ge_90pct": 0
+        "greedy_disjoint_2048x3072_ge_90pct_guard512": [],
+        "greedy_disjoint_2048x3072_ge_80pct_guard512": [],
+        "note": "Level-5 indicative upper bound only; level-0 verification required before dimensioning."
       }
     },
     {
@@ -253,10 +476,34 @@
         128,
         128
       ],
+      "level2_shape_zyx": [
+        17,
+        5777,
+        8091
+      ],
+      "level2_scale_zyx": [
+        {
+          "scale": [
+            1.0,
+            4.0,
+            4.0
+          ],
+          "type": "scale"
+        },
+        {
+          "translation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "type": "translation"
+        }
+      ],
       "dtype": "|u1",
       "shapes_match_vol_sup_ink": true,
       "chunks_match_vol_sup_ink": true,
       "blind_supervision_scan": {
+        "reader": "StrictHTTPZarrStore (fail-closed)",
         "pyramid_level": 5,
         "level_shape_zyx": [
           65,
@@ -265,7 +512,9 @@
         ],
         "global_supervision_fraction": 0.016,
         "best_2048x3072_coverage": 0.5275,
-        "windows_ge_90pct": 0
+        "greedy_disjoint_2048x3072_ge_90pct_guard512": [],
+        "greedy_disjoint_2048x3072_ge_80pct_guard512": [],
+        "note": "Level-5 indicative upper bound only; level-0 verification required before dimensioning."
       }
     },
     {
@@ -286,10 +535,34 @@
         128,
         128
       ],
+      "level2_shape_zyx": [
+        17,
+        2560,
+        3290
+      ],
+      "level2_scale_zyx": [
+        {
+          "scale": [
+            1.0,
+            4.0,
+            4.0
+          ],
+          "type": "scale"
+        },
+        {
+          "translation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "type": "translation"
+        }
+      ],
       "dtype": "|u1",
       "shapes_match_vol_sup_ink": true,
       "chunks_match_vol_sup_ink": true,
       "blind_supervision_scan": {
+        "reader": "StrictHTTPZarrStore (fail-closed)",
         "pyramid_level": 5,
         "level_shape_zyx": [
           65,
@@ -298,7 +571,9 @@
         ],
         "global_supervision_fraction": 0.0455,
         "best_2048x3072_coverage": 0.6862,
-        "windows_ge_90pct": 0
+        "greedy_disjoint_2048x3072_ge_90pct_guard512": [],
+        "greedy_disjoint_2048x3072_ge_80pct_guard512": [],
+        "note": "Level-5 indicative upper bound only; level-0 verification required before dimensioning."
       }
     },
     {
@@ -319,10 +594,26 @@
         128,
         128
       ],
+      "level2_shape_zyx": [
+        17,
+        6030,
+        7475
+      ],
+      "level2_scale_zyx": [
+        {
+          "type": "scale",
+          "scale": [
+            4.0,
+            4.0,
+            4.0
+          ]
+        }
+      ],
       "dtype": "|u1",
       "shapes_match_vol_sup_ink": false,
       "chunks_match_vol_sup_ink": false,
       "blind_supervision_scan": {
+        "reader": "StrictHTTPZarrStore (fail-closed)",
         "pyramid_level": 5,
         "level_shape_zyx": [
           65,
@@ -331,7 +622,9 @@
         ],
         "global_supervision_fraction": 0.0156,
         "best_2048x3072_coverage": 0.6912,
-        "windows_ge_90pct": 0
+        "greedy_disjoint_2048x3072_ge_90pct_guard512": [],
+        "greedy_disjoint_2048x3072_ge_80pct_guard512": [],
+        "note": "Level-5 indicative upper bound only; level-0 verification required before dimensioning."
       }
     }
   ]

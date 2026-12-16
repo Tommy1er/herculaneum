@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
-"""T28 — Blind public-source & native-resolution catalog for Cycle 2 candidate papyri.
+"""T28 — Fail-closed blind public-source & native-resolution catalog for Cycle 2 candidate papyri.
 
 Strictly blind to ink labels:
-  - Reads ONLY Zarr metadata JSONs (`.zattrs`, `0/.zarray`) for volume, supervision, and ink arrays
-    (never reads any chunk of `*_inklabels.zarr`).
-  - Reads ONLY the coarsest pyramid level (level 5) of `*_supervision_mask.zarr` to measure
-    maximum supervised coverage for a 2048x3072 window.
+  - Reads ONLY Zarr metadata JSONs (`.zattrs`, `0/.zarray`, `2/.zarray`) for volume, supervision,
+    and ink arrays (never reads any chunk of `*_inklabels.zarr`).
+  - Reads ONLY pyramid level 5 of `*_supervision_mask.zarr` using `open_strict_http_zarr`
+    (fail-closed HTTP transport; transport errors propagate rather than silently zero-filling).
+  - Computes BOTH descriptive max sliding coverage and greedy DISJOINT 2048x3072 windows
+    (with >= 512 px guard margin) at level 5 (indicative pre-selection only; level-0
+    verification is required before dimensioning).
 
 Usage:
-  .venv/bin/python3 experiments/H003-cycle2/scan_t28_sources.py \
+  PYTHONPATH=src .venv/bin/python3 experiments/H003-cycle2/scan_t28_sources.py \
       --out experiments/H003-cycle2/t28_sources_catalog.json
 """
 from __future__ import annotations
@@ -16,13 +19,16 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import sys
+import time
 import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
-import fsspec
 import numpy as np
-import zarr
+
+sys.path.insert(0, "src")
+from herculaneum.holdout import open_strict_http_zarr
 
 BUCKET_BASE = "https://huggingface.co/buckets/scrollprize/datasets/resolve"
 
@@ -43,8 +49,7 @@ UM_RE = re.compile(r"([0-9]+\.[0-9]+)um")
 KEV_RE = re.compile(r"([0-9]+)keV")
 
 
-def fetch_json(url: str, retries: int = 3) -> dict:
-    import time
+def fetch_json(url: str, retries: int = 4) -> dict:
     last_err: Exception | None = None
     for attempt in range(retries):
         try:
@@ -58,6 +63,31 @@ def fetch_json(url: str, retries: int = 3) -> dict:
     raise last_err
 
 
+def greedy_disjoint_windows(
+    win_cov: np.ndarray, wh: int, ww: int, guard_px_lvl: int, min_cov: float, stride: int
+) -> list[dict]:
+    """Greedily pick non-overlapping windows separated by at least `guard_px_lvl`."""
+    avail = win_cov.copy()
+    picked: list[dict] = []
+    while True:
+        flat_idx = int(np.argmax(avail))
+        best = float(avail.ravel()[flat_idx])
+        if best < min_cov:
+            break
+        y, x = divmod(flat_idx, avail.shape[1])
+        picked.append({
+            "approx_level0_y0": int(y * stride),
+            "approx_level0_x0": int(x * stride),
+            "level5_coverage": round(best, 4),
+        })
+        y_lo = max(0, y - wh - guard_px_lvl + 1)
+        y_hi = min(avail.shape[0], y + wh + guard_px_lvl)
+        x_lo = max(0, x - ww - guard_px_lvl + 1)
+        x_hi = min(avail.shape[1], x + ww + guard_px_lvl)
+        avail[y_lo:y_hi, x_lo:x_hi] = -1.0
+    return picked
+
+
 def scan_candidate(label: str, prefix: str, stem: str) -> dict:
     vol_url = f"{BUCKET_BASE}/{prefix}/{stem}.zarr"
     sup_url = f"{BUCKET_BASE}/{prefix}/{stem}_supervision_mask.zarr"
@@ -68,6 +98,13 @@ def scan_candidate(label: str, prefix: str, stem: str) -> dict:
     sup_arr = fetch_json(f"{sup_url}/0/.zarray")
     ink_arr = fetch_json(f"{ink_url}/0/.zarray")
 
+    # Inspect level 2 depth & scale (critical for M2 prepare_9um_isotropic_input)
+    vol_arr2 = fetch_json(f"{vol_url}/2/.zarray")
+    scale2 = None
+    for d in zattrs.get("multiscales", [{}])[0].get("datasets", []):
+        if d.get("path") == "2":
+            scale2 = d.get("coordinateTransformations")
+
     source_zarr = zattrs.get("source_zarr")
     um_match = UM_RE.search(source_zarr) if isinstance(source_zarr, str) else None
     kev_match = KEV_RE.search(source_zarr) if isinstance(source_zarr, str) else None
@@ -75,31 +112,23 @@ def scan_candidate(label: str, prefix: str, stem: str) -> dict:
     shapes_match = (vol_arr["shape"] == sup_arr["shape"] == ink_arr["shape"])
     chunks_match = (vol_arr["chunks"] == sup_arr["chunks"] == ink_arr["chunks"])
 
-    # Blind supervision coverage at coarsest pyramid level (never touches ink_url chunks)
-    sup_cov = None
-    for lvl in (5, 4, 3):
-        try:
-            arr = zarr.open_array(fsspec.get_mapper(f"{sup_url}/{lvl}"), mode="r")
-            sl = np.asarray(arr[:]).max(axis=0)
-            s = 2 ** lvl
-            wh, ww = max(1, 2048 // s), max(1, 3072 // s)
-            b = (sl > 0).astype(np.int32)
-            best_cov, n_ge90 = 0.0, 0
-            if b.shape[0] >= wh and b.shape[1] >= ww:
-                ii = np.pad(b, ((1, 0), (1, 0))).cumsum(0).cumsum(1)
-                win = ii[wh:, ww:] - ii[:-wh, ww:] - ii[wh:, :-ww] + ii[:-wh, :-ww]
-                best_cov = float(win.max()) / (wh * ww)
-                n_ge90 = int((win >= 0.90 * wh * ww).sum())
-            sup_cov = {
-                "pyramid_level": lvl,
-                "level_shape_zyx": list(arr.shape),
-                "global_supervision_fraction": round(float((sl > 0).mean()), 4),
-                "best_2048x3072_coverage": round(best_cov, 4),
-                "windows_ge_90pct": n_ge90,
-            }
-            break
-        except Exception:
-            continue
+    # Fail-closed blind supervision scan at pyramid level 5 (never touches ink_url chunks)
+    lvl = 5
+    arr = open_strict_http_zarr(f"{sup_url}/{lvl}", timeout=30.0, max_retries=5)
+    sl = np.asarray(arr[:]).max(axis=0)
+    s = 2 ** lvl  # 32 px per level-5 pixel
+    wh, ww = 2048 // s, 3072 // s  # 64 x 96
+    guard = 512 // s  # 16 px = 512 px at level 0
+    b = (sl > 0).astype(np.int32)
+    best_cov = 0.0
+    disjoint_90: list[dict] = []
+    disjoint_80: list[dict] = []
+    if b.shape[0] >= wh and b.shape[1] >= ww:
+        ii = np.pad(b, ((1, 0), (1, 0))).cumsum(0).cumsum(1)
+        win = (ii[wh:, ww:] - ii[:-wh, ww:] - ii[wh:, :-ww] + ii[:-wh, :-ww]) / float(wh * ww)
+        best_cov = float(win.max())
+        disjoint_90 = greedy_disjoint_windows(win, wh, ww, guard, 0.90, s)
+        disjoint_80 = greedy_disjoint_windows(win, wh, ww, guard, 0.80, s)
 
     return {
         "candidate_id": label,
@@ -111,10 +140,21 @@ def scan_candidate(label: str, prefix: str, stem: str) -> dict:
         "scan_energy_kev": int(kev_match.group(1)) if kev_match else None,
         "shape_zyx": vol_arr["shape"],
         "chunks_zyx": vol_arr["chunks"],
+        "level2_shape_zyx": vol_arr2["shape"],
+        "level2_scale_zyx": scale2,
         "dtype": vol_arr["dtype"],
         "shapes_match_vol_sup_ink": shapes_match,
         "chunks_match_vol_sup_ink": chunks_match,
-        "blind_supervision_scan": sup_cov,
+        "blind_supervision_scan": {
+            "reader": "StrictHTTPZarrStore (fail-closed)",
+            "pyramid_level": lvl,
+            "level_shape_zyx": list(arr.shape),
+            "global_supervision_fraction": round(float((sl > 0).mean()), 4),
+            "best_2048x3072_coverage": round(best_cov, 4),
+            "greedy_disjoint_2048x3072_ge_90pct_guard512": disjoint_90,
+            "greedy_disjoint_2048x3072_ge_80pct_guard512": disjoint_80,
+            "note": "Level-5 indicative upper bound only; level-0 verification required before dimensioning.",
+        },
     }
 
 
@@ -128,12 +168,21 @@ def main() -> None:
         "task": "T28",
         "generated_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "ink_labels_accessed": False,
+        "http_transport": "StrictHTTPZarrStore (fail-closed)",
         "bucket": "scrollprize/datasets (Hugging Face public bucket)",
         "candidates": rows,
     }
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(payload, indent=2) + "\n")
     print(f"Wrote {len(rows)} candidates to {args.out}")
+    for r in rows:
+        sc = r["blind_supervision_scan"]
+        print(
+            f"  {r['candidate_id']:15s} | um={str(r['native_voxel_um']):5s} | lvl2_z={r['level2_shape_zyx'][0]:2d} "
+            f"| best={sc['best_2048x3072_coverage']:.4f} "
+            f"| disj>=90%={len(sc['greedy_disjoint_2048x3072_ge_90pct_guard512'])} "
+            f"| disj>=80%={len(sc['greedy_disjoint_2048x3072_ge_80pct_guard512'])}"
+        )
 
 
 if __name__ == "__main__":
