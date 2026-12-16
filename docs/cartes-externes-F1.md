@@ -18,6 +18,18 @@ Un modèle F1 (inventaire T25) est exécuté hors du dépôt et livre, pour chaq
    `freeze` refuse des cartes chargées en phase « complète », `evaluate` refuse des cartes chargées en phase « réglage » ou depuis un autre manifeste que celui du gel (modèle changé après le gel, par exemple). Les cartes chargées sont aussi liées aux tuiles réglage/test sur lesquelles elles ont été vérifiées : si le découpage change après le chargement, `check`, `freeze` et `evaluate` refusent et demandent de les recharger.
 5. **Rayon du modèle.** `context_radius_px` (rayon du champ réceptif) entre dans les gardes géométriques de T20 (gap des bandes, 2 × rayon entre tuiles). Si le gap couvre ce rayon, l'égalité réglage/complet sur les tuiles de réglage montre que les prédictions de réglage n'ont pas utilisé la bande de test (inférence exécutée sur l'archive de réglage puis sur l'archive complète).
 
+## Mettre en forme les sorties d'un modèle (T35)
+
+`scripts/package_external_maps.py` transforme les sorties brutes d'un modèle en fichiers attendus par le moteur. Il prend une carte `<region_id>.npy` par région pour l'exécution de réglage (`--tune-run`) et une pour l'exécution complète (`--full-run`). Il écrit :
+
+- `<map_id>_<région>_tune.npy` : valeurs sur les tuiles de réglage, NaN ailleurs ;
+- `<map_id>_<région>_full.npy` ;
+- le bloc `external_maps` avec toutes les empreintes (`<map_id>.manifest.json`), et, avec `--into-config`, une copie de la config qui contient ce bloc.
+
+Le script ne lit aucune étiquette d'encre : la forme de chaque fenêtre vient du tableau `volume`, et chaque archive est vérifiée contre sa SHA-256 déclarée. Il refuse tout, sans rien écrire, si une carte manque, a une autre forme, n'est pas finie ou sort de [0, 1] là où une valeur est nécessaire, ou si l'exécution complète diffère de celle de réglage sur une tuile de réglage de plus que `--tune-full-atol` (0 par défaut).
+
+`scripts/synthetic_f1_chain.py --out DIR` produit une expérience F1 synthétique complète par le moteur : données, sorties brutes, cartes, config, `frozen.json`, `scores.json` et `uncertainty.json`. Elle sert d'entrée de test pour étendre l'auditeur T34 aux candidats externes (travail de GLM ou AURA). Le « modèle » y est une fonction bruitée des étiquettes et ne dit rien d'un modèle réel.
+
 ## Ce qui n'est pas vérifié ici
 
 - Le recouvrement entre les données d'entraînement du modèle et les papyri H003 : matrice de contamination T25, pré-enregistrement T32.
