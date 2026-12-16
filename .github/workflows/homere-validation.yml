@@ -45,7 +45,7 @@ jobs:
         run: |
           cd t75 && PYTHONPATH=src python -m pytest tests/test_audit_multiregion.py -q -p no:cacheprovider 2>&1 | tail -20
       - uses: actions/checkout@v4
-        with: { repository: Tommy1er/herculaneum, ref: 4f6fb3b, path: t86 }
+        with: { repository: Tommy1er/herculaneum, ref: 4f6fb3bb2cb11cdd3c6cc94287c1e62c0259388b, path: t86 }
       - name: T34 t34-1.3 (#86) tests
         continue-on-error: true
         run: |
