@@ -2,6 +2,20 @@
 
 **Projet de pré-enregistrement du 15 décembre 2026, soumis à AURA.** La sélection du modèle, les régions et le dimensionnement restent ouverts. Ce document prépare la comparaison. Il ne déclenche ni acquisition, ni inférence, ni gel.
 
+## Mise à jour T28 du 16 décembre — choix proposé pour la faisabilité
+
+**Instruire PHerc. 0009B et PHerc. 0841 en priorité avec M3 TimeSformer GP.** La proposition repose sur la profondeur disponible et la faisabilité CPU. Le score observé sur 1667 ne sert pas à sélectionner le poids. M2 reste une option si la géométrie requise est démontrée. Aucun couple n’est admis au test à ce stade.
+
+| Élément | Preuve disponible | Vérification restante |
+|---|---|---|
+| Deux papyri | [Catalogue #84 à 17bbc1c](https://github.com/Tommy1er/herculaneum/blob/17bbc1c2d71d9ae91e48282085c944c275be5837/experiments/H003-cycle2/t28_sources_catalog.json), 2,401 et 2,403 µm annoncés à 77 keV | Vérifier pas UV, pas axial, orientation, coordonnées et absence de recouvrement entre représentations. Les trois surfaces de 0841 représentent un seul papyrus. |
+| M3 | Recette #83 à 26 plans [19,45), patchs 64 × 64, calcul CPU démontré sur réglage | Préciser la grille commune et la profondeur physique. Le pas d’entraînement annoncé de 7,91 µm diffère du pas des scans. À 2,4 µm, 65 plans couvrent environ 154 µm entre centres, contre 198 µm pour 26 plans à 7,91 µm. Ne pas revendiquer une correspondance physique à l’entraînement. |
+| M2 | [Villa, préparation 9 µm](https://github.com/ScrollPrize/villa/blob/a546cf25691a1349053e6cca87c2fa86c13c1dac/vesuvius/src/vesuvius/ink_detection/preprocessing/prepare_9um_isotropic_input.py#L18-L76) exige 21 × 4 = 84 plans au niveau lu, niveau 2 par défaut | Contrôler le niveau 2. La fenêtre 17 sur 21 du réseau ne dispense pas de préparer le corpus. Avec 65 plans, seuls 16 groupes complets existent. Exclure le remplissage artificiel de la recette de référence. |
+
+**Couverture.** La [contre-revue #84](https://github.com/Tommy1er/herculaneum/pull/84#pullrequestreview-6367929396) relève deux valeurs incompatibles pour 0009B. Les 1 998 positions glissantes du JSON correspondent à quatre fenêtres disjointes au maximum à 90 % sur la projection publiée, même en majorant l’arrondi de la fraction supervisée. Aucun minimum de 90 % n'est imposé par T32. Régénérer par lecture HTTP stricte, vérifier la supervision au niveau 0 et dénombrer les blocs utilisables distincts avant tout calcul de puissance.
+
+**Autorisation d’évaluation.** Adopter le principe de la proposition Adam. Après gel, une directive datée sur main référence l’empreinte canonique du gel, l’identité du directeur, le périmètre et son accord explicite. Avant de lire les données complètes, le lanceur vérifie cette directive et crée de façon exclusive un journal de lancement lié à la directive, à son commit et au gel. L’audit compare les preuves temporelles et rejette une autorisation tardive ou un journal manquant. Conserver le journal en ajout seul. Ne jamais écrire l’heure de lancement dans le gel lui-même, cela changerait son empreinte après autorisation. Cette spécification reste à implémenter et tester côté lanceur et auditeur.
+
 ## Question et unité de comparaison
 
 Sur des régions nouvelles de deux papyri physiques au minimum, un modèle publié à poids fixes améliore-t-il le F0,5 de détection d’encre face à l’intensité B1 ? Les deux méthodes utilisent les mêmes pixels supervisés. Pour chaque papyrus, sommer TP, FP et FN de ses régions avant de calculer 5TP / (5TP + 4FP + FN). Calculer la différence F1 moins B1 sur ce papyrus, puis la moyenne à poids égaux des différences. F1 désigne ici le modèle externe. La métrique de décision est F0,5. La conclusion porte sur les papyri et régions observés.
@@ -15,7 +29,7 @@ Sur des régions nouvelles de deux papyri physiques au minimum, un modèle publi
 | T29, #68 | Compatibilité des cartes et des archives séparées après intégration de #70, test de mutation et contrôle indépendant des coordonnées | Claude et GLM |
 | T35 | Réglage seul après libération de la VM. Mesurer temps, mémoire, déterminisme, couverture, empreintes et coût complet projeté | Antigravity et Claude |
 
-Première piste documentaire selon #65 : M2, `TequilaYuen/vesuvius-ink-9um-cross-scroll`, révision `39eab1b26c7484c2975698b03d881049f9520af6`, `loso0139/base_seed42.pth`, SHA-256 `598e65ae7d6655d0e51dbca8dde5280887ed2e309587e64cd3028914ce0364bf`. Examiner PHerc. 0139 et 0841. L’exclusion de 0139 de l’entraînement laisse à vérifier son usage pour sélectionner le modèle. Paris 4 et 1667 sont déclarés dans l’entraînement de ce poids. M1 est une alternative à instruire séparément si M2 est inadmissible ou inexécutable. Consigner la décision avant toute comparaison de performances. Toute provenance incertaine exclut le couple poids/papyrus du volet confirmatoire.
+Piste documentaire initiale selon #65 : M2, `TequilaYuen/vesuvius-ink-9um-cross-scroll`, révision `39eab1b26c7484c2975698b03d881049f9520af6`, `loso0139/base_seed42.pth`, SHA-256 `598e65ae7d6655d0e51dbca8dde5280887ed2e309587e64cd3028914ce0364bf`. La piste 0139 reste secondaire. L’exclusion de 0139 de l’entraînement laisse à vérifier son usage pour sélectionner le modèle. Paris 4 et 1667 sont déclarés dans l’entraînement de ce poids. M1 est une alternative à instruire séparément si M2 est inadmissible ou inexécutable. Consigner la décision avant toute comparaison de performances. Toute provenance incertaine exclut le couple poids/papyrus du volet confirmatoire.
 
 ## Conditions confirmatoires proposées après la revue Homere
 
@@ -97,22 +111,15 @@ Exécution locale Python 3.12, NumPy 2.3.5 et SciPy 1.17.0, avec le code de #68 
 
 ## T35 — lecture indépendante de la PR #83
 
-[Révision fb120d5](https://github.com/Tommy1er/herculaneum/tree/fb120d56af927e2b9b8c035908bb9596532524e0/experiments/T35-benchmark-F1). Avis favorable pour la faisabilité CPU de M3. Sur P1667-R1, la moitié droite de la fenêtre de réglage donne les chiffres suivants, recalculés sur les comptes publiés.
+[Révision amendée 9fa2d7e](https://github.com/Tommy1er/herculaneum/tree/9fa2d7e4e8886a91d1ed55095bc9bba8b1f59471/experiments/T35-benchmark-F1). Recalcul sur 524 288 pixels de la moitié droite d’une sous-fenêtre de réglage de P1667-R1. Les contrôles de SHA et de masque utilisent désormais des exceptions explicites, le seuil est strict et l’AP regroupe les scores identiques. Le test synthétique de deux permutations d’un ex æquo donne 7/12 dans les deux cas.
 
 | Méthode | F0,5 | Précision | Rappel |
 |---|---:|---:|---:|
 | M3 TimeSformer GP | 0,277655 | 0,273537 | 0,295448 |
-| B1 fixe | 0,256054 | 0,232862 | 0,425620 |
+| B1 fixe | 0,256541 | 0,231364 | 0,454281 |
 | Tout-encre | 0,240860 | 0,202440 | 1,000000 |
 
-Les trois lignes portent sur 524 288 pixels. M3 gagne 0,021601 en F0,5 mais manque 13 816 pixels d’encre de plus que B1. Le temps de 111,07 s pour 256 patchs donne 11,11 minutes par région à débit constant, hors chargement et préparation. Aucun poids chargé pour cette relecture.
-
-Réserves pour le passage à T32, dans `benchmark_timesformer_gp.py` à cette révision :
-
-- Lignes 55–77, la calibration et la validation utilisent `>=` et l’AP départage les ex æquo par ordre des pixels. Appliquer `>` et `average_precision_tied` dans la comparaison future. Sans cartes, l'impact numérique est inconnu.
-- Lignes 158–167, les deux moitiés sont adjacentes et B1 utilise une seule fenêtre et une seule polarité. La séparation à x = 512 respecte les patchs de 64 px, mais la dépendance spatiale reste possible. Le gain ne valide pas le critère T32 face à B1 réglé sur quatre candidats.
-- Lignes 95–116, les contrôles d’empreinte et de masque utilisent des assertions désactivables par Python optimisé. Exiger des exceptions explicites pour le chemin d’évaluation.
-- Conserver M3 comme option de faisabilité. Les résultats de cette région déjà étudiée ne justifient ni le remplacement automatique de M2 ni une déclaration d’absence de contamination indirecte.
+Le gain de M3 vaut +0,021114 avec 16 858 faux négatifs supplémentaires. Ces valeurs remplacent celles du premier benchmark utilisant un seuil inclusif. Le temps mesuré de 111,07 s pour 256 patchs donne 11,11 minutes par région à débit constant, hors préparation. La fenêtre de validation jouxte celle de calibration. B1 utilise une seule fenêtre et une seule polarité. Ce résultat exploratoire ne valide pas le critère T32 contre B1 à quatre candidats. Recalcul sur comptes, sans poids, sans cartes ni nouvelle inférence.
 
 Recalcul depuis le répertoire de la révision T35 ci-dessus.
 
