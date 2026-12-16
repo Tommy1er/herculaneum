@@ -30,6 +30,8 @@ Zones de mutation (`scope`) :
 - Une mutation qui ne change aucun voxel (zone déjà constante à 255) est refusée plutôt que comptée comme réussie.
 - Une carte de mauvaise forme, ou non finie sur les pixels de réglage de la référence, est refusée. Une carte qui devient non finie après mutation échoue au contrôle.
 - Tests synthétiques : la normalisation globale de l'exemple T32 est détectée ; un filtre de rayon inférieur à l'écart passe ; un rayon supérieur à la distance réglage/test est détecté ; une recette bruitée échoue à `atol = 0` et passe à une tolérance supérieure à son bruit.
+- Les deux mutations sont complémentaires. La mutation constante déplace la moyenne de la zone mutée ; la mutation bruit change les valeurs en gardant à peu près leur moyenne. Une fuite qui ne dépend que de la moyenne de la zone réservée n'est donc vue que par la mutation constante : garder les deux mutations par défaut.
+- Le plus petit écart détectable dépend de la précision de la carte rendue par la recette et de la sensibilité de la fuite à chaque mutation. Une carte quantifiée (float16, uint8) peut masquer un petit effet. Le rapport indique `output_dtype` ; préférer une recette qui rend du float64, et fixer `atol` en tenant compte de ce plancher.
 - **Le contrôle détecte une dépendance que les deux mutations révèlent. Il ne prouve pas l'absence de dépendance pour toutes les entrées possibles.** Le rayon de contexte maximal doit encore être établi en lisant la recette : pavage, recouvrement, fenêtres d'attention, interpolations, normalisations (point 3 de la section T35 de #72).
 
 ## Usage prévu en T35

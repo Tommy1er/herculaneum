@@ -30,7 +30,7 @@ Infer = Callable[[np.ndarray], np.ndarray]
 
 SCOPES = ("test", "outside_tune")
 MUTATIONS = ("constant", "noise")
-DEFAULT_SEED = 20261216  # proposed in experiments/H003-cycle2/README.md (T32 draft)
+DEFAULT_SEED = 20261216  # proposed in experiments/H003-cycle2/README.md (T32, PR #72)
 
 
 def _map_digest(m: np.ndarray, mask: np.ndarray) -> str:
@@ -84,12 +84,12 @@ def mutate(volume: np.ndarray, mask: np.ndarray, kind: str, seed: int = DEFAULT_
     return out
 
 
-def _run(infer: Infer, volume: np.ndarray, shape) -> np.ndarray:
-    m = np.asarray(infer(np.array(volume, copy=True)), dtype=np.float64)
-    if m.shape != tuple(shape):
-        raise ValueError(f"the recipe returned a map of shape {m.shape}, expected {tuple(shape)}")
+def _run(infer: Infer, volume: np.ndarray, shape) -> tuple[np.ndarray, str]:
+    raw = np.asarray(infer(np.array(volume, copy=True)))
+    if raw.shape != tuple(shape):
+        raise ValueError(f"the recipe returned a map of shape {raw.shape}, expected {tuple(shape)}")
     # Inference may reuse its output buffer. Preserve each run independently.
-    return m.copy()
+    return np.array(raw, dtype=np.float64, copy=True), str(raw.dtype)
 
 
 def check_tune_independence(infer: Infer, volume: np.ndarray, tune: list[Tile], test: list[Tile], *,
@@ -117,13 +117,13 @@ def check_tune_independence(infer: Infer, volume: np.ndarray, tune: list[Tile], 
         raise ValueError("no tuning pixel")
     mut_m = mutation_mask(shape, tune, test, scope)
 
-    ref = _run(infer, volume, shape)
-    again = _run(infer, volume, shape)
+    ref, out_dtype = _run(infer, volume, shape)
+    again, _ = _run(infer, volume, shape)
     if not np.isfinite(ref[tune_m]).all():
         raise ValueError("the recipe returned non-finite scores on tuning pixels")
     noise = float(np.max(np.abs(again[tune_m] - ref[tune_m])))
     report = {
-        "scope": scope, "atol": atol, "seed": seed,
+        "scope": scope, "atol": atol, "seed": seed, "output_dtype": out_dtype,
         "tuning_pixels": int(tune_m.sum()), "mutated_columns": int(mut_m.sum()),
         "reference_sha256": _map_digest(ref, tune_m),
         "repeat": {"max_abs_diff": noise, "deterministic": noise <= atol},
@@ -134,7 +134,7 @@ def check_tune_independence(infer: Infer, volume: np.ndarray, tune: list[Tile], 
         changed = int(np.count_nonzero(vol != volume))
         if changed == 0:
             raise ValueError(f"the {kind!r} mutation changed no voxel (pick another constant)")
-        m = _run(infer, vol, shape)
+        m, _ = _run(infer, vol, shape)
         if not np.isfinite(m[tune_m]).all():
             diff = np.inf
             moved = int(tune_m.sum())

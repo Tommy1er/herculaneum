@@ -165,3 +165,9 @@ def test_nonfinite_tolerance_rejected(window, atol):
 def test_empty_mutation_iterator_rejected(window):
     with pytest.raises(ValueError, match="at least one mutation"):
         ig.check_tune_independence(local_mean, *window, mutations=iter(()))
+
+
+def test_report_records_the_recipe_output_dtype(window):
+    rep = ig.check_tune_independence(lambda v: local_mean(v).astype(np.float32), *window)
+    assert rep["output_dtype"] == "float32" and rep["passed"]
+    assert ig.check_tune_independence(local_mean, *window)["output_dtype"] == "float64"
