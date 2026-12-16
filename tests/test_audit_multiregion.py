@@ -624,6 +624,7 @@ def _external_run(tmp_path):
     maps_full = mr.load_external_maps(config, regions, maps_dir, "full")
     scores_path = tmp_path / "scores.json"
     mr.evaluate(regions, frozen, scores_path, maps=maps_full)
+    mr.uncertainty(frozen, json.loads(scores_path.read_text()), tmp_path / "uncertainty.json")
     return data, maps_dir, frozen_path, scores_path, tune_masks
 
 
@@ -636,8 +637,10 @@ def _redeclare(frozen, mid, rid, key, sha):
 
 @EXT_ENGINE
 def test_external_clean_run_passes(tmp_path):
+    """Full certificate run (frozen + scores + uncertainty + maps): the clean external
+    candidate passes every check, as the engine-side flow of T30 would."""
     data, maps_dir, frozen_path, scores_path, _ = _external_run(tmp_path)
-    ok, rep = aud.run_audit(frozen_path, scores_path, data, None, maps_dir=maps_dir)
+    ok, rep = aud.run_audit(frozen_path, scores_path, data, tmp_path / "uncertainty.json", maps_dir=maps_dir)
     assert ok, rep["failed"]
     ids = {c["id"] for c in rep["checks"]}
     assert "external.manifest_digest" in ids and "external.schema" in ids
@@ -680,6 +683,27 @@ def test_external_tune_nan_outside_tune_tiles(tmp_path):
     fp = _write(tmp_path, "frozen2.json", f)
     ok, rep = aud.run_audit(fp, scores_path, data, None, maps_dir=maps_dir)
     assert not ok and "external.f1_a.A1.tune_file_nan_outside" in rep["failed"]
+
+
+@EXT_ENGINE
+@pytest.mark.parametrize("value", [np.inf, -np.inf])
+def test_external_tune_inf_outside_tune_tiles(tmp_path, value):
+    """A tuning map holding an infinite value outside the tuning tiles is refused even
+    when every SHA is redeclared: auditor side of the #79 engine fix (t34-1.3)."""
+    data, maps_dir, frozen_path, scores_path, tm = _external_run(tmp_path)
+    p = maps_dir / "f1a_A1_tune.npy"
+    a = np.load(p)
+    ys, xs = np.where(~tm["A1"])
+    a[ys[0], xs[0]] = value
+    np.save(p, a)
+    f = json.loads(frozen_path.read_text())
+    _redeclare(f, "f1_a", "A1", "tune_sha256", aud.file_sha256(p))
+    fp = _write(tmp_path, "frozen2.json", f)
+    ok, rep = aud.run_audit(fp, scores_path, data, None, maps_dir=maps_dir)
+    assert not ok and "external.f1_a.A1.tune_file_nan_outside" in rep["failed"]
+    # the SHA gate itself passed (the tampered SHA was redeclared): only the
+    # NaN cloisonnement catches this one.
+    assert "external.f1_a.A1.tune_file" not in rep["failed"]
 
 
 @EXT_ENGINE

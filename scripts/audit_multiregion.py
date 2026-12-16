@@ -73,7 +73,7 @@ MIN_BLOCKS_WARNING = 20
 MAX_ATOL = 1e-3            # external_maps.py:47 (tune_full_atol ceiling)
 EXTERNAL_SOURCE = "external"  # external_maps.py:46
 EXTERNAL_RESERVED = {"all_ink", "all_no_ink"}  # external_maps.py:48
-AUDIT_VERSION = "t34-1.2"
+AUDIT_VERSION = "t34-1.3"
 
 
 # --------------------------------------------------------------- basics ---
@@ -494,10 +494,11 @@ def load_external_maps(A, config: dict, state: dict, maps_dir, mode: str) -> Non
             except Exception as e:
                 A.fail(f"external.{mid}.{rid}.tune_file", f"tuning map could not be loaded/verified: {e}")
                 continue
-            if np.isfinite(tune[~tune_mask]).any():
+            if not np.isnan(tune[~tune_mask]).all():
                 A.fail(f"external.{mid}.{rid}.tune_file_nan_outside",
-                       "the tuning map holds finite values outside the tuning tiles "
-                       "(it must be NaN there, so the freeze never saw test predictions)")
+                       "the tuning map holds values outside the tuning tiles (any non-NaN "
+                       "value, finite or infinite, is refused; it must be NaN there, so the "
+                       "freeze never saw test predictions — mirrors external_maps #79)")
             else:
                 A.add(f"external.{mid}.{rid}.tune_file_nan_outside", True,
                       "the tuning map is NaN everywhere outside the tuning tiles")
