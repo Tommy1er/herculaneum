@@ -1,0 +1,631 @@
+{
+  "task": "T28",
+  "generated_utc": "2026-12-16T09:26:38Z",
+  "ink_labels_accessed": false,
+  "http_transport": "StrictHTTPZarrStore (fail-closed)",
+  "bucket": "scrollprize/datasets (Hugging Face public bucket)",
+  "candidates": [
+    {
+      "candidate_id": "PHerc0009B",
+      "volume_uri": "https://huggingface.co/buckets/scrollprize/datasets/resolve/ink/0009b/auto_grown_20250919055754487_inp_hr_2um/auto_grown_20250919055754487_inp_hr_2um.zarr/0",
+      "supervision_uri": "https://huggingface.co/buckets/scrollprize/datasets/resolve/ink/0009b/auto_grown_20250919055754487_inp_hr_2um/auto_grown_20250919055754487_inp_hr_2um_supervision_mask.zarr/0",
+      "inklabels_uri": "https://huggingface.co/buckets/scrollprize/datasets/resolve/ink/0009b/auto_grown_20250919055754487_inp_hr_2um/auto_grown_20250919055754487_inp_hr_2um_inklabels.zarr/0",
+      "source_zarr": "/volpkgs/volumes/s3_volumes/esrf/20250717/sam2long-16xdown/SCROLLS_HEL_2.401um_77keV_0.35m_PHerc_0009B_TA3_0001_masked.zarr/",
+      "native_voxel_um": 2.401,
+      "scan_energy_kev": 77,
+      "shape_zyx": [
+        65,
+        25984,
+        21248
+      ],
+      "chunks_zyx": [
+        65,
+        128,
+        128
+      ],
+      "level2_shape_zyx": [
+        17,
+        6496,
+        5312
+      ],
+      "level2_scale_zyx": [
+        {
+          "scale": [
+            1.0,
+            4.0,
+            4.0
+          ],
+          "type": "scale"
+        },
+        {
+          "translation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "type": "translation"
+        }
+      ],
+      "dtype": "|u1",
+      "shapes_match_vol_sup_ink": true,
+      "chunks_match_vol_sup_ink": true,
+      "blind_supervision_scan": {
+        "reader": "StrictHTTPZarrStore (fail-closed)",
+        "pyramid_level": 5,
+        "level_shape_zyx": [
+          65,
+          812,
+          664
+        ],
+        "global_supervision_fraction": 0.046,
+        "best_2048x3072_coverage": 0.9557,
+        "greedy_disjoint_2048x3072_ge_90pct_guard512": [
+          {
+            "approx_level0_y0": 18848,
+            "approx_level0_x0": 6976,
+            "level5_coverage": 0.9557
+          },
+          {
+            "approx_level0_y0": 18944,
+            "approx_level0_x0": 11552,
+            "level5_coverage": 0.9448
+          }
+        ],
+        "greedy_disjoint_2048x3072_ge_80pct_guard512": [
+          {
+            "approx_level0_y0": 18848,
+            "approx_level0_x0": 6976,
+            "level5_coverage": 0.9557
+          },
+          {
+            "approx_level0_y0": 18944,
+            "approx_level0_x0": 11552,
+            "level5_coverage": 0.9448
+          }
+        ],
+        "note": "Level-5 indicative upper bound only; level-0 verification required before dimensioning."
+      }
+    },
+    {
+      "candidate_id": "PHerc0841-ag1",
+      "volume_uri": "https://huggingface.co/buckets/scrollprize/datasets/resolve/ink/841/auto_grown_20260220144552896/auto_grown_20260220144552896.zarr/0",
+      "supervision_uri": "https://huggingface.co/buckets/scrollprize/datasets/resolve/ink/841/auto_grown_20260220144552896/auto_grown_20260220144552896_supervision_mask.zarr/0",
+      "inklabels_uri": "https://huggingface.co/buckets/scrollprize/datasets/resolve/ink/841/auto_grown_20260220144552896/auto_grown_20260220144552896_inklabels.zarr/0",
+      "source_zarr": "/volpkgs/volumes/s3_volumes/esrf/20250717/sam2long-16xdown/SCROLLS_HEL_2.403um_77keV_0.22m_PHerc_0841_B_TA3_0001_masked.zarr/",
+      "native_voxel_um": 2.403,
+      "scan_energy_kev": 77,
+      "shape_zyx": [
+        65,
+        16763,
+        18712
+      ],
+      "chunks_zyx": [
+        65,
+        128,
+        128
+      ],
+      "level2_shape_zyx": [
+        17,
+        4191,
+        4678
+      ],
+      "level2_scale_zyx": [
+        {
+          "scale": [
+            1.0,
+            4.0,
+            4.0
+          ],
+          "type": "scale"
+        },
+        {
+          "translation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "type": "translation"
+        }
+      ],
+      "dtype": "|u1",
+      "shapes_match_vol_sup_ink": true,
+      "chunks_match_vol_sup_ink": true,
+      "blind_supervision_scan": {
+        "reader": "StrictHTTPZarrStore (fail-closed)",
+        "pyramid_level": 5,
+        "level_shape_zyx": [
+          65,
+          524,
+          585
+        ],
+        "global_supervision_fraction": 0.0245,
+        "best_2048x3072_coverage": 0.8519,
+        "greedy_disjoint_2048x3072_ge_90pct_guard512": [],
+        "greedy_disjoint_2048x3072_ge_80pct_guard512": [
+          {
+            "approx_level0_y0": 2528,
+            "approx_level0_x0": 9568,
+            "level5_coverage": 0.8519
+          }
+        ],
+        "note": "Level-5 indicative upper bound only; level-0 verification required before dimensioning."
+      }
+    },
+    {
+      "candidate_id": "PHerc0841-ag2",
+      "volume_uri": "https://huggingface.co/buckets/scrollprize/datasets/resolve/ink/841/auto_grown_20260220174252405/auto_grown_20260220174252405.zarr/0",
+      "supervision_uri": "https://huggingface.co/buckets/scrollprize/datasets/resolve/ink/841/auto_grown_20260220174252405/auto_grown_20260220174252405_supervision_mask.zarr/0",
+      "inklabels_uri": "https://huggingface.co/buckets/scrollprize/datasets/resolve/ink/841/auto_grown_20260220174252405/auto_grown_20260220174252405_inklabels.zarr/0",
+      "source_zarr": "/volpkgs/volumes/s3_volumes/esrf/20250717/sam2long-16xdown/SCROLLS_HEL_2.403um_77keV_0.22m_PHerc_0841_B_TA3_0001_masked.zarr/",
+      "native_voxel_um": 2.403,
+      "scan_energy_kev": 77,
+      "shape_zyx": [
+        65,
+        14268,
+        19413
+      ],
+      "chunks_zyx": [
+        65,
+        128,
+        128
+      ],
+      "level2_shape_zyx": [
+        17,
+        3567,
+        4854
+      ],
+      "level2_scale_zyx": [
+        {
+          "scale": [
+            1.0,
+            4.0,
+            4.0
+          ],
+          "type": "scale"
+        },
+        {
+          "translation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "type": "translation"
+        }
+      ],
+      "dtype": "|u1",
+      "shapes_match_vol_sup_ink": true,
+      "chunks_match_vol_sup_ink": true,
+      "blind_supervision_scan": {
+        "reader": "StrictHTTPZarrStore (fail-closed)",
+        "pyramid_level": 5,
+        "level_shape_zyx": [
+          65,
+          446,
+          607
+        ],
+        "global_supervision_fraction": 0.0281,
+        "best_2048x3072_coverage": 0.8325,
+        "greedy_disjoint_2048x3072_ge_90pct_guard512": [],
+        "greedy_disjoint_2048x3072_ge_80pct_guard512": [
+          {
+            "approx_level0_y0": 4928,
+            "approx_level0_x0": 9568,
+            "level5_coverage": 0.8325
+          }
+        ],
+        "note": "Level-5 indicative upper bound only; level-0 verification required before dimensioning."
+      }
+    },
+    {
+      "candidate_id": "PHerc0841-w00",
+      "volume_uri": "https://huggingface.co/buckets/scrollprize/datasets/resolve/ink/841/w00/w00.zarr/0",
+      "supervision_uri": "https://huggingface.co/buckets/scrollprize/datasets/resolve/ink/841/w00/w00_supervision_mask.zarr/0",
+      "inklabels_uri": "https://huggingface.co/buckets/scrollprize/datasets/resolve/ink/841/w00/w00_inklabels.zarr/0",
+      "source_zarr": "/volpkgs/volumes/s3_volumes/esrf/20250717/sam2long-16xdown/SCROLLS_HEL_2.403um_77keV_0.22m_PHerc_0841_B_TA3_0001_masked.zarr/",
+      "native_voxel_um": 2.403,
+      "scan_energy_kev": 77,
+      "shape_zyx": [
+        65,
+        15872,
+        18944
+      ],
+      "chunks_zyx": [
+        65,
+        128,
+        128
+      ],
+      "level2_shape_zyx": [
+        17,
+        3968,
+        4736
+      ],
+      "level2_scale_zyx": [
+        {
+          "scale": [
+            1.0,
+            4.0,
+            4.0
+          ],
+          "type": "scale"
+        },
+        {
+          "translation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "type": "translation"
+        }
+      ],
+      "dtype": "|u1",
+      "shapes_match_vol_sup_ink": true,
+      "chunks_match_vol_sup_ink": true,
+      "blind_supervision_scan": {
+        "reader": "StrictHTTPZarrStore (fail-closed)",
+        "pyramid_level": 5,
+        "level_shape_zyx": [
+          65,
+          496,
+          592
+        ],
+        "global_supervision_fraction": 0.057,
+        "best_2048x3072_coverage": 0.7723,
+        "greedy_disjoint_2048x3072_ge_90pct_guard512": [],
+        "greedy_disjoint_2048x3072_ge_80pct_guard512": [],
+        "note": "Level-5 indicative upper bound only; level-0 verification required before dimensioning."
+      }
+    },
+    {
+      "candidate_id": "PHerc0500P2",
+      "volume_uri": "https://huggingface.co/buckets/scrollprize/datasets/resolve/ink/0500p2/-1/-1.zarr/0",
+      "supervision_uri": "https://huggingface.co/buckets/scrollprize/datasets/resolve/ink/0500p2/-1/-1_supervision_mask.zarr/0",
+      "inklabels_uri": "https://huggingface.co/buckets/scrollprize/datasets/resolve/ink/0500p2/-1/-1_inklabels.zarr/0",
+      "source_zarr": "/volpkgs/volumes/s3_volumes/esrf/20250506/2.215um_HEL_TA_0.4m_110keV_scroll-fragment_0500P2_TA_0001_masked.zarr/",
+      "native_voxel_um": 2.215,
+      "scan_energy_kev": 110,
+      "shape_zyx": [
+        65,
+        24659,
+        13696
+      ],
+      "chunks_zyx": [
+        65,
+        128,
+        128
+      ],
+      "level2_shape_zyx": [
+        17,
+        6165,
+        3424
+      ],
+      "level2_scale_zyx": [
+        {
+          "scale": [
+            1.0,
+            4.0,
+            4.0
+          ],
+          "type": "scale"
+        },
+        {
+          "translation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "type": "translation"
+        }
+      ],
+      "dtype": "|u1",
+      "shapes_match_vol_sup_ink": true,
+      "chunks_match_vol_sup_ink": true,
+      "blind_supervision_scan": {
+        "reader": "StrictHTTPZarrStore (fail-closed)",
+        "pyramid_level": 5,
+        "level_shape_zyx": [
+          65,
+          771,
+          428
+        ],
+        "global_supervision_fraction": 0.0767,
+        "best_2048x3072_coverage": 0.8761,
+        "greedy_disjoint_2048x3072_ge_90pct_guard512": [],
+        "greedy_disjoint_2048x3072_ge_80pct_guard512": [
+          {
+            "approx_level0_y0": 11296,
+            "approx_level0_x0": 4096,
+            "level5_coverage": 0.8761
+          }
+        ],
+        "note": "Level-5 indicative upper bound only; level-0 verification required before dimensioning."
+      }
+    },
+    {
+      "candidate_id": "PHerc0139-w028",
+      "volume_uri": "https://huggingface.co/buckets/scrollprize/datasets/resolve/ink/0139/w028_20260115221/w028_20260115221.zarr/0",
+      "supervision_uri": "https://huggingface.co/buckets/scrollprize/datasets/resolve/ink/0139/w028_20260115221/w028_20260115221_supervision_mask.zarr/0",
+      "inklabels_uri": "https://huggingface.co/buckets/scrollprize/datasets/resolve/ink/0139/w028_20260115221/w028_20260115221_inklabels.zarr/0",
+      "source_zarr": "/volpkgs/volumes/s3_volumes/esrf/20251130/finetuned/SCROLLS_HEL_2.399um_78keV_0.22m_PHerc_0139_TA3_0001_masked.zarr/",
+      "native_voxel_um": 2.399,
+      "scan_energy_kev": 78,
+      "shape_zyx": [
+        65,
+        23680,
+        31744
+      ],
+      "chunks_zyx": [
+        65,
+        128,
+        128
+      ],
+      "level2_shape_zyx": [
+        17,
+        5920,
+        7936
+      ],
+      "level2_scale_zyx": [
+        {
+          "scale": [
+            1.0,
+            4.0,
+            4.0
+          ],
+          "type": "scale"
+        },
+        {
+          "translation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "type": "translation"
+        }
+      ],
+      "dtype": "|u1",
+      "shapes_match_vol_sup_ink": true,
+      "chunks_match_vol_sup_ink": true,
+      "blind_supervision_scan": {
+        "reader": "StrictHTTPZarrStore (fail-closed)",
+        "pyramid_level": 5,
+        "level_shape_zyx": [
+          65,
+          740,
+          992
+        ],
+        "global_supervision_fraction": 0.007,
+        "best_2048x3072_coverage": 0.4827,
+        "greedy_disjoint_2048x3072_ge_90pct_guard512": [],
+        "greedy_disjoint_2048x3072_ge_80pct_guard512": [],
+        "note": "Level-5 indicative upper bound only; level-0 verification required before dimensioning."
+      }
+    },
+    {
+      "candidate_id": "PHerc0139-w029",
+      "volume_uri": "https://huggingface.co/buckets/scrollprize/datasets/resolve/ink/0139/w029_202601261946/w029_202601261946.zarr/0",
+      "supervision_uri": "https://huggingface.co/buckets/scrollprize/datasets/resolve/ink/0139/w029_202601261946/w029_202601261946_supervision_mask.zarr/0",
+      "inklabels_uri": "https://huggingface.co/buckets/scrollprize/datasets/resolve/ink/0139/w029_202601261946/w029_202601261946_inklabels.zarr/0",
+      "source_zarr": "/volpkgs/volumes/s3_volumes/esrf/20251130/finetuned/SCROLLS_HEL_2.399um_78keV_0.22m_PHerc_0139_TA3_0001_masked.zarr/",
+      "native_voxel_um": 2.399,
+      "scan_energy_kev": 78,
+      "shape_zyx": [
+        65,
+        23339,
+        31896
+      ],
+      "chunks_zyx": [
+        65,
+        128,
+        128
+      ],
+      "level2_shape_zyx": [
+        17,
+        5835,
+        7974
+      ],
+      "level2_scale_zyx": [
+        {
+          "scale": [
+            1.0,
+            4.0,
+            4.0
+          ],
+          "type": "scale"
+        },
+        {
+          "translation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "type": "translation"
+        }
+      ],
+      "dtype": "|u1",
+      "shapes_match_vol_sup_ink": true,
+      "chunks_match_vol_sup_ink": true,
+      "blind_supervision_scan": {
+        "reader": "StrictHTTPZarrStore (fail-closed)",
+        "pyramid_level": 5,
+        "level_shape_zyx": [
+          65,
+          730,
+          997
+        ],
+        "global_supervision_fraction": 0.003,
+        "best_2048x3072_coverage": 0.1789,
+        "greedy_disjoint_2048x3072_ge_90pct_guard512": [],
+        "greedy_disjoint_2048x3072_ge_80pct_guard512": [],
+        "note": "Level-5 indicative upper bound only; level-0 verification required before dimensioning."
+      }
+    },
+    {
+      "candidate_id": "PHerc0139-w030",
+      "volume_uri": "https://huggingface.co/buckets/scrollprize/datasets/resolve/ink/0139/w030_202601301912/w030_202601301912.zarr/0",
+      "supervision_uri": "https://huggingface.co/buckets/scrollprize/datasets/resolve/ink/0139/w030_202601301912/w030_202601301912_supervision_mask.zarr/0",
+      "inklabels_uri": "https://huggingface.co/buckets/scrollprize/datasets/resolve/ink/0139/w030_202601301912/w030_202601301912_inklabels.zarr/0",
+      "source_zarr": "/volpkgs/volumes/s3_volumes/esrf/20251130/finetuned/SCROLLS_HEL_2.399um_78keV_0.22m_PHerc_0139_TA3_0001_masked.zarr/",
+      "native_voxel_um": 2.399,
+      "scan_energy_kev": 78,
+      "shape_zyx": [
+        65,
+        23105,
+        32363
+      ],
+      "chunks_zyx": [
+        65,
+        128,
+        128
+      ],
+      "level2_shape_zyx": [
+        17,
+        5777,
+        8091
+      ],
+      "level2_scale_zyx": [
+        {
+          "scale": [
+            1.0,
+            4.0,
+            4.0
+          ],
+          "type": "scale"
+        },
+        {
+          "translation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "type": "translation"
+        }
+      ],
+      "dtype": "|u1",
+      "shapes_match_vol_sup_ink": true,
+      "chunks_match_vol_sup_ink": true,
+      "blind_supervision_scan": {
+        "reader": "StrictHTTPZarrStore (fail-closed)",
+        "pyramid_level": 5,
+        "level_shape_zyx": [
+          65,
+          723,
+          1012
+        ],
+        "global_supervision_fraction": 0.016,
+        "best_2048x3072_coverage": 0.5275,
+        "greedy_disjoint_2048x3072_ge_90pct_guard512": [],
+        "greedy_disjoint_2048x3072_ge_80pct_guard512": [],
+        "note": "Level-5 indicative upper bound only; level-0 verification required before dimensioning."
+      }
+    },
+    {
+      "candidate_id": "PHerc0814-46527",
+      "volume_uri": "https://huggingface.co/buckets/scrollprize/datasets/resolve/ink/814/814_46527_2um_try2/814_46527_2um_try2.zarr/0",
+      "supervision_uri": "https://huggingface.co/buckets/scrollprize/datasets/resolve/ink/814/814_46527_2um_try2/814_46527_2um_try2_supervision_mask.zarr/0",
+      "inklabels_uri": "https://huggingface.co/buckets/scrollprize/datasets/resolve/ink/814/814_46527_2um_try2/814_46527_2um_try2_inklabels.zarr/0",
+      "source_zarr": "/volpkgs/volumes/s3_volumes/esrf/20250717/sam2long-16xdown/SCROLLS_HEL_2.403um_77keV_0.22m_PHerc_0814_TA2_0001_masked.zarr/",
+      "native_voxel_um": 2.403,
+      "scan_energy_kev": 77,
+      "shape_zyx": [
+        65,
+        10240,
+        13160
+      ],
+      "chunks_zyx": [
+        65,
+        128,
+        128
+      ],
+      "level2_shape_zyx": [
+        17,
+        2560,
+        3290
+      ],
+      "level2_scale_zyx": [
+        {
+          "scale": [
+            1.0,
+            4.0,
+            4.0
+          ],
+          "type": "scale"
+        },
+        {
+          "translation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "type": "translation"
+        }
+      ],
+      "dtype": "|u1",
+      "shapes_match_vol_sup_ink": true,
+      "chunks_match_vol_sup_ink": true,
+      "blind_supervision_scan": {
+        "reader": "StrictHTTPZarrStore (fail-closed)",
+        "pyramid_level": 5,
+        "level_shape_zyx": [
+          65,
+          320,
+          412
+        ],
+        "global_supervision_fraction": 0.0455,
+        "best_2048x3072_coverage": 0.6862,
+        "greedy_disjoint_2048x3072_ge_90pct_guard512": [],
+        "greedy_disjoint_2048x3072_ge_80pct_guard512": [],
+        "note": "Level-5 indicative upper bound only; level-0 verification required before dimensioning."
+      }
+    },
+    {
+      "candidate_id": "MAN5-outer3",
+      "volume_uri": "https://huggingface.co/buckets/scrollprize/datasets/resolve/ink/man5/MAN5_outer_3/MAN5_outer_3.zarr/0",
+      "supervision_uri": "https://huggingface.co/buckets/scrollprize/datasets/resolve/ink/man5/MAN5_outer_3/MAN5_outer_3_supervision_mask.zarr/0",
+      "inklabels_uri": "https://huggingface.co/buckets/scrollprize/datasets/resolve/ink/man5/MAN5_outer_3/MAN5_outer_3_inklabels.zarr/0",
+      "source_zarr": null,
+      "native_voxel_um": null,
+      "scan_energy_kev": null,
+      "shape_zyx": [
+        65,
+        24120,
+        29900
+      ],
+      "chunks_zyx": [
+        128,
+        128,
+        128
+      ],
+      "level2_shape_zyx": [
+        17,
+        6030,
+        7475
+      ],
+      "level2_scale_zyx": [
+        {
+          "type": "scale",
+          "scale": [
+            4.0,
+            4.0,
+            4.0
+          ]
+        }
+      ],
+      "dtype": "|u1",
+      "shapes_match_vol_sup_ink": false,
+      "chunks_match_vol_sup_ink": false,
+      "blind_supervision_scan": {
+        "reader": "StrictHTTPZarrStore (fail-closed)",
+        "pyramid_level": 5,
+        "level_shape_zyx": [
+          65,
+          752,
+          933
+        ],
+        "global_supervision_fraction": 0.0156,
+        "best_2048x3072_coverage": 0.6912,
+        "greedy_disjoint_2048x3072_ge_90pct_guard512": [],
+        "greedy_disjoint_2048x3072_ge_80pct_guard512": [],
+        "note": "Level-5 indicative upper bound only; level-0 verification required before dimensioning."
+      }
+    }
+  ]
+}
