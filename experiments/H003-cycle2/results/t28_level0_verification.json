@@ -1,0 +1,339 @@
+{
+  "task": "T28-level0-verify",
+  "generated_utc": "2026-12-16T10:14:53Z",
+  "ink_labels_accessed": false,
+  "http_transport": "StrictHTTPZarrStore (fail-closed)",
+  "p0009b_same_frame_gap_px": 1536,
+  "windows": [
+    {
+      "window_id": "P0009B-R1",
+      "papyrus_id": "PHerc0009B",
+      "supervision_uri": "https://huggingface.co/buckets/scrollprize/datasets/resolve/ink/0009b/auto_grown_20250919055754487_inp_hr_2um/auto_grown_20250919055754487_inp_hr_2um_supervision_mask.zarr/0",
+      "roi_yxyx": [
+        18816,
+        6912,
+        20864,
+        9984
+      ],
+      "chunk_aligned_128": true,
+      "source_shape_zyx": [
+        65,
+        25984,
+        21248
+      ],
+      "slice_checked": 32,
+      "total_px": 6291456,
+      "supervised_px_total": 5973798,
+      "supervised_fraction_total": 0.9495,
+      "split_h003_convention": {
+        "tile": 128,
+        "test_fraction": 0.25,
+        "axis": 1,
+        "gap": 256
+      },
+      "tune": {
+        "tile_count": 256,
+        "supervised_px": 4118832,
+        "supervised_fraction": 0.982,
+        "nonempty_blocks_128": 256,
+        "nonempty_blocks_256": 64
+      },
+      "gap": {
+        "supervised_px": 922339,
+        "supervised_fraction": 0.8796
+      },
+      "test": {
+        "tile_count": 64,
+        "supervised_px": 932627,
+        "supervised_fraction": 0.8894,
+        "nonempty_blocks_128": 60,
+        "nonempty_blocks_256": 16
+      }
+    },
+    {
+      "window_id": "P0009B-R2",
+      "papyrus_id": "PHerc0009B",
+      "supervision_uri": "https://huggingface.co/buckets/scrollprize/datasets/resolve/ink/0009b/auto_grown_20250919055754487_inp_hr_2um/auto_grown_20250919055754487_inp_hr_2um_supervision_mask.zarr/0",
+      "roi_yxyx": [
+        18944,
+        11520,
+        20992,
+        14592
+      ],
+      "chunk_aligned_128": true,
+      "source_shape_zyx": [
+        65,
+        25984,
+        21248
+      ],
+      "slice_checked": 32,
+      "total_px": 6291456,
+      "supervised_px_total": 5948289,
+      "supervised_fraction_total": 0.9455,
+      "split_h003_convention": {
+        "tile": 128,
+        "test_fraction": 0.25,
+        "axis": 1,
+        "gap": 256
+      },
+      "tune": {
+        "tile_count": 256,
+        "supervised_px": 3964546,
+        "supervised_fraction": 0.9452,
+        "nonempty_blocks_128": 255,
+        "nonempty_blocks_256": 64
+      },
+      "gap": {
+        "supervised_px": 996232,
+        "supervised_fraction": 0.9501
+      },
+      "test": {
+        "tile_count": 64,
+        "supervised_px": 987511,
+        "supervised_fraction": 0.9418,
+        "nonempty_blocks_128": 63,
+        "nonempty_blocks_256": 16
+      }
+    },
+    {
+      "window_id": "P0841-R1",
+      "papyrus_id": "PHerc0841",
+      "supervision_uri": "https://huggingface.co/buckets/scrollprize/datasets/resolve/ink/841/auto_grown_20260220144552896/auto_grown_20260220144552896_supervision_mask.zarr/0",
+      "roi_yxyx": [
+        2560,
+        9600,
+        4608,
+        12672
+      ],
+      "chunk_aligned_128": true,
+      "source_shape_zyx": [
+        65,
+        16763,
+        18712
+      ],
+      "slice_checked": 32,
+      "total_px": 6291456,
+      "supervised_px_total": 5353214,
+      "supervised_fraction_total": 0.8509,
+      "split_h003_convention": {
+        "tile": 128,
+        "test_fraction": 0.25,
+        "axis": 1,
+        "gap": 256
+      },
+      "tune": {
+        "tile_count": 256,
+        "supervised_px": 3639794,
+        "supervised_fraction": 0.8678,
+        "nonempty_blocks_128": 235,
+        "nonempty_blocks_256": 61
+      },
+      "gap": {
+        "supervised_px": 902661,
+        "supervised_fraction": 0.8608
+      },
+      "test": {
+        "tile_count": 64,
+        "supervised_px": 810759,
+        "supervised_fraction": 0.7732,
+        "nonempty_blocks_128": 52,
+        "nonempty_blocks_256": 14
+      }
+    },
+    {
+      "window_id": "P0841-R2",
+      "papyrus_id": "PHerc0841",
+      "supervision_uri": "https://huggingface.co/buckets/scrollprize/datasets/resolve/ink/841/auto_grown_20260220174252405/auto_grown_20260220174252405_supervision_mask.zarr/0",
+      "roi_yxyx": [
+        4992,
+        9600,
+        7040,
+        12672
+      ],
+      "chunk_aligned_128": true,
+      "source_shape_zyx": [
+        65,
+        14268,
+        19413
+      ],
+      "slice_checked": 32,
+      "total_px": 6291456,
+      "supervised_px_total": 5222622,
+      "supervised_fraction_total": 0.8301,
+      "split_h003_convention": {
+        "tile": 128,
+        "test_fraction": 0.25,
+        "axis": 1,
+        "gap": 256
+      },
+      "tune": {
+        "tile_count": 256,
+        "supervised_px": 3491753,
+        "supervised_fraction": 0.8325,
+        "nonempty_blocks_128": 225,
+        "nonempty_blocks_256": 59
+      },
+      "gap": {
+        "supervised_px": 906573,
+        "supervised_fraction": 0.8646
+      },
+      "test": {
+        "tile_count": 64,
+        "supervised_px": 824296,
+        "supervised_fraction": 0.7861,
+        "nonempty_blocks_128": 53,
+        "nonempty_blocks_256": 14
+      }
+    }
+  ],
+  "pherc0841_3d_separation": {
+    "volume_frame": "4.681um_113keV_1.2m_binmean_2_PHerc_0841",
+    "context_margin_level0_px": 64,
+    "ag1": {
+      "meta_volume": "4.681um_113keV_1.2m_binmean_2_PHerc_0841",
+      "meta_scale": [
+        0.049807610089781955,
+        0.04981208614209867
+      ],
+      "tifxyz_shape_hw": [
+        835,
+        932
+      ],
+      "level0_shape_hw": [
+        16763,
+        18712
+      ],
+      "grid_roi_yxyx": [
+        124,
+        474,
+        233,
+        635
+      ],
+      "n_valid_3d_points": 17549,
+      "bbox_min_xyz": [
+        14968.22,
+        12144.44,
+        721.32
+      ],
+      "bbox_max_xyz": [
+        17370.96,
+        14923.92,
+        2854.08
+      ]
+    },
+    "ag2": {
+      "meta_volume": "4.681um_113keV_1.2m_binmean_2_PHerc_0841",
+      "meta_scale": [
+        0.04981198166177304,
+        0.04983179142136249
+      ],
+      "tifxyz_shape_hw": [
+        711,
+        967
+      ],
+      "level0_shape_hw": [
+        14268,
+        19413
+      ],
+      "grid_roi_yxyx": [
+        245,
+        475,
+        355,
+        635
+      ],
+      "n_valid_3d_points": 17600,
+      "bbox_min_xyz": [
+        14669.86,
+        12458.27,
+        5030.52
+      ],
+      "bbox_max_xyz": [
+        16652.95,
+        15345.94,
+        7279.06
+      ]
+    },
+    "min_euclidean_dist_3d_units": 2414.84,
+    "p01_euclidean_dist_3d_units": 2468.4,
+    "median_euclidean_dist_3d_units": 3475.73,
+    "approx_min_dist_um": 5802.9,
+    "voxel_um_assumed": 2.403,
+    "approx_median_3d_step_per_grid_pt": 19.75,
+    "physically_disjoint_gt_100_units": true
+  },
+  "pherc0009b_3d_separation": {
+    "volume_frame": null,
+    "context_margin_level0_px": 64,
+    "p0009b_r1": {
+      "meta_volume": null,
+      "meta_scale": [
+        0.050122364457831324,
+        0.05018472906403941
+      ],
+      "tifxyz_shape_hw": [
+        1304,
+        1065
+      ],
+      "level0_shape_hw": [
+        25984,
+        21248
+      ],
+      "grid_roi_yxyx": [
+        941,
+        343,
+        1051,
+        504
+      ],
+      "n_valid_3d_points": 17710,
+      "bbox_min_xyz": [
+        16904.43,
+        15447.34,
+        23520.46
+      ],
+      "bbox_max_xyz": [
+        20002.72,
+        16180.04,
+        25818.39
+      ]
+    },
+    "p0009b_r2": {
+      "meta_volume": null,
+      "meta_scale": [
+        0.050122364457831324,
+        0.05018472906403941
+      ],
+      "tifxyz_shape_hw": [
+        1304,
+        1065
+      ],
+      "level0_shape_hw": [
+        25984,
+        21248
+      ],
+      "grid_roi_yxyx": [
+        947,
+        574,
+        1057,
+        735
+      ],
+      "n_valid_3d_points": 17710,
+      "bbox_min_xyz": [
+        12656.73,
+        15338.62,
+        23477.02
+      ],
+      "bbox_max_xyz": [
+        15637.49,
+        16522.91,
+        25747.41
+      ]
+    },
+    "min_euclidean_dist_3d_units": 1360.05,
+    "p01_euclidean_dist_3d_units": 1401.47,
+    "median_euclidean_dist_3d_units": 2909.85,
+    "approx_min_dist_um": 3265.5,
+    "voxel_um_assumed": 2.401,
+    "approx_median_3d_step_per_grid_pt": 19.32,
+    "physically_disjoint_gt_100_units": true
+  }
+}
