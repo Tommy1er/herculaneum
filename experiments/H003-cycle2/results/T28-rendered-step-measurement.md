@@ -37,7 +37,10 @@ Les trois surfaces sont donc **effectivement rendues à `~2,33 – 2,41 µm/px` 
 | Témoin `P1667-R1` (`2,399 µm`) | `33` (`+1`) | `31` | `5,06` | `(16,34 ; 9,84)` |
 | Témoin `P4-R1` (`7,91 µm`) | `33` (`+1`) | `38` | `4,75` | `(17,95 ; 32,0)` |
 
-**Point d'attention centrage Z** : contrairement à `P1667-R1` et `P4-R1` (`z_peak = 33`), le maximum d'intensité CT moyen sur ces petits ROI `256 × 256` de `P0009B-R1` (`z_peak = 56`), `P0841-R1` (`53`) et `P0841-R2` (`64`) se situe vers le bord supérieur de la dalle (enroulement voisin plus brillant ou léger décentrage local). À surveiller lors du contrôle de la fenêtre `[19, 45)` de M3 sur les archives de réglage.
+**Analyse complète du profil Z (65 plans, réponse à la revue Homere sur le centrage Z)** : l'inspection du profil complet `z_mean(z)` montre que **`argmax(z_mean)` ne repère PAS la surface segmentée**, mais l'enroulement voisin le plus brillant :
+- **`P0009B-R1`** : **maximum local exactement à `z = 32` (`108,6`)** (`z=28 : 105,5 → z=32 : 108,6 → z=40 : 108,0`), suivi d'un second enroulement voisin plus dense qui culmine à `z = 56` (`122,3`).
+- **`P0841-R1` et `P0841-R2`** : **`z = 32` est un minimum local / global (`98,2` sur `R1`, `71,3` sur `R2`)**, entouré de deux parois plus brillantes (`z = 20..26` et `z = 46..53` sur `R1`, bords `z = 0` et `z = 64` sur `R2`). En CT par contraste de phase ESRF `2,4 µm / 77 keV`, la surface segmentée (`z = 32`) suit l'interface sombre papyrus/interstice entre feuillets.
+- **Conclusion opérationnelle** : **`z = 32` est bien le centre de la surface segmentée** sur les trois régions. Re-centrer naïvement `[19, 45)` sur `argmax(z_mean)` (`z = 56` ou `64`) **sauterait sur un autre enroulement** et détruirait l'alignement avec les annotations stockées au plan `z = 32`. Il faut donc **conserver le centrage nominal sur `z = 32`** (et non décaler vers `z = 56/64`).
 
 ## 4. Confirmation indépendante de la troncature niveau 2 (`ScrollPrize/villa#2107`)
 
