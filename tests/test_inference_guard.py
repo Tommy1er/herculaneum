@@ -141,3 +141,27 @@ def test_check_region_uses_the_frozen_split(window):
     rep = ig.check_region(global_norm, Region("r1", "P1", data, split))
     assert rep["region_id"] == "r1" and rep["region_data_sha256"] == "0" * 64 and not rep["passed"]
     assert ig.check_region(box, Region("r1", "P1", data, split))["passed"]
+
+
+def test_reused_output_buffer_cannot_hide_reserved_dependence(window):
+    output = np.empty((H, W), dtype=np.float64)
+
+    def reuse(v):
+        output.fill(v.mean() / 255.0)
+        return output
+
+    report = ig.check_tune_independence(reuse, *window)
+    assert report["repeat"]["deterministic"]
+    assert report["mutations"]["constant"]["tuning_pixels_moved"] == report["tuning_pixels"]
+    assert not report["passed"]
+
+
+@pytest.mark.parametrize("atol", [np.inf, -np.inf, np.nan])
+def test_nonfinite_tolerance_rejected(window, atol):
+    with pytest.raises(ValueError, match="finite"):
+        ig.check_tune_independence(local_mean, *window, atol=atol)
+
+
+def test_empty_mutation_iterator_rejected(window):
+    with pytest.raises(ValueError, match="at least one mutation"):
+        ig.check_tune_independence(local_mean, *window, mutations=iter(()))
