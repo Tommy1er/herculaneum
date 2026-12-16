@@ -9,17 +9,18 @@
 - volreg : `cores/volumes.py` et ses appelants, `pipeline/requirements.txt`, `pipeline/tests/` ;
 - précédent : `foundation/vc_tomography`.
 
-**Point de départ** : la contre-expertise #48 et sa mise à jour du 11 décembre. Cette note ne la répète pas. Elle complète les lacunes et corrige deux points.
+**Point de départ** : la contre-expertise #48 et sa mise à jour du 11 décembre. Cette note ne la répète pas. Elle complète les lacunes et nuance un point (la dérogation). Version révisée le 16 décembre après la revue Codex de la PR #91 : les § 1, 3, 4, 5 et 6 ont été corrigés sur le comportement HTTP 500 et sur le découpage aux bords.
 
 ## En bref
 
 1. **#2952 n'est toujours pas fusionnée.** Sur `main` (`a546cf2`), `volumes.py` fait 175 lignes, sans `_open_zarr_store`, et `open_volume_levels(path)` ne prend pas `storage_options`. Rien ne change donc pour le correctif minimal.
-2. **La migration est faisable, mais pas à coût nul.** Elle supprime environ 110 lignes de `volumes.py` et en ajoute environ 40. Elle touche 3 appelants pour 2 à 4 lignes en tout, et environ 200 lignes de tests. Ce chantier tient en une PR de taille moyenne, une fois les deux préalables ci-dessous levés.
-3. **Premier préalable, absent de #48 : le comportement des chunks absents.** #48 présente le monkey-patch 500 → 404 comme « devenu inutile ». C'est faux tant que le serveur public répond 500 pour une région non écrite, comme le dit la docstring de `try_read`. `vc_reader` réessaie les 5xx puis lève une exception. Ces blocs seraient donc **sautés** au lieu d'être lus avec la valeur de remplissage, après environ 8 s d'attente par tentative.
-4. **Second préalable : l'installation.** `vc-reader` n'est pas publié sur PyPI (vérifié le 16 déc. : `pip index versions vc-reader` ne trouve aucune version). L'environnement volreg, aujourd'hui purement Python et épinglé, devrait compiler une extension C++20.
-5. **Nuance sur la dérogation.** Dans AGENTS.md §4.2, la phrase sur la « explicit deviation » vise la copie d'une implémentation existante. La règle `vc_reader` qui suit n'a pas de clause de dérogation propre. Le correctif minimal reste défendable, mais en tant qu'écart déclaré et argumenté, pas en tant qu'exception prévue par le texte.
+2. **La migration est faisable, mais pas à coût nul.** Elle supprime environ 110 lignes de `volumes.py` et en ajoute environ 40. Elle touche 3 appelants pour 2 à 4 lignes en tout, et environ 200 lignes de tests. Ce chantier tient en une PR de taille moyenne, une fois l'installation réglée.
+3. **Les erreurs HTTP 500 ne changent pas de résultat.** Le monkey-patch 500 → 404 lève `aiohttp.ClientResponseError(status=404)`, pas `FileNotFoundError`. Avec le correctif de #2952, `FSStore` ne l'avale donc pas : `read_patch` réessaie puis lève, et `try_read` saute le bloc (test `test_remote_compressed_zarr_http_500_retries_and_fails_closed`, et `upstream/zarr-silent-zeros/NOTES.md` § 2). `vc_reader` fait pareil. #48 avait raison : le shim peut partir avec la migration. Seule la **durée** change : environ 25 s par boîte au lieu de moins d'une seconde, à cause des réessais empilés.
+4. **Le découpage aux bords change si l'on prend la mauvaise API.** `read_patch` découpe une boîte qui déborde du tableau (le test de bord attend `(10, 10, 5)`). `ZarrReader.read_region` la complète avec la valeur de remplissage. Il faut migrer vers `ZarrReader.read` ou l'indexation, qui découpent comme NumPy.
+5. **Préalable : l'installation.** `vc-reader` n'est pas publié sur PyPI (vérifié le 16 déc. : `pip index versions vc-reader` ne trouve aucune version). L'environnement volreg, aujourd'hui purement Python et épinglé, devrait compiler une extension C++20.
+6. **Nuance sur la dérogation.** Dans AGENTS.md §4.2, la phrase sur la « explicit deviation » vise la copie d'une implémentation existante. La règle `vc_reader` qui suit n'a pas de clause de dérogation propre. Le correctif minimal reste défendable, mais en tant qu'écart déclaré et argumenté, pas en tant qu'exception prévue par le texte.
 
-Recommandation inchangée par rapport à l'arbitrage de #48 : garder le correctif minimal de #2952 et proposer la migration en deux temps. Cette note ajoute une étape 0, la vérification du statut HTTP des chunks absents.
+Recommandation inchangée par rapport à l'arbitrage de #48 : garder le correctif minimal de #2952 et proposer la migration en deux temps. Cette note ajoute la mesure du build natif avant tout engagement.
 
 ## 1. Correspondance fonction par fonction
 
@@ -27,14 +28,14 @@ Les lignes indiquées sont celles de `foundation/volume-registration/pipeline/vo
 
 | volreg (PR #2952) | Rôle | Équivalent `vc_reader` | Écart |
 | --- | --- | --- | --- |
-| Monkey-patch fsspec (l. 12–55), « TODO REMOVE AND FIX ON SERVER SIDE » | Convertit un 500 en 404 pour les URL contenant « zarr », donc un chunk absent devient la valeur de remplissage | Aucun. `HttpClient` réessaie les 5xx (6 tentatives, attente 0,25 → 4 s, soit environ 7,75 s cumulées), puis lève `RuntimeError` | **Différence de résultat** si le serveur répond toujours 500 pour un chunk absent (voir § 3) |
+| Monkey-patch fsspec (l. 12–55), « TODO REMOVE AND FIX ON SERVER SIDE » | Remplace le statut 500 par 404 dans une `ClientResponseError` pour les URL contenant « zarr » ; ce n'est pas un `FileNotFoundError`, donc le chunk n'est **pas** lu comme absent, et la lecture échoue | Aucun besoin. `HttpClient` réessaie les 5xx (6 tentatives, attente 0,25 → 4 s, soit environ 7,75 s cumulées), puis lève `RuntimeError` | Même résultat (échec, bloc sauté par `try_read`), en plus lent (voir § 3). Suppression |
 | `PATCH_READ_ATTEMPTS = 3`, délai 0,25 s (l. 60–61) | Réessais applicatifs | Réessais du transport, non réglables depuis Python : `retries` et `stall_timeout_s` ne sont pas exposés par `ZarrReader.open` | Les réessais se cumulent : 3 × 6 = 18 requêtes au pire par boîte |
 | `sanity_check_zarr_store` (l. 64–73) | Vérifie que l'objet a `keys` et `attrs` | Sans objet : `ZarrGroup.open` lève une exception si le magasin est invalide | Suppression |
 | `_open_zarr_store` (l. 79–98) | `FSStore(exceptions=(KeyError, FileNotFoundError))` pour les URL, sinon `zarr.open` | `vc_reader.reader.open_group(url, cache_dir=…)` ou `open_node` | Suppression ; c'est le cœur de notre correctif, inutile une fois en `vc_reader` |
 | `open_volume_levels` (l. 101–131) | `[(array, scale)]`, du plus fin au plus grossier ; niveaux anisotropes écartés ; repli sur `store["0"]` | `ZarrGroup.levels` (du plus fin au plus grossier, avec repli sur les tableaux numérotés), `ZarrGroup.placement(path)` qui donne `(scale, offset)` en ZYX, `ZarrGroup.array(path)` | Environ 15 lignes à réécrire. Le filtre isotrope reste local (`len(set(scale)) == 1`). `placement` donne aussi un **offset** que volreg ignore aujourd'hui (voir § 4) |
 | `by_z_range` (l. 136–142) | Teste « FSStore, sans compresseur, sans filtre, ordre C » | Aucun équivalent Python. `ZarrReader.compressor`, `.filters` et `.order` existent | Suppression si l'on renonce aux lectures par plans |
 | `read_z_ranges` (l. 145–177) | Une requête par plages d'octets par chunk touché, pour les seuls plans Z utiles (environ la moitié des octets d'un chunk de 128³) | Pas de ligne dans la carte pour les chunks non shardés. Les plages existent en C++ pour les shards (`zarr_storage.hpp`) et pour un fichier quelconque (`sources::EncodedFiles::readRanges`, **sans binding Python**) | Régression de bande passante sur le chemin non compressé, ou extension C++ dans `vc_reader` (§ 5, étape 3) |
-| `read_patch` (l. 180–196) | Boîte voxel avec réessais ; plages si possible, sinon tranche zarr | `ZarrReader.read_region(start, size)`, avec la valeur de remplissage hors du tableau, et `read_regions`/`read_many` qui partagent les chunks d'un lot | Environ 10 lignes. Garder la boucle de réessais comme ceinture de sécurité ou la retirer : décision à prendre avec les mainteneurs |
+| `read_patch` (l. 180–196) | Boîte voxel avec réessais ; plages si possible, sinon tranche zarr | `ZarrReader.read((slice(lo0, hi0), …))` ou `reader[lo0:hi0, …]`, qui découpent aux bords comme l'indexation ; `read_many` pour un lot. **Pas** `read_region`, qui complète la boîte avec la valeur de remplissage | Environ 10 lignes. Le test de bord (`(60, 40, 40):(80, 60, 60)` sur `(70, 50, 45)` donne `(10, 10, 5)`) doit rester vert. Garder la boucle de réessais comme ceinture de sécurité ou la retirer : décision à prendre avec les mainteneurs |
 | `try_read` (`dense_correlation.py` l. 139–149) | Appelle `read_patch` ; **toute** exception donne `None` (bloc sauté) | Inchangé | Aucun retypage nécessaire ici, puisque l'`except Exception` attrape aussi les `RuntimeError` de `vc_reader` |
 
 **Appelants** (à `60add9c`) :
@@ -58,14 +59,15 @@ Les lignes indiquées sont celles de `foundation/volume-registration/pipeline/vo
 | Situation | Aujourd'hui (#2952) | Avec `vc_reader` | Conséquence |
 | --- | --- | --- | --- |
 | Chunk absent, le serveur répond **404** | Valeur de remplissage | Valeur de remplissage (`std::nullopt`) | Identique |
-| Chunk absent, le serveur répond **500** (cas décrit par `try_read` et par le monkey-patch) | 404 par le monkey-patch, donc valeur de remplissage | 6 tentatives, environ 7,75 s d'attente, puis `RuntimeError` ; `read_patch` recommence 3 fois | `try_read` donne `None` : **bloc sauté au lieu d'être lu**. Environ 25 s perdues par boîte. `render.py` et l'ouverture échouent |
+| Chunk non écrit, le serveur répond **500** en continu (cas décrit par `try_read` et par le monkey-patch) | `ClientResponseError(status=404)`, non avalée par `FSStore` ; `read_patch` réessaie 3 fois puis lève ; `try_read` donne `None` (bloc sauté) | 6 tentatives, environ 7,75 s d'attente, puis `RuntimeError` ; `read_patch` recommence 3 fois ; `try_read` donne `None` | **Même résultat.** Environ 25 s par boîte au lieu de moins d'une seconde. `render.py` et l'ouverture échouent dans les deux cas |
 | 500 transitoire sur un chunk présent | `read_patch` réessaie 3 fois | Le transport réessaie | Meilleur avec `vc_reader` |
 | Délai d'attente ou connexion coupée | Exception (notre correctif), puis réessai | Réessai après 10 s sans données, puis exception | Équivalent, fail closed |
 | 401 / 403 | Exception aiohttp | `HttpDenied` | Tests à réétiqueter |
+| Boîte qui déborde du tableau | Découpée (zarr comme NumPy) | `read`/indexation : découpée ; `read_region` : complétée | Identique avec `read`, différent avec `read_region` |
 | Lecture d'une boîte de chunks bruts | Plages d'octets limitées aux plans Z utiles | Chunks entiers | Environ 2 fois plus d'octets sur ce chemin. Le chemin compressé (celui de l'anomalie) est inchangé |
 | Cache disque | Aucun | Le magasin distant est supposé immuable : chunks gardés dans `cache_dir` | Gain sur les relectures. Il faut choisir un `cache_dir` (budget `cache_max_bytes`) |
 
-Le statut HTTP actuel d'un chunk absent sur `zarr.aws.ash2txt.org` n'a pas pu être vérifié : l'hôte est inaccessible depuis la session cloud de Claude. Le commentaire « TODO REMOVE AND FIX ON SERVER SIDE » suggère que la correction côté serveur était attendue. Si elle est faite, et que le serveur répond 404, la ligne 2 du tableau rejoint la ligne 1 et le préalable tombe.
+Le statut HTTP actuel d'un chunk non écrit sur `zarr.aws.ash2txt.org` n'a pas pu être vérifié : l'hôte est inaccessible depuis la session cloud de Claude. Il ne change plus le résultat de la migration, seulement sa durée : si le serveur répond 404, ces blocs sont lus avec la valeur de remplissage dans les deux cas ; s'il répond 500, ils sont sautés dans les deux cas.
 
 ## 4. Lignes, coût et risques
 
@@ -73,7 +75,7 @@ Le statut HTTP actuel d'un chunk absent sur `zarr.aws.ash2txt.org` n'a pas pu ê
 
 | Fichier | Retiré | Ajouté |
 | --- | --- | --- |
-| `cores/volumes.py` | ≈ 110 (monkey-patch, `_open_zarr_store`, `sanity_check`, `by_z_range`, `read_z_ranges`) | ≈ 40 (`open_volume_levels` sur `ZarrGroup`, `read_patch` sur `read_region`) |
+| `cores/volumes.py` | ≈ 110 (monkey-patch, `_open_zarr_store`, `sanity_check`, `by_z_range`, `read_z_ranges`) | ≈ 40 (`open_volume_levels` sur `ZarrGroup`, `read_patch` sur `ZarrReader.read`) |
 | `fit_session.py`, `dense_correlation.py`, `render.py` | 0–2 | 0–2 |
 | `tests/test_volumes_ranged.py` (219 lignes) | ≈ 120 (tests des plages fsspec) | ≈ 80 (mêmes scénarios loopback sur le chemin `vc_reader`) |
 | Autres tests (`test_fit_session`, `test_deformable`, `test_stages`, etc.) | 0 | 0 : ils écrivent leurs fixtures avec `zarr`, qui peut rester une dépendance de test |
@@ -83,21 +85,22 @@ Le statut HTTP actuel d'un chunk absent sur `zarr.aws.ash2txt.org` n'a pas pu ê
 
 **Risques** :
 
-1. **Chunks absents en 500** (§ 3) : changement de résultat (blocs sautés) et de durée. C'est le risque principal.
-2. **Bande passante** sur les volumes bruts, sans l'extension plans-Z.
-3. **Installation** : extension C++20 sans roue, sur des machines aujourd'hui en Python pur.
-4. **Offset de placement** : `ZarrGroup.placement` renvoie `(scale, offset)`, et volreg n'utilise que l'échelle. Si un niveau déclare un offset non nul (`translation` OME), le comportement actuel l'ignore. À tester sur les volumes réels pour garder les sorties identiques.
-5. **Réessais empilés** : la boucle `read_patch` au-dessus des 6 tentatives du transport allonge les échecs. Il faut la retirer ou la réduire à 1 tentative, avec l'accord des mainteneurs.
-6. **Reproductibilité** : la migration doit redonner 0 voxel divergent et la même démonstration réelle (1 064 960 voxels) que #2952. Sinon elle ne doit pas être proposée.
+1. **Durée des échecs** (§ 3) : un chunk en 500 continu coûte environ 25 s par boîte au lieu de moins d'une seconde. Le résultat ne change pas.
+2. **Découpage aux bords** : utiliser `read_region` au lieu de `read` changerait la forme des boîtes qui débordent. Le test de bord existant doit rester vert.
+3. **Bande passante** sur les volumes bruts, sans l'extension plans-Z.
+4. **Installation** : extension C++20 sans roue, sur des machines aujourd'hui en Python pur.
+5. **Offset de placement** : `ZarrGroup.placement` renvoie `(scale, offset)`, et volreg n'utilise que l'échelle. Si un niveau déclare un offset non nul (`translation` OME), le comportement actuel l'ignore. À tester sur les volumes réels pour garder les sorties identiques.
+6. **Réessais empilés** : la boucle `read_patch` au-dessus des 6 tentatives du transport allonge les échecs. Il faut la retirer ou la réduire à 1 tentative, avec l'accord des mainteneurs.
+7. **Reproductibilité** : la migration doit redonner 0 voxel divergent et la même démonstration réelle (1 064 960 voxels) que #2952. Sinon elle ne doit pas être proposée.
 
 ## 5. Plan de migration proposé
 
-0. **Vérifier le statut d'un chunk absent** sur le serveur public (curl sur une clé non écrite d'un volume réel), depuis la VM d'Antigravity. Si la réponse est 404, le risque 1 tombe. Si c'est 500, la migration attend la correction serveur, ou une option `vc_reader` « 5xx = absent pour ce magasin » à demander aux mainteneurs.
+0. **Vérifier le statut d'un chunk non écrit** sur le serveur public (curl sur une clé non écrite d'un volume réel), depuis la VM d'Antigravity. Ce n'est plus un préalable : la réponse indique seulement si le risque 1 (durée) se présentera en pratique.
 1. **Mesurer l'installation** : `pip install ./vc_reader` sur la VM, avec le temps, les paquets système nécessaires et la taille. Réutiliser le modèle `vc_tomography`.
 2. **Proposer dans `vc_reader`** les deux manques, en C++ puis en binding, comme le demande la carte (« If a row nearly fits, extend it in C++ here, then bind it to Python ») :
    - lecture des seuls plans Z d'un chunk brut non shardé ;
    - réglage des `retries` depuis Python, si les mainteneurs le souhaitent.
-3. **Migrer volreg** en une PR : `volumes.py` sur `open_group`/`read_region`, suppression du monkey-patch seulement si l'étape 0 le permet, tests loopback réécrits, puis la démonstration réelle.
+3. **Migrer volreg** en une PR : `volumes.py` sur `open_group`/`ZarrReader.read`, suppression du monkey-patch, tests loopback réécrits (y compris le test de bord et le test 500 persistant), puis la démonstration réelle.
 4. **Garder #2952 telle quelle** jusque-là : correctif minimal, écart déclaré.
 
 Aucune de ces étapes ne touche `ScrollPrize/villa` sans décision du Directeur au moment voulu.
@@ -108,13 +111,15 @@ Aucune de ces étapes ne touche `ScrollPrize/villa` sans décision du Directeur 
 
 > Thanks for the P1 note. We checked the migration path against the capability map before deciding to keep this PR minimal.
 >
-> Mapping: `open_volume_levels` maps to `open_group` + `ZarrGroup.levels`/`placement`, and `read_patch` to `ZarrReader.read_region`. `try_read` already treats any exception as a skipped block, so no error retyping is needed there.
+> Mapping: `open_volume_levels` maps to `open_group` + `ZarrGroup.levels`/`placement`, and `read_patch` to `ZarrReader.read` (which clips at the array edge like the current zarr slicing; `read_region` would pad instead). `try_read` already treats any exception as a skipped block, so no error retyping is needed there.
 >
-> Two points block a drop-in switch today:
-> 1. These stores have answered 500 for unwritten chunks (hence the existing 500→404 shim in volreg). `vc_reader` retries 5xx and then raises, so those blocks would be skipped instead of read as fill values, after about 8 s of backoff each. If the server now answers 404, this point goes away.
+> Failure behaviour would not change: with this fix, a persistent 500 already raises (the 500→404 shim produces a `ClientResponseError`, not a `FileNotFoundError`), and `vc_reader` also retries and then raises. Only the time to fail grows, because of `vc_reader`'s backoff.
+>
+> Two points still make a drop-in switch costly today:
+> 1. `vc-reader` has no published wheel, so volreg's pure-Python environment would need to build the C++20 extension.
 > 2. `read_z_ranges` fetches only the Z planes a box needs from a raw chunk (about half the bytes). The capability map has no row for ranged reads of non-sharded chunks, so a straight migration would roughly double the bytes on that path.
 >
-> Proposed follow-up, separate from this fix: extend `vc_reader` with Z-plane reads of raw chunks (C++ and binding), then move volreg onto `vc_reader` once the 500 behaviour is settled. Until then this PR keeps volreg's current dependencies and reports the deviation from §4.2 explicitly.
+> Proposed follow-up, separate from this fix: extend `vc_reader` with Z-plane reads of raw chunks (C++ and binding), then move volreg onto `vc_reader`. Until then this PR keeps volreg's current dependencies and reports the deviation from §4.2 explicitly.
 
 ---
 *Note interne Herculanum, lecture seule. Aucune modification de #2952, aucune publication externe.*
