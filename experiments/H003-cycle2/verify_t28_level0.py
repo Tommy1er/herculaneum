@@ -187,18 +187,16 @@ def extract_3d_points(prefix: str, tag: str, y0: int, x0: int, h: int, w: int, m
     }
 
 
-def check_3d_separation_0841(w1: dict, w2: dict, margin_px: int = 64) -> dict:
+def check_3d_separation_pair(w1: dict, w2: dict, tag1: str, tag2: str, voxel_um: float, margin_px: int = 64) -> dict:
     cache = Path("/tmp/t28_3d")
-    p1 = extract_3d_points(w1["prefix"], "ag1", w1["y0"], w1["x0"], w1["h"], w1["w"], margin_px, cache)
-    p2 = extract_3d_points(w2["prefix"], "ag2", w2["y0"], w2["x0"], w2["h"], w2["w"], margin_px, cache)
+    p1 = extract_3d_points(w1["prefix"], tag1, w1["y0"], w1["x0"], w1["h"], w1["w"], margin_px, cache)
+    p2 = extract_3d_points(w2["prefix"], tag2, w2["y0"], w2["x0"], w2["h"], w2["w"], margin_px, cache)
 
     if p1["meta_volume"] != p2["meta_volume"]:
         raise ValueError(f"Different 3D volume frames: {p1['meta_volume']} vs {p2['meta_volume']}")
 
     tree2 = cKDTree(p2["points"])
     dists, _ = tree2.query(p1["points"], k=1)
-    # Note: meta["volume"] is "4.681um_113keV_1.2m_binmean_2_PHerc_0841" -> verify unit spacing from tifxyz step
-    # Compute local grid spacing in 3D units per level-0 pixel
     step_3d_per_grid = float(np.median(np.linalg.norm(np.diff(p1["points"][: min(1000, len(p1["points"]))], axis=0), axis=1)))
     min_d = float(dists.min())
     p01_d = float(np.percentile(dists, 1))
@@ -207,13 +205,13 @@ def check_3d_separation_0841(w1: dict, w2: dict, margin_px: int = 64) -> dict:
     return {
         "volume_frame": p1["meta_volume"],
         "context_margin_level0_px": margin_px,
-        "ag1": {k: v for k, v in p1.items() if k != "points"},
-        "ag2": {k: v for k, v in p2.items() if k != "points"},
+        tag1: {k: v for k, v in p1.items() if k != "points"},
+        tag2: {k: v for k, v in p2.items() if k != "points"},
         "min_euclidean_dist_3d_units": round(min_d, 2),
         "p01_euclidean_dist_3d_units": round(p01_d, 2),
         "median_euclidean_dist_3d_units": round(med_d, 2),
-        "approx_min_dist_at_4p681um": round(min_d * 4.681, 1),
-        "approx_min_dist_at_2p403um": round(min_d * 2.403, 1),
+        "approx_min_dist_um": round(min_d * voxel_um, 1),
+        "voxel_um_assumed": voxel_um,
         "approx_median_3d_step_per_grid_pt": round(step_3d_per_grid, 2),
         "physically_disjoint_gt_100_units": bool(min_d > 100.0),
     }
@@ -225,11 +223,11 @@ def main() -> None:
     args = ap.parse_args()
 
     win_reports = [verify_window_level0(w) for w in WINDOWS]
-    # Check same-frame 2D gap for P0009B-R1 vs P0009B-R2
     r1, r2 = win_reports[0]["roi_yxyx"], win_reports[1]["roi_yxyx"]
     p0009b_gap_x = max(0, r2[1] - r1[3], r1[1] - r2[3])
 
-    sep_0841 = check_3d_separation_0841(WINDOWS[2], WINDOWS[3], margin_px=64)
+    sep_0841 = check_3d_separation_pair(WINDOWS[2], WINDOWS[3], "ag1", "ag2", voxel_um=2.403, margin_px=64)
+    sep_0009b = check_3d_separation_pair(WINDOWS[0], WINDOWS[1], "p0009b_r1", "p0009b_r2", voxel_um=2.401, margin_px=64)
 
     payload = {
         "task": "T28-level0-verify",
@@ -239,6 +237,7 @@ def main() -> None:
         "p0009b_same_frame_gap_px": int(p0009b_gap_x),
         "windows": win_reports,
         "pherc0841_3d_separation": sep_0841,
+        "pherc0009b_3d_separation": sep_0009b,
     }
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(payload, indent=2) + "\n")
@@ -250,9 +249,10 @@ def main() -> None:
             f"| test_sup={r['test']['supervised_fraction']:.4f} (b128={r['test']['nonempty_blocks_128']}, b256={r['test']['nonempty_blocks_256']})"
         )
     print(
-        f"  PHerc0841 3D sep (margin=64px): min={sep_0841['min_euclidean_dist_3d_units']} units "
-        f"(p01={sep_0841['p01_euclidean_dist_3d_units']}, med={sep_0841['median_euclidean_dist_3d_units']}), "
-        f"~{sep_0841['approx_min_dist_at_4p681um']} um (@4.681um) / ~{sep_0841['approx_min_dist_at_2p403um']} um (@2.403um)"
+        f"  PHerc0841 3D sep (margin=64px): min={sep_0841['min_euclidean_dist_3d_units']} units (~{sep_0841['approx_min_dist_um']} um @ 2.403um)"
+    )
+    print(
+        f"  PHerc0009B 3D sep (margin=64px): min={sep_0009b['min_euclidean_dist_3d_units']} units (~{sep_0009b['approx_min_dist_um']} um @ 2.401um)"
     )
 
 
