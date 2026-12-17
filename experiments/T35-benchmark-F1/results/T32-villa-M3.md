@@ -17,7 +17,15 @@ La [fiche du poids](https://huggingface.co/scrollprize/timesformer_GP_scroll1) r
 
 ## Conséquences mesurables sans nouvelle évaluation
 
-Sur les [comptes archivés](https://github.com/Tommy1er/herculaneum/blob/da902aff433820ee88e06d3af40a572195aff19a/experiments/T35-benchmark-F1/results.json), M3 gagne 0,021114 de F0,5 sur le B1 fixe, avec 16 858 faux négatifs supplémentaires. Cette comparaison sur réglage ne mesure aucun effet de la préparation. Sur la gamme uint8 théorique, l’écart maximal entre les deux transformations vaut 0,215686 pour la valeur 200. Sa fréquence dans le scan reste inconnue.
+Sur les [comptes archivés](https://github.com/Tommy1er/herculaneum/blob/da902aff433820ee88e06d3af40a572195aff19a/experiments/T35-benchmark-F1/results.json), M3 gagne 0,021114 de F0,5 sur le B1 fixe, avec 16 858 faux négatifs supplémentaires. Le classement s’inverse en F1. Les valeurs proviennent des mêmes comptes et des seuils déjà choisis.
+
+| Méthode | Précision | Rappel | F1 | F0,5 |
+|---|---:|---:|---:|---:|
+| M3 | 0,273537 | 0,295448 | 0,284071 | 0,277655 |
+| B1 fixe | 0,231364 | 0,454281 | 0,306585 | 0,256541 |
+| Tout encre | 0,202440 | 1,000000 | 0,336716 | 0,240860 |
+
+Cette comparaison sur réglage ne mesure aucun effet de la préparation. Sur la gamme uint8 théorique, l’écart maximal entre les deux transformations vaut 0,215686 pour la valeur 200. Sa fréquence dans le scan reste inconnue.
 
 Sur 1 024² pixels sans filtrage, le pas 16 implique **3 721 patchs contre 256** au pas 64. À 111,07 s pour 256 patchs, prévoir environ 26,9 minutes par passe CPU au pas 16 à débit constant, hors coûts supplémentaires. Sur 256², 169 patchs suffisent pour un contrôle de parité. Ce calcul n’est pas un chronométrage du conteneur Villa.
 
@@ -27,7 +35,7 @@ Sur 1 024² pixels sans filtrage, le pas 16 implique **3 721 patchs contre 256**
 
 1. Claude et Antigravity identifient le chemin réellement utilisé, le poids et le sens des couches. Comparer sur une petite ROI de réglage admissible les tenseurs après préparation, puis les logits et la carte avant quantification. Archiver les erreurs, les empreintes et les versions. Fixer la tolérance avant la comparaison. Un modèle qui accepte la forme du tenseur ne certifie pas la parité.
 2. Pour 0009B et 0841, lier la grille de rendu à la source CT et à TIFXYZ. Documenter décalage des centres, origine, axes, normale et pas axial. Comparer les coordonnées, puis les intensités rééchantillonnées sur les points intérieurs. L’égalité des dimensions seule ne suffit pas. Sans correspondance attestée, arrêter avant B.
-3. AURA fixe avant calcul A natif et B harmonisé. Ne faire varier que la préparation spatiale. Maintenir poids, repère d’évaluation, pixels communs, normalisation, orientation et convention d’assemblage. Fixer la règle des seuils sur calibration. Publier AP groupée, précision, rappel, F0,5, TP/FP/FN/TN, temps et RSS, cartes autorisées et attribution. GLM reproduit, Adam vérifie les preuves. Aucun test H003 et aucun nouveau test.
+3. AURA fixe avant calcul A natif et B harmonisé. Ne faire varier que la préparation spatiale. Maintenir poids, repère d’évaluation, pixels communs, normalisation, orientation et convention d’assemblage. Fixer la règle des seuils sur calibration. Publier AP groupée, précision, rappel, F1, F0,5, TP/FP/FN/TN, temps et RSS, cartes autorisées et attribution. GLM reproduit, Adam vérifie les preuves. Aucun test H003 et aucun nouveau test.
 
 ## Décision de publication
 
@@ -80,6 +88,7 @@ for name, row in report["tuning_comparison"].items():
     q = row.get("val_half_metrics",row)
     t,p,n,z = [q[k] for k in ("tp","fp","fn","tn")]
     assert t+p+n+z == 524288
-    print(name, round(5*t/(5*t+4*p+n),6), n)
+    metrics = (t/(t+p), t/(t+n), 2*t/(2*t+p+n), 5*t/(5*t+4*p+n))
+    print(name, *(f"{m:.6f}" for m in metrics), n)
 PY
 ```
