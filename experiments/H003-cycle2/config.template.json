@@ -1,0 +1,111 @@
+{
+  "experiment": "H003-cycle2",
+  "comment": "TEMPLATE non exécutable (Homere) — design statistique figé, placeholders données à remplir par Antigravity après ré-extraction Z centrée + admissibilité T28. Ne pas geler en l'état.",
+  "min_papyri": 2,
+  "selection": {
+    "weighting": "papyrus"
+  },
+  "threshold_percentiles": 99,
+  "split": {
+    "tile": 128,
+    "test_fraction": 0.25,
+    "axis": 1,
+    "gap": 256
+  },
+  "regions": [
+    {
+      "region_id": "P0841-R1",
+      "papyrus_id": "PHerc0841",
+      "data_file": "P0841-R1.npz",
+      "data_sha256": "<A_REMPLIR_apres_reextraction_Z>",
+      "tune_data_file": "P0841-R1_tune.npz",
+      "tune_data_sha256": "<A_REMPLIR>",
+      "physical_resolution_um": 2.403,
+      "z_centering": "<pic_surface_recentre_z~32_apres_reextraction>",
+      "layer_window": "<A_FIGER_sur_pic_reel>"
+    },
+    {
+      "region_id": "P0841-R2",
+      "papyrus_id": "PHerc0841",
+      "data_file": "P0841-R2.npz",
+      "data_sha256": "<A_REMPLIR>",
+      "tune_data_file": "P0841-R2_tune.npz",
+      "tune_data_sha256": "<A_REMPLIR>",
+      "physical_resolution_um": 2.403,
+      "z_centering": "<REEXTRACTION_OBLIGATOIRE_pic_64_au_bord>",
+      "layer_window": "<A_FIGER>"
+    },
+    {
+      "region_id": "P0009B-R1",
+      "papyrus_id": "PHerc0009B",
+      "data_file": "P0009B-R1.npz",
+      "data_sha256": "<A_REMPLIR>",
+      "tune_data_file": "P0009B-R1_tune.npz",
+      "tune_data_sha256": "<A_REMPLIR>",
+      "physical_resolution_um": 2.401,
+      "z_centering": "<pic_56_recentre_z~32>",
+      "layer_window": "<A_FIGER>"
+    },
+    {
+      "region_id": "P0009B-R2",
+      "papyrus_id": "PHerc0009B",
+      "data_file": "P0009B-R2.npz",
+      "data_sha256": "<A_REMPLIR>",
+      "tune_data_file": "P0009B-R2_tune.npz",
+      "tune_data_sha256": "<A_REMPLIR>",
+      "physical_resolution_um": 2.401,
+      "z_centering": "<A_FIGER>",
+      "layer_window": "<A_FIGER>",
+      "separation_3d": "<verify_t28_0009b_3d_a_executer>"
+    }
+  ],
+  "grid": [
+    {
+      "method": "B1",
+      "layers": "<2_fenetres_physiques_centrees_sur_pic_reel>",
+      "params": {
+        "polarity": [
+          1,
+          -1
+        ]
+      }
+    },
+    {
+      "method": "F1",
+      "external": true,
+      "model_id": "scrollprize/timesformer_GP_scroll1",
+      "model_sha256": "490a98f9491e1180274ed3a0c0a9c611d73a0109c0e0c0fbba1097562a972488",
+      "context_radius_px": "<A_MESURER_T35>",
+      "tune_full_atol": 0.0,
+      "comment": "M3 MIT, entraîné Paris4, propre 0841/0009B (matrice T28 à confirmer). Recette inférence à figer T35."
+    }
+  ],
+  "uncertainty": {
+    "seed": 20261216,
+    "n_resamples": 10000,
+    "block_tiles": [
+      1,
+      2
+    ],
+    "weighting": "papyrus",
+    "primary": [
+      "F1",
+      "B1"
+    ],
+    "secondary": [
+      [
+        "F1",
+        "all_ink"
+      ],
+      [
+        "B1",
+        "all_ink"
+      ]
+    ]
+  },
+  "decision": {
+    "primary_gain_min": 0.02,
+    "rule": "delta_primaire>=0.02 ET borne_basse_IC95_primaire>0 ET borne_basse_IC95_secondaire_F1-all_ink>0 (128px); 256px sensibilité; conjoint=porte conservatrice (puissance<=50% a effet vrai 0.02, dimensionner primaire CI-seul)",
+    "go_date_required_before_test": true
+  }
+}
