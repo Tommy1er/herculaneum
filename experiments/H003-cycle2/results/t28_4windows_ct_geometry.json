@@ -1,0 +1,543 @@
+{
+  "task": "T28-4windows-ct-geometry",
+  "generated_utc": "2026-12-17T16:31:29Z",
+  "git_commit": "5af2325de72d1999dc90a0540db67b44024c611c",
+  "script_sha256": "229086dca7681ad85ef6142a24f2265276cabb221101c95b1f2ca63fd06ee004",
+  "ink_labels_accessed": false,
+  "supervision_accessed": false,
+  "http_transport": "StrictHTTPZarrStore (fail-closed)",
+  "resources": {
+    "wall_clock_seconds": 16.07,
+    "peak_rss_mb": 151.9
+  },
+  "windows": [
+    {
+      "window_id": "P0009B-R1",
+      "papyrus_id": "PHerc0009B",
+      "hf_volume_uri": "https://huggingface.co/buckets/scrollprize/datasets/resolve/ink/0009b/auto_grown_20250919055754487_inp_hr_2um/auto_grown_20250919055754487_inp_hr_2um.zarr/0",
+      "s3_3d_volume_uri": "https://vesuvius-challenge-open-data.s3.amazonaws.com/PHerc0009B/volumes/20260319104112-2.401um-0.3m-77keV-masked.zarr/0",
+      "declared_s3_um": 2.401,
+      "tifxyz_origin_offset_px": 20,
+      "roi_yxyx": [
+        18816,
+        6912,
+        20864,
+        9984
+      ],
+      "tifxyz_jacobian": {
+        "dP_dx_median_vx_per_px": 0.9625,
+        "dP_dy_median_vx_per_px": 1.0051,
+        "isotropy_y_over_x": 1.0442,
+        "median_abs_cos_theta_uv": 0.0112
+      },
+      "summary": {
+        "mean_best_3d_slab_r": 0.99062,
+        "mean_z32_vs_k0_r": 0.98304,
+        "best_dz_per_subroi": [
+          0,
+          0,
+          0
+        ],
+        "best_sign_per_subroi": [
+          1,
+          1,
+          1
+        ]
+      },
+      "subrois": [
+        {
+          "subroi_yxyx": [
+            19328,
+            7424,
+            19360,
+            7456
+          ],
+          "s3_bbox_zyx": [
+            [
+              24181,
+              24222
+            ],
+            [
+              15546,
+              15600
+            ],
+            [
+              19395,
+              19442
+            ]
+          ],
+          "best_sign": 1,
+          "best_dz_voxels": 0,
+          "best_3d_slab_pearson_r": 0.98954,
+          "r_at_dz0_plus_n": 0.98954,
+          "r_at_dz0_minus_n": 0.3725,
+          "r_center_slice_z32_vs_k0": 0.98496,
+          "axial_step_scale_check": {
+            "step_0.5x": 0.77473,
+            "step_1.0x": 0.98954
+          }
+        },
+        {
+          "subroi_yxyx": [
+            19840,
+            7936,
+            19872,
+            7968
+          ],
+          "s3_bbox_zyx": [
+            [
+              24666,
+              24712
+            ],
+            [
+              15702,
+              15762
+            ],
+            [
+              18898,
+              18947
+            ]
+          ],
+          "best_sign": 1,
+          "best_dz_voxels": 0,
+          "best_3d_slab_pearson_r": 0.98856,
+          "r_at_dz0_plus_n": 0.98856,
+          "r_at_dz0_minus_n": -0.53451,
+          "r_center_slice_z32_vs_k0": 0.97837,
+          "axial_step_scale_check": {
+            "step_0.5x": 0.77352,
+            "step_1.0x": 0.98856
+          }
+        },
+        {
+          "subroi_yxyx": [
+            20224,
+            8448,
+            20256,
+            8480
+          ],
+          "s3_bbox_zyx": [
+            [
+              25030,
+              25072
+            ],
+            [
+              15845,
+              15900
+            ],
+            [
+              18409,
+              18456
+            ]
+          ],
+          "best_sign": 1,
+          "best_dz_voxels": 0,
+          "best_3d_slab_pearson_r": 0.99376,
+          "r_at_dz0_plus_n": 0.99376,
+          "r_at_dz0_minus_n": 0.24972,
+          "r_center_slice_z32_vs_k0": 0.98578,
+          "axial_step_scale_check": {
+            "step_0.5x": 0.80642,
+            "step_1.0x": 0.99376
+          }
+        }
+      ]
+    },
+    {
+      "window_id": "P0009B-R2",
+      "papyrus_id": "PHerc0009B",
+      "hf_volume_uri": "https://huggingface.co/buckets/scrollprize/datasets/resolve/ink/0009b/auto_grown_20250919055754487_inp_hr_2um/auto_grown_20250919055754487_inp_hr_2um.zarr/0",
+      "s3_3d_volume_uri": "https://vesuvius-challenge-open-data.s3.amazonaws.com/PHerc0009B/volumes/20260319104112-2.401um-0.3m-77keV-masked.zarr/0",
+      "declared_s3_um": 2.401,
+      "tifxyz_origin_offset_px": 20,
+      "roi_yxyx": [
+        18944,
+        11520,
+        20992,
+        14592
+      ],
+      "tifxyz_jacobian": {
+        "dP_dx_median_vx_per_px": 0.9913,
+        "dP_dy_median_vx_per_px": 1.0073,
+        "isotropy_y_over_x": 1.0161,
+        "median_abs_cos_theta_uv": 0.0159
+      },
+      "summary": {
+        "mean_best_3d_slab_r": 0.97201,
+        "mean_z32_vs_k0_r": 0.94913,
+        "best_dz_per_subroi": [
+          0,
+          0,
+          0
+        ],
+        "best_sign_per_subroi": [
+          1,
+          1,
+          1
+        ]
+      },
+      "subrois": [
+        {
+          "subroi_yxyx": [
+            19456,
+            12032,
+            19488,
+            12064
+          ],
+          "s3_bbox_zyx": [
+            [
+              24118,
+              24160
+            ],
+            [
+              16419,
+              16475
+            ],
+            [
+              15022,
+              15073
+            ]
+          ],
+          "best_sign": 1,
+          "best_dz_voxels": 0,
+          "best_3d_slab_pearson_r": 0.98775,
+          "r_at_dz0_plus_n": 0.98775,
+          "r_at_dz0_minus_n": -0.37803,
+          "r_center_slice_z32_vs_k0": 0.95747,
+          "axial_step_scale_check": {
+            "step_0.5x": 0.66997,
+            "step_1.0x": 0.98775
+          }
+        },
+        {
+          "subroi_yxyx": [
+            19968,
+            12544,
+            20000,
+            12576
+          ],
+          "s3_bbox_zyx": [
+            [
+              24621,
+              24662
+            ],
+            [
+              16081,
+              16139
+            ],
+            [
+              14605,
+              14658
+            ]
+          ],
+          "best_sign": 1,
+          "best_dz_voxels": 0,
+          "best_3d_slab_pearson_r": 0.97855,
+          "r_at_dz0_plus_n": 0.97855,
+          "r_at_dz0_minus_n": 0.41177,
+          "r_center_slice_z32_vs_k0": 0.9594,
+          "axial_step_scale_check": {
+            "step_0.5x": 0.64458,
+            "step_1.0x": 0.97855
+          }
+        },
+        {
+          "subroi_yxyx": [
+            20352,
+            13056,
+            20384,
+            13088
+          ],
+          "s3_bbox_zyx": [
+            [
+              24994,
+              25034
+            ],
+            [
+              15883,
+              15939
+            ],
+            [
+              14127,
+              14178
+            ]
+          ],
+          "best_sign": 1,
+          "best_dz_voxels": 0,
+          "best_3d_slab_pearson_r": 0.94974,
+          "r_at_dz0_plus_n": 0.94974,
+          "r_at_dz0_minus_n": 0.22216,
+          "r_center_slice_z32_vs_k0": 0.93052,
+          "axial_step_scale_check": {
+            "step_0.5x": 0.42761,
+            "step_1.0x": 0.94974
+          }
+        }
+      ]
+    },
+    {
+      "window_id": "P0841-R1",
+      "papyrus_id": "PHerc0841",
+      "hf_volume_uri": "https://huggingface.co/buckets/scrollprize/datasets/resolve/ink/841/auto_grown_20260220144552896/auto_grown_20260220144552896.zarr/0",
+      "s3_3d_volume_uri": "https://vesuvius-challenge-open-data.s3.amazonaws.com/PHerc0841/volumes/20260319124803-2.403um-0.2m-77keV-masked.zarr/0",
+      "declared_s3_um": 2.403,
+      "tifxyz_origin_offset_px": 0,
+      "roi_yxyx": [
+        2560,
+        9600,
+        4608,
+        12672
+      ],
+      "tifxyz_jacobian": {
+        "dP_dx_median_vx_per_px": 0.9794,
+        "dP_dy_median_vx_per_px": 0.9917,
+        "isotropy_y_over_x": 1.0126,
+        "median_abs_cos_theta_uv": 0.017
+      },
+      "summary": {
+        "mean_best_3d_slab_r": 0.96535,
+        "mean_z32_vs_k0_r": 0.94798,
+        "best_dz_per_subroi": [
+          0,
+          0,
+          0
+        ],
+        "best_sign_per_subroi": [
+          1,
+          1,
+          1
+        ]
+      },
+      "subrois": [
+        {
+          "subroi_yxyx": [
+            3072,
+            10112,
+            3104,
+            10144
+          ],
+          "s3_bbox_zyx": [
+            [
+              1312,
+              1352
+            ],
+            [
+              12500,
+              12558
+            ],
+            [
+              15466,
+              15520
+            ]
+          ],
+          "best_sign": 1,
+          "best_dz_voxels": 0,
+          "best_3d_slab_pearson_r": 0.98076,
+          "r_at_dz0_plus_n": 0.98076,
+          "r_at_dz0_minus_n": -0.24821,
+          "r_center_slice_z32_vs_k0": 0.95214,
+          "axial_step_scale_check": {
+            "step_0.5x": 0.49098,
+            "step_1.0x": 0.98076
+          }
+        },
+        {
+          "subroi_yxyx": [
+            3584,
+            10624,
+            3616,
+            10656
+          ],
+          "s3_bbox_zyx": [
+            [
+              1780,
+              1831
+            ],
+            [
+              12941,
+              13002
+            ],
+            [
+              15731,
+              15794
+            ]
+          ],
+          "best_sign": 1,
+          "best_dz_voxels": 0,
+          "best_3d_slab_pearson_r": 0.99273,
+          "r_at_dz0_plus_n": 0.99273,
+          "r_at_dz0_minus_n": -0.24788,
+          "r_center_slice_z32_vs_k0": 0.98775,
+          "axial_step_scale_check": {
+            "step_0.5x": 0.73417,
+            "step_1.0x": 0.99273
+          }
+        },
+        {
+          "subroi_yxyx": [
+            3968,
+            11136,
+            4000,
+            11168
+          ],
+          "s3_bbox_zyx": [
+            [
+              2114,
+              2164
+            ],
+            [
+              13388,
+              13445
+            ],
+            [
+              16001,
+              16062
+            ]
+          ],
+          "best_sign": 1,
+          "best_dz_voxels": 0,
+          "best_3d_slab_pearson_r": 0.92257,
+          "r_at_dz0_plus_n": 0.92257,
+          "r_at_dz0_minus_n": -0.07591,
+          "r_center_slice_z32_vs_k0": 0.90404,
+          "axial_step_scale_check": {
+            "step_0.5x": 0.35646,
+            "step_1.0x": 0.92257
+          }
+        }
+      ]
+    },
+    {
+      "window_id": "P0841-R2",
+      "papyrus_id": "PHerc0841",
+      "hf_volume_uri": "https://huggingface.co/buckets/scrollprize/datasets/resolve/ink/841/auto_grown_20260220174252405/auto_grown_20260220174252405.zarr/0",
+      "s3_3d_volume_uri": "https://vesuvius-challenge-open-data.s3.amazonaws.com/PHerc0841/volumes/20260319124803-2.403um-0.2m-77keV-masked.zarr/0",
+      "declared_s3_um": 2.403,
+      "tifxyz_origin_offset_px": 0,
+      "roi_yxyx": [
+        4992,
+        9600,
+        7040,
+        12672
+      ],
+      "tifxyz_jacobian": {
+        "dP_dx_median_vx_per_px": 0.9919,
+        "dP_dy_median_vx_per_px": 0.9935,
+        "isotropy_y_over_x": 1.0016,
+        "median_abs_cos_theta_uv": 0.0167
+      },
+      "summary": {
+        "mean_best_3d_slab_r": 0.99373,
+        "mean_z32_vs_k0_r": 0.98353,
+        "best_dz_per_subroi": [
+          0,
+          0,
+          0
+        ],
+        "best_sign_per_subroi": [
+          1,
+          1,
+          1
+        ]
+      },
+      "subrois": [
+        {
+          "subroi_yxyx": [
+            5504,
+            10112,
+            5536,
+            10144
+          ],
+          "s3_bbox_zyx": [
+            [
+              5818,
+              5856
+            ],
+            [
+              12953,
+              13009
+            ],
+            [
+              15265,
+              15319
+            ]
+          ],
+          "best_sign": 1,
+          "best_dz_voxels": 0,
+          "best_3d_slab_pearson_r": 0.99734,
+          "r_at_dz0_plus_n": 0.99734,
+          "r_at_dz0_minus_n": -0.27203,
+          "r_center_slice_z32_vs_k0": 0.98785,
+          "axial_step_scale_check": {
+            "step_0.5x": 0.83394,
+            "step_1.0x": 0.99734
+          }
+        },
+        {
+          "subroi_yxyx": [
+            6016,
+            10624,
+            6048,
+            10656
+          ],
+          "s3_bbox_zyx": [
+            [
+              6292,
+              6342
+            ],
+            [
+              13268,
+              13324
+            ],
+            [
+              15655,
+              15718
+            ]
+          ],
+          "best_sign": 1,
+          "best_dz_voxels": 0,
+          "best_3d_slab_pearson_r": 0.99199,
+          "r_at_dz0_plus_n": 0.99199,
+          "r_at_dz0_minus_n": -0.29332,
+          "r_center_slice_z32_vs_k0": 0.97088,
+          "axial_step_scale_check": {
+            "step_0.5x": 0.66986,
+            "step_1.0x": 0.99199
+          }
+        },
+        {
+          "subroi_yxyx": [
+            6400,
+            11136,
+            6432,
+            11168
+          ],
+          "s3_bbox_zyx": [
+            [
+              6564,
+              6620
+            ],
+            [
+              13828,
+              13875
+            ],
+            [
+              15687,
+              15746
+            ]
+          ],
+          "best_sign": 1,
+          "best_dz_voxels": 0,
+          "best_3d_slab_pearson_r": 0.99187,
+          "r_at_dz0_plus_n": 0.99187,
+          "r_at_dz0_minus_n": -0.70007,
+          "r_center_slice_z32_vs_k0": 0.99187,
+          "axial_step_scale_check": {
+            "step_0.5x": 0.85271,
+            "step_1.0x": 0.99187
+          }
+        }
+      ]
+    }
+  ]
+}
