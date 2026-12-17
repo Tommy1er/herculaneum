@@ -279,18 +279,25 @@ def main() -> None:
             "probs": compare_maps(prob_maps["B_div255_step16_hann"], prob_maps["B_clip200_step16_hann"]),
             "logits": compare_maps(logit_maps["B_div255_step16_hann"], logit_maps["B_clip200_step16_hann"]),
         },
+        "tiling_effect_clip200 (A_clip200_step64 vs B_clip200_step16_hann)": {
+            "probs": compare_maps(prob_maps["A_clip200_step64"], prob_maps["B_clip200_step16_hann"]),
+            "logits": compare_maps(logit_maps["A_clip200_step64"], logit_maps["B_clip200_step16_hann"]),
+        },
     }
 
     total_elapsed = time.perf_counter() - t_start
     peak_rss_mb = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024.0
     git_rev = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+    script_sha = sha256_file(Path(__file__))
 
     payload = {
         "task": "T35-m3-guard-and-parity",
         "generated_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "git_commit": git_rev,
+        "script_sha256": script_sha,
         "test_labels_accessed": False,
-        "ink_labels_accessed": False,
+        "ink_array_read_for_integrity_check_only": True,
+        "ink_labels_used_in_inference": False,
         "ink_px_outside_tune_tiles": 0,
         "model": {
             "repo": "scrollprize/timesformer_GP_scroll1",
