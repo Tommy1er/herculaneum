@@ -19,8 +19,9 @@ def code_root(tmp_path):
     root = tmp_path / "repo"
     (root / "src" / "herculaneum").mkdir(parents=True)
     (root / "scripts").mkdir()
-    (root / "src" / "herculaneum" / "m.py").write_text("x = 1\n", encoding="utf-8")
-    (root / "scripts" / "run.py").write_text("print(1)\n", encoding="utf-8")
+    # bytes, not text: on Windows write_text would already turn "\n" into "\r\n"
+    (root / "src" / "herculaneum" / "m.py").write_bytes(b"x = 1\n")
+    (root / "scripts" / "run.py").write_bytes(b"print(1)\n")
     return root
 
 
@@ -147,7 +148,8 @@ def test_present_state_mutation_refused(frozen, code_root, tmp_path, mutate):
 def test_crlf_checkout_has_the_same_code_digest(code_root):
     before = gl.code_digest(code_root)
     p = code_root / "src" / "herculaneum" / "m.py"
-    p.write_bytes(p.read_bytes().replace(b"\n", b"\r\n"))
+    assert p.read_bytes() == b"x = 1\n"
+    p.write_bytes(b"x = 1\r\n")
     assert gl.code_digest(code_root) == before
 
 
