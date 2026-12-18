@@ -44,13 +44,24 @@ muts = [
  ('if host_key(host, "this machine\'s name") != host_key(ex["host"]):', 'if False:'),
  ('if Path(ledger_dir).resolve() != Path(ex["ledger"]).resolve():', 'if False:'),
  ('if not Path(ex["ledger"]).is_absolute():  # native', 'if False:  # native'),
+ # scoring bound to the lock (mandat du 18/12 : pas de contournement par la commande directe)
+ ('    if not required(frozen.get("config")):\n        raise GoLockError(\'the freeze config must say',
+  '    if False:\n        raise GoLockError(\'the freeze config must say'),
+ ('    if config["go_lock"] != GO_LOCK_REQUIRED:', '    if False:'),
+ ('        if go_pass is not None:\n', '        if False:\n'),
+ ('    if not isinstance(go_pass, LockPass):', '    if go_pass is None:'),
+ ('        if out is None or Path(out).resolve() != self.out.resolve():', '        if out is None:'),
+ ('        if frozen.get("experiment") != self.experiment or canonical_sha256(frozen) != self.frozen_sha256:',
+  '        if frozen.get("experiment") != self.experiment:'),
+ ('        if self.done_path.exists():', '        if False:'),
+ ('        if hashlib.sha256(body).hexdigest() != self.claim_sha256:', '        if False:'),
 ]
 surv = []
 try:
     for a, b in muts:
         assert orig.count(a) == 1, a
         p.write_text(orig.replace(a, b), encoding="utf-8")
-        r = subprocess.run([sys.executable, "-m", "pytest", "-q", "-x", "tests/test_go_lock.py"], capture_output=True, text=True)
+        r = subprocess.run([sys.executable, "-m", "pytest", "-q", "-x", "tests/test_go_lock.py", "tests/test_go_lock_path.py"], capture_output=True, text=True)
         if r.returncode == 0:
             surv.append(a)
 finally:

@@ -22,7 +22,43 @@ ne refuse pas :
 
 Le verrou couvre ces quatre trous.
 
-## 2. Le dossier GO (`go.json`)
+## 2. Gel lié au verrou (`"go_lock": "required"`)
+
+Mandat du 18 décembre (#53, part de Claude) : « vérifier intégration du
+verrou GO #99 au chemin d'exécution réel (pas de contournement par CLI
+directe, limites explicites) ».
+
+Avant ce point, le verrou ne protégeait que la commande
+`scripts/go_lock.py evaluate`. Le même gel pouvait être scoré par
+`scripts/run_multiregion.py evaluate` ou par un appel direct à
+`mr.evaluate`, sans dossier GO ni registre.
+
+La configuration du gel porte désormais `"go_lock": "required"`. Cette clé
+est dans `frozen["config"]`, donc dans l'empreinte du gel : la retirer après
+coup change le gel et le dossier GO ne passe plus.
+
+- `go_lock.prepare`, `validate` et `verify` refusent un gel sans cette clé.
+- `mr.freeze` refuse toute autre valeur que `"required"` ou l'absence de la
+  clé (`"Required"`, `true`, `""`…) : une faute de frappe échoue au gel, pas
+  au test.
+- `mr.evaluate` refuse de scorer un gel lié au verrou sans le `LockPass` que
+  `go_lock.run_once` remet au calcul **après** la réservation dans le
+  registre. Le refus a lieu avant toute lecture de score, que l'appel vienne
+  de `scripts/run_multiregion.py evaluate`, d'un script ou d'un appel Python
+  direct.
+- Le `LockPass` est contrôlé au moment du scoring : même gel (empreinte),
+  même fichier de sortie, `claim.json` présent et identique octet pour octet
+  à celui écrit pour cette passe, pas de `done.json`. Un objet qui imite le
+  `LockPass` est refusé.
+- Le moteur mono-fenêtre (`engine.freeze` et `engine.evaluate`) refuse un gel
+  lié au verrou : le verrou ne couvre que le moteur multi-régions.
+- La sortie porte un bloc `go_lock` (`experiment`, `claim_file`,
+  `claim_sha256`) ; `done.json` porte le SHA-256 de la sortie. Les deux
+  fichiers se désignent l'un l'autre.
+- Un gel sans la clé (cycle 1 et gels antérieurs) se score comme avant ;
+  passer un `LockPass` pour un tel gel est refusé.
+
+## 3. Le dossier GO (`go.json`)
 
 Un fichier JSON, commité avant la passe, à côté du gel :
 
@@ -54,9 +90,10 @@ Empreintes (`digests`) :
 - `data_sha256` : SHA-256 de chaque archive de région ;
 - `external_maps_manifest_sha256` : manifeste des cartes externes, ou `null`.
 
-## 3. Déroulé
+## 4. Déroulé
 
 ```bash
+# 0. la configuration porte "go_lock": "required" AVANT le gel (run_multiregion.py freeze)
 # 1. l'auteur du gel
 python scripts/go_lock.py prepare  --frozen F.json --data-dir DIR --author Claude --out go.json \
     --host MACHINE --ledger /chemin/absolu/go-ledger
@@ -75,7 +112,7 @@ python scripts/go_lock.py evaluate --frozen F.json --data-dir DIR --record go.js
 chargent aucune étiquette. `evaluate` ne charge les archives qu'une fois le
 verrou passé et la passe réservée dans le registre.
 
-## 4. Ce que `evaluate` vérifie, dans l'ordre
+## 5. Ce que `evaluate` vérifie, dans l'ordre
 
 1. Le fichier de sortie n'existe pas.
 2. Le dossier a exactement les champs attendus, le bon schéma et la même
@@ -114,7 +151,7 @@ qui a démarré puis échoué (scoring en erreur, sortie non écrite) a consomm�
 test. Une nouvelle passe demande un nouveau gel et un nouveau GO, selon les
 règles de #53.
 
-## 5. Tests (`tests/test_go_lock.py`, 95 tests)
+## 6. Tests (`tests/test_go_lock.py`, 95 tests ; `tests/test_go_lock_path.py`, 19 tests)
 
 - Passe valide ; seconde passe refusée sous un autre nom ; scoring en échec
   ou sans sortie : la passe est consommée ; sortie existante refusée.
@@ -148,16 +185,27 @@ règles de #53.
   `prepare` → `verify` refusé sans validation → `validate` refusé à l'auteur
   → `validate` → `verify` → `evaluate` une fois → seconde passe refusée.
 
+- Chemin réel (`tests/test_go_lock_path.py`, sur un vrai gel multi-régions
+  synthétique) : `mr.evaluate` direct refusé avant tout calcul de score, avec
+  ou sans fichier de sortie ; `run_multiregion.py evaluate` refusé sans
+  registre ni sortie créés ; moteur mono-fenêtre refusé ; passe valide par
+  `run_once` qui inscrit `go_lock` dans la sortie ; `LockPass` refusé pour une
+  autre sortie, un autre gel, un `claim.json` modifié ou supprimé, un
+  `done.json` déjà présent ; objet imitant le `LockPass` refusé ; gel sans la
+  clé toujours scoré directement et refus d'un `LockPass` pour lui ; dossier
+  GO refusé pour un gel sans la clé ; six valeurs mal écrites refusées au gel.
+
 Tests de mutation du module : `experiments/T32-verrou-GO/mutation_check.py`
-désactive tour à tour les 30 contrôles de `agent_key`, `prepare`,
-`validate`, `_verify`, `claim` et `run_once` (dont l'ordre strict ramené à
-`≤`) et relance les tests ; il échoue si un mutant survit. Résultat actuel :
-30 mutants, 0 survivant. Quatre mutants survivaient d'abord (gel sale,
+désactive tour à tour les 38 contrôles de `agent_key`, `prepare`,
+`validate`, `_verify`, `claim`, `run_once`, `required`, `require_pass` et
+`LockPass.check` (dont l'ordre strict ramené à `≤`) et relance les deux
+fichiers de tests ; il échoue si un mutant survit. Résultat actuel :
+38 mutants, 0 survivant. Quatre mutants survivaient d'abord (gel sale,
 manifeste, données non gelées, GO donné par l'auteur ou le validateur) et ont
 conduit aux tests « dossier cohérent mais faux » et au test sur l'identité du
 directeur.
 
-## 6. Ce que le verrou ne couvre pas
+## 7. Ce que le verrou ne couvre pas
 
 - **Le registre reste un fichier local.** Le dossier fixe désormais une seule
   machine et un seul chemin absolu de registre, confirmés par le validateur,
@@ -193,7 +241,20 @@ directeur.
   `prepare`, l'auteur rejoue la garde sur la géométrie exacte de l'évaluation
   et cite le résultat dans le GO ; le validateur vérifie que ce `gap` est
   celui du gel.
-- **Il n'empêche pas de contourner le CLI.** Appeler `mr.evaluate`
-  directement reste possible ; la règle d'équipe est que la passe réservée
-  passe par `scripts/go_lock.py evaluate`, et le `done.json` commité en est
-  la preuve.
+- **Contournement de la commande : fermé pour les chemins du dépôt, pas
+  contre une falsification délibérée.** Un gel lié au verrou ne se score plus
+  par `run_multiregion.py evaluate` ni par `mr.evaluate` direct (§2). Restent
+  possibles, et hors du modèle de menace : réécrire la clé `go_lock` puis
+  re-geler (nouveau gel, nouvelle empreinte, donc nouveau dossier et nouveau
+  GO), modifier localement `multiregion.py` (l'empreinte de code change et le
+  verrou refuse la passe, mais un code modifié peut scorer hors verrou),
+  écrire à la main un `claim.json` et construire un `LockPass`, ou recalculer
+  les scores avec un autre programme à partir des archives. Ce sont des
+  falsifications volontaires, pas des erreurs de chemin ; la preuve de la
+  passe régulière reste le couple `claim.json` / `done.json` commité, avec le
+  bloc `go_lock` de la sortie dont `claim_sha256` doit être celui du
+  `claim.json` commité. L'auditeur T34 ne contrôle pas encore ce bloc.
+- **Les autres scripts de scoring** (`run_experiment.py`,
+  `acquire_holdout.py`, `synthetic_f1_chain.py`) passent par le moteur
+  mono-fenêtre, qui refuse un gel lié au verrou, ou par des gels
+  synthétiques sans la clé.

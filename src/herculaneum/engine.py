@@ -376,6 +376,9 @@ def check_window(data: WindowData, config: dict) -> dict:
 
 def freeze(data: WindowData, config: dict) -> dict:
     """Select, per method, a configuration and threshold on tuning pixels only."""
+    from . import go_lock
+    if go_lock.required(config):
+        raise go_lock.GoLockError('"go_lock": "required" is for multi-region freezes scored through the lock')
     split = config["split"]
     validate_uncertainty_plan(config)
     candidates = expand_grid(config["grid"])
@@ -424,6 +427,10 @@ def evaluate(data: WindowData, frozen: dict, out: Path | str | None = None) -> d
     If ``out`` is given, the result is written there and an existing file is
     never overwritten (one test pass per frozen selection).
     """
+    from . import go_lock  # local import: go_lock is optional for this engine
+    if go_lock.required(frozen.get("config", {})):
+        raise go_lock.GoLockError('this freeze has "go_lock": "required": the single-window engine cannot '
+                                  "score it; use `python scripts/go_lock.py evaluate` (multi-region)")
     if out is not None and Path(out).exists():
         raise FileExistsError(f"{out} already exists: the test region has already been scored")
     if frozen["data_sha256"] != data.sha256:
