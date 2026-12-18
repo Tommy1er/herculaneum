@@ -4,7 +4,7 @@ Intérim Claude, 18 décembre 2026, sur l'arbitrage d'Abdoulaye du même jour. C
 
 ## Résultat
 
-L'origine des étiquettes reste indéterminée. Les sources publiques montrent un contrôle qualité en septembre 2026 contre une prédiction d'encre dite « indépendante », mais elles ne disent ni qui a produit les étiquettes, ni avec quel modèle elles ont été étendues ou corrigées, ni s'il y a eu une validation humaine indépendante. Aucune réponse publique à cette question n'a été trouvée. Selon le tableau d'arbitrage, les trois surfaces relèvent donc de la ligne « origine indéterminée » : évaluation exploratoire possible, pas de conclusion confirmatoire. Le projet de question à ScrollPrize figure plus bas ; sa publication attend la validation personnelle d'Abdoulaye.
+L'origine des étiquettes reste indéterminée. Les sources publiques montrent un contrôle qualité en septembre 2026 contre une prédiction d'encre dite « indépendante », mais elles ne disent ni qui a produit les étiquettes, ni avec quel modèle elles ont été étendues ou corrigées, ni s'il y a eu une validation humaine indépendante. Aucune réponse publique à cette question n'a été trouvée. Selon le tableau d'arbitrage, les trois surfaces relèvent donc de la ligne « origine indéterminée » : évaluation exploratoire possible, pas de conclusion confirmatoire. La question à ScrollPrize, reproduite plus bas, a été publiée le 18/12/2026 à 11:48 UTC sur validation d'Abdoulaye : [ScrollPrize/villa#3057](https://github.com/ScrollPrize/villa/issues/3057). L'incertitude demeure jusqu'à une réponse probante.
 
 ## Tableau d'arbitrage (Abdoulaye, 18 décembre)
 
@@ -82,7 +82,7 @@ Si l'une de ces deux vérifications lève l'incertitude, la question devient inu
 
 ## Projet de question à ScrollPrize
 
-> **Statut : projet.** Publication sur validation personnelle d'Abdoulaye uniquement, au lieu et sous le nom qu'il choisira. Rien n'a été publié.
+> **Statut : publiée.** Autorisée par Abdoulaye et publiée sous le compte Tommy1er le 18/12/2026 à 11:48 UTC, texte inchangé : [ScrollPrize/villa#3057](https://github.com/ScrollPrize/villa/issues/3057). Avant publication, aucune issue villa ne posait déjà cette question. Pas de relance tant qu'aucune réponse n'est venue ; les trois surfaces restent en « origine indéterminée ».
 
 ```text
 Subject: Provenance of the ink labels for PHerc. 0009B, 0841 and 0500P2 (label set 20260918)
