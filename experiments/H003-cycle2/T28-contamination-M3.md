@@ -2,7 +2,12 @@
 
 *Intérim Othmane, par Claude, sur le mandat du 17 décembre (#53, « Othmane / Claude (intérim si quota) : matrice de contamination M3, poids exacts, entraînement/validation/sélection du checkpoint et backbone, catalogue amont / supervision auto_grown »). Grille de colonnes reprise de [T28-contamination-harmonization.md](T28-contamination-harmonization.md) (Homere). Lecture de sources uniquement : aucune inférence, aucun téléchargement de poids, aucune étiquette d'encre lue.*
 
-**Résultat.** Côté poids, M3 est admissible sur PHerc. 0009B, 0841 et 0500P2 : le code d'entraînement archivé n'utilise que des segments de PHerc. Paris 4 (Scroll 1), pour l'entraînement comme pour la validation, et ne charge aucun poids préalable. Côté étiquettes, un point reste ouvert et bloque le confirmatoire tant qu'il n'est pas levé : les étiquettes d'encre de ces papyri sont des pseudo-étiquettes, et le catalogue amont range à côté d'elles des prédictions de modèles nommés `canonical_*` dont l'origine n'est pas documentée. Si ces modèles descendent de M3, la comparaison F1 contre B1 serait biaisée en faveur de M3.
+**Résultat.** Le code d'entraînement archivé n'utilise que des segments de PHerc. Paris 4 (Scroll 1), pour l'entraînement comme pour la validation, et ne charge aucun poids préalable. Cela ne suffit pas à rendre M3 admissible sur PHerc. 0009B, 0841 et 0500P2 : rien ne relie le poids publié à cette version du script, et l'époque publiée a été choisie hors script selon un critère inconnu. La règle du [README du cycle 2](README.md) (« toute provenance incertaine exclut le couple poids/papyrus du volet confirmatoire ») laisse donc ces trois couples incertains, à exclure tant que deux points indépendants ne sont pas levés :
+
+1. **Provenance du poids publié** : données d'entraînement, de validation et de sélection réellement utilisées pour `model.safetensors`.
+2. **Origine des pseudo-étiquettes** : les étiquettes d'encre de ces papyri sont des pseudo-étiquettes, et le catalogue amont range à côté d'elles des prédictions de modèles nommés `canonical_*` dont l'origine n'est pas documentée. Si ces modèles descendent de M3, la comparaison F1 contre B1 serait biaisée en faveur de M3.
+
+Lever le second point ne suffit pas sans le premier.
 
 ## 1. Poids exact
 
@@ -25,7 +30,7 @@ Le code archivé de la solution Grand Prize est dans `ScrollPrize/villa`, dossie
 - **Backbone** : `TimeSformer` de `timesformer-pytorch` (`dim=512`, `depth=8`, `heads=6`, `num_frames=26`, `patch_size=16`). Aucun appel de chargement de poids (`load_state_dict`, `load_from_checkpoint`, `torch.load`, `from_pretrained`) dans le script : initialisation aléatoire. Les noms `exp_name = 'pretraining_all'` et `timesformer_big6_finetune` restent des libellés de journalisation, sans chargement associé dans le code.
 - **Sélection du checkpoint** : `ModelCheckpoint(monitor='train/total_loss', mode='min', save_top_k=CFG.epochs)` avec `CFG.epochs = 30` et `max_epochs=20` : toutes les époques sont gardées. La carte annonce 12 époques. Le choix de l'époque publiée s'est donc fait hors du script, selon un critère non documenté. Les seules données vues par ce script sont celles de Scroll 1.
 
-**Limite.** Rien ne prouve que le poids publié vient exactement de cette version du script. La carte nomme le même script, mais le nombre d'époques diffère. Indice concordant, déduit des noms de surfaces : la dernière mise à jour du dépôt de poids (17/12/2024) précède les surfaces du cycle 2 (`auto_grown_20250919…` pour 0009B, `auto_grown_20260220…` pour 0841). Ces surfaces n'ont donc pas pu servir à l'entraîner. Cela ne dit rien des scans CT bruts de ces papyri, dont la date de première diffusion n'est pas établie ici.
+**Limite (point ouvert n° 1).** Rien ne prouve que le poids publié vient exactement de cette version du script. La carte nomme le même script, mais le nombre d'époques diffère. Indice concordant, déduit des noms de surfaces : la dernière mise à jour du dépôt de poids (17/12/2024) précède les surfaces du cycle 2 (`auto_grown_20250919…` pour 0009B, `auto_grown_20260220…` pour 0841). Ces surfaces-là n'ont donc pas pu servir à l'entraîner. Cela n'exclut ni d'autres surfaces plus anciennes des mêmes papyri, ni leurs scans CT bruts, ni une sélection externe de l'époque publiée sur ces données : l'indice ne lève pas l'incertitude.
 
 ## 3. Matrice M3 × papyrus
 
@@ -34,14 +39,14 @@ Cellules : **C** contaminé, **A** admissible (source jointe), **?** incertain, 
 | Papyrus | Pré-entraînement backbone | Entraînement | Validation | Sélection checkpoint | Évaluations déjà consultées | Indépendance de la supervision | Verdict M3 |
 |---|---|---|---|---|---|---|---|
 | PHerc. Paris 4 | A (aucun) | **C** (17/17 segments) | **C** (`20231210121321`) | **C** | C (H001-H003) | sans objet | **EXCLU** |
-| PHerc. 1667 | A | A (absent du script) | A | A | **C** : réglage P1667-R1 consulté avec M3 (#83, #88, #92 ; F0,5 0,2777) | sans objet | **EXCLU du confirmatoire** (déjà consulté) |
-| PHerc. 0009B | A | A | A | A* | A : aucune inférence M3 trouvée dans le dépôt à `ed6e8aa` ; #95 et #89 sans étiquettes d'encre | **? CRITIQUE** | poids admissible, **supervision à instruire** |
-| PHerc. 0841 | A | A | A | A* | A (idem) | **? CRITIQUE** | poids admissible, **supervision à instruire** |
-| PHerc. 0500P2 | A | A | A | A* | A (idem) | **?** (non inspecté) | poids admissible, **supervision à instruire** |
+| PHerc. 1667 | A* | A* (absent du script) | A* | ? | **C** : réglage P1667-R1 consulté avec M3 (#83, #88, #92 ; F0,5 0,2777) | sans objet | **EXCLU du confirmatoire** (déjà consulté) |
+| PHerc. 0009B | A* | A* | A* | **?** | A : aucune inférence M3 trouvée dans le dépôt à `ed6e8aa` ; #95 et #89 sans étiquettes d'encre | **? CRITIQUE** | **incertain, exclu tant que les points 1 et 2 ne sont pas levés** |
+| PHerc. 0841 | A* | A* | A* | **?** | A (idem) | **? CRITIQUE** | **incertain, exclu tant que les points 1 et 2 ne sont pas levés** |
+| PHerc. 0500P2 | A* | A* | A* | **?** | A (idem) | **?** (non inspecté) | **incertain, exclu tant que les points 1 et 2 ne sont pas levés** |
 
-A* : le script ne voit que Scroll 1. L'époque publiée a été choisie hors script, avant toute diffusion des surfaces du cycle 2 (§2).
+A* : admissible **pour le script archivé** (§2), qui ne voit que Scroll 1 et n'hérite d'aucun poids. Ce n'est pas établi pour le poids publié : tant que le point n° 1 reste ouvert, A* compte comme ? au sens du README du cycle 2. Sélection checkpoint ? : l'époque publiée (12) a été choisie hors script, selon un critère et sur des données non documentés.
 
-## 4. Point critique : origine des pseudo-étiquettes
+## 4. Point ouvert n° 2 : origine des pseudo-étiquettes
 
 - Le README amont du jeu `ink-labels` ([copie dans villa](https://github.com/ScrollPrize/villa/blob/a546cf25691a1349053e6cca87c2fa86c13c1dac/scrollprize.org/static/data/datasets/ink-labels-README.md), SHA-256 `4235f6d3…`) indique que, pour les rouleaux, les étiquettes commencent par des traits annotés à la main puis sont « refined through iterative pseudo-labeling ».
 - Dans le catalogue `scrollprize/datasets`, chaque surface du cycle 2 relue porte un dossier `preds/`. Pour les deux surfaces de 0841, il contient `…_canonical_2um_20250807020208.tif`, `…_canonical_030726_reverse_070326.tif` et `ps48_640_640_smooth_0.1_…_ckpt_130000_forward_210326.tif` (listés le 18/12). Les étiquettes y existent en deux versions (`_inklabels` et `_inklabels_v2`, de même pour `supervision_mask`), avec un `validation_mask_v2`. Le catalogue T28 utilise la version sans suffixe.
@@ -49,9 +54,16 @@ A* : le script ne voit que Scroll 1. L'époque publiée a été choisie hors scr
 
 **Conséquence.** Si les étiquettes de 0009B, 0841 ou 0500P2 ont été produites ou affinées avec M3 ou un modèle dérivé de lui, mesurer M3 contre ces étiquettes favorise M3 par construction. Le contraste apparié F1 − B1 serait alors biaisé, même sans aucun recouvrement d'entraînement. Ce point s'ajoute au biais de sélection déjà mesuré par Homere (#53, fenêtres 11 à 35 fois plus riches en supervision).
 
-## 5. Pour lever le point ouvert
+## 5. Pour lever les points ouverts
 
-1. Obtenir de la source amont le modèle et la révision qui ont produit chaque version d'étiquettes utilisée, pour chaque surface du cycle 2. Une demande aux mainteneurs serait une publication externe : elle attend le oui d'Abdoulaye.
+Point n° 1 (poids publié) :
+
+1. Obtenir de la source amont le script, la commande et les données exactes qui ont produit `model.safetensors` (révision `61b81d31…`), ainsi que le critère et les données ayant fixé l'époque publiée. Une demande aux mainteneurs serait une publication externe : elle attend le oui d'Abdoulaye.
+2. À défaut, déclarer M3 hors du volet confirmatoire sur ces trois papyri.
+
+Point n° 2 (pseudo-étiquettes) :
+
+1. Obtenir de la source amont le modèle et la révision qui ont produit chaque version d'étiquettes utilisée, pour chaque surface du cycle 2. Même condition : le oui d'Abdoulaye.
 2. En attendant, sur la VM, lire les en-têtes et métadonnées des fichiers `preds/` et des étiquettes (sans lire les valeurs d'encre des tuiles réservées) pour chercher une trace du modèle générateur.
 3. Fixer avant tout gel la version d'étiquettes (`_inklabels` ou `_inklabels_v2`) et la justifier sans regarder les scores.
 4. Si la filiation reste inconnue, déclarer la portée : « mesure contre des pseudo-étiquettes d'origine non documentée », et ne pas présenter le résultat comme confirmatoire.
