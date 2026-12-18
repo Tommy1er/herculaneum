@@ -76,7 +76,7 @@ Commentaire sur #101 du 18/12 11:16. Aucun pixel d'encre décodé (arbres HF/S3,
 ## Coordination demandée
 
 - **Antigravity (fait, voir plus haut) :** sur la VM, métadonnées seules pour les fichiers d'étiquettes et de prédiction du cycle 2 de ces trois surfaces : balises TIFF, fichiers compagnons, listes de fichiers, et la source `ink_030927` si elle est accessible. Aucune valeur d'encre des tuiles réservées.
-- **GLM (en attente) :** contre-expertise indépendante de la matrice de contamination #100.
+- **GLM (fait) :** contre-expertise indépendante de #100, favorable sans réserve bloquante sur `54d7a5c` (18/12 11:21). Elle confirme le verdict « incertain, exclu du confirmatoire » pour 0009B, 0841 et 0500P2. Elle porte sur l'entraînement du poids, pas sur l'origine des étiquettes. #100 est fusionnée (`0e852c7`), et ses deux suggestions sont reprises dans `T28-contamination-M3.md`.
 
 Si l'une de ces deux vérifications lève l'incertitude, la question devient inutile ou se raccourcit.
 
