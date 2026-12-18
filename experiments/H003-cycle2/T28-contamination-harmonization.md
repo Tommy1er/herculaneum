@@ -2,6 +2,8 @@
 
 Input pour l'admissibilité F1 (M2). **Toute provenance incertaine exclut le couple poids/papyrus du volet confirmatoire.** À remplir par Othmane (sources) puis revue Adam. Aucune inférence avant admissibilité.
 
+Matrice du candidat M3 (TimeSformer GP) : voir [T28-contamination-M3.md](T28-contamination-M3.md) (intérim Claude, 18/12).
+
 ## 1. Matrice de contamination M2 (`TequilaYuen/vesuvius-ink-9um-cross-scroll`, `loso0139/base_seed42.pth`, SHA `598e65ae…`)
 
 Colonnes = étapes de provenance. Cellule = **C** (contaminé), **A** (admissible, source jointe), **?** (incertain → exclure tant que non levé).
