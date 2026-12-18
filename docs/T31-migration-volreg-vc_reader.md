@@ -81,7 +81,7 @@ Le statut HTTP actuel d'un chunk non écrit sur `zarr.aws.ash2txt.org` n'a pas p
 | Autres tests (`test_fit_session`, `test_deformable`, `test_stages`, etc.) | 0 | 0 : ils écrivent leurs fixtures avec `zarr`, qui peut rester une dépendance de test |
 | `requirements.txt` ou nouveau `pyproject.toml`, README | ≈ 2 | ≈ 15 |
 
-**Coût** : une PR d'environ 250 lignes modifiées, plus la compilation native dans la CI de volreg. `transform_utils.py` et `registration.py` à la racine de `foundation/volume-registration` gardent leur propre copie du monkey-patch et `zarr.open`. Ils sortent du périmètre volreg, mais un relecteur peut le relever.
+**Coût** : une PR d'environ 370 lignes modifiées selon ce tableau (≈ 235 retirées, ≈ 135 ajoutées), plus la compilation native dans la CI de volreg. La première version de cette note annonçait environ 250 lignes, ce qui ne correspondait pas à la somme du tableau ; la conclusion ne change pas. `transform_utils.py` et `registration.py` à la racine de `foundation/volume-registration` gardent leur propre copie du monkey-patch et `zarr.open`. Ils sortent du périmètre volreg, mais un relecteur peut le relever.
 
 **Risques** :
 
