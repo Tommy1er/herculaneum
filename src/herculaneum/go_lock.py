@@ -264,6 +264,8 @@ def _verify(record, frozen, *, director, code_root, data_sha256, maps_manifest_s
 
     if host_key(host, "this machine's name") != host_key(ex["host"]):
         raise GoLockError(f"this machine is {host!r}; the pass is reserved to {ex['host']!r}")
+    if not Path(ex["ledger"]).is_absolute():  # native check: a foreign path would resolve against the cwd
+        raise GoLockError(f"execution.ledger {ex['ledger']!r} is not an absolute path on this machine")
     if Path(ledger_dir).resolve() != Path(ex["ledger"]).resolve():
         raise GoLockError(f"ledger {str(ledger_dir)!r} is not the record's ledger {ex['ledger']!r}")
 

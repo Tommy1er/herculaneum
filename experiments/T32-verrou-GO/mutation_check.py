@@ -43,6 +43,7 @@ muts = [
  ('f(led).is_absolute() and ".." not in f(led).parts', 'f(led).is_absolute()'),
  ('if host_key(host, "this machine\'s name") != host_key(ex["host"]):', 'if False:'),
  ('if Path(ledger_dir).resolve() != Path(ex["ledger"]).resolve():', 'if False:'),
+ ('if not Path(ex["ledger"]).is_absolute():  # native', 'if False:  # native'),
 ]
 surv = []
 try:
