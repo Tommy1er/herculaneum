@@ -142,7 +142,7 @@ règles de #53.
   schéma `/1` refusé ; chemin de registre Linux accepté par un validateur
   Windows et inversement, chemin relatif ou avec `..` refusé dans les deux
   formats (constat Codex sur #98) ; à la passe, un chemin étranger au système
-  de la machine (`C:\\…` sur Linux) est refusé, sinon il serait résolu dans le
+  de la machine (`C:\…` sur Linux) est refusé, sinon il serait résolu dans le
   répertoire courant et permettrait une seconde passe (constat Codex sur #99).
 - Bout en bout par le CLI sur un vrai gel multi-régions synthétique :
   `prepare` → `verify` refusé sans validation → `validate` refusé à l'auteur
