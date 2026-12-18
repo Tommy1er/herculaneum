@@ -133,6 +133,13 @@ directeur.
   de la référence reste humaine ou confiée au validateur.
 - **Environnement.** L'empreinte de code couvre `src/herculaneum` et
   `scripts`, pas les versions de numpy, scipy ou torch.
+- **La garde de fuite (#80) n'est pas rejouée par le verrou.** Elle ne vaut
+  que si l'écart entre bandes de réglage et de test est au moins la largeur
+  d'un patch du modèle (`gap ≥ 64` px pour M3), puisqu'alors aucun patch ne
+  couvre les deux bandes (contre-revue GLM de #92, réserve R4). Avant
+  `prepare`, l'auteur rejoue la garde sur la géométrie exacte de l'évaluation
+  et cite le résultat dans le GO ; le validateur vérifie que ce `gap` est
+  celui du gel.
 - **Il n'empêche pas de contourner le CLI.** Appeler `mr.evaluate`
   directement reste possible ; la règle d'équipe est que la passe réservée
   passe par `scripts/go_lock.py evaluate`, et le `done.json` commité en est
