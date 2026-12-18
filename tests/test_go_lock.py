@@ -461,3 +461,20 @@ def test_bad_execution_refused_even_if_validation_agrees(frozen, code_root, tmp_
         run(rec, frozen, code_root, tmp_path, ledger="results/go-ledger" if field == "ledger" else "ledger",
             host=value if field == "host" else HOST)
     assert not (tmp_path / "ledger").exists()
+
+
+@pytest.mark.parametrize("ledger,ok", [("/home/runner/go-ledger", True), ("C:\\runs\\go-ledger", True),
+                                       ("//server/share/go-ledger", True), ("results/go-ledger", False),
+                                       ("C:runs\\go-ledger", False), ("/home/x/../go-ledger", False),
+                                       ("C:\\x\\..\\go-ledger", False)])
+def test_ledger_checked_as_a_path_of_the_execution_host(frozen, code_root, ledger, ok):
+    """A Linux runner's ledger validates on a Windows validator and the other way round (Codex on #98)."""
+    kw = dict(author="Claude", code_root=code_root, data_sha256=DATA, maps_manifest_sha256=None, host=HOST)
+    if ok:
+        rec = gl.prepare(frozen, ledger=ledger, **kw)
+        val = gl.validate(rec, frozen, validator="GLM", utc=T_VAL, code_root=code_root, data_sha256=DATA,
+                          maps_manifest_sha256=None)
+        assert val["execution"]["ledger"] == ledger
+    else:
+        with pytest.raises(gl.GoLockError, match="absolute path"):
+            gl.prepare(frozen, ledger=ledger, **kw)

@@ -29,7 +29,7 @@ Un fichier JSON, commité avant la passe, à côté du gel :
 | Champ | Qui l'écrit | Contenu |
 |---|---|---|
 | `prepared` | l'auteur du gel (`prepare`) | empreintes du gel, de sa configuration, du code, des données et du manifeste des cartes externes |
-| `execution` | l'auteur du gel (`prepare`) | `host` : la seule machine autorisée à exécuter la passe ; `ledger` : le chemin **absolu** de son unique registre |
+| `execution` | l'auteur du gel (`prepare`) | `host` : la seule machine autorisée à exécuter la passe ; `ledger` : le chemin **absolu** de son unique registre, contrôlé comme chemin de la machine d'exécution (Linux ou Windows), quel que soit le système du validateur |
 | `validation` | un **autre** agent (`validate`), depuis son propre checkout et sa propre copie des données | les mêmes empreintes recalculées, son nom, l'heure UTC, et une copie d'`execution` qu'il confirme |
 | `director_go` | le directeur (ou un agent qui recopie son GO) | `by`, `utc` (strictement après la validation), `reference` : le lien du commentaire GitHub où le GO est écrit (`https://github.com/Tommy1er/herculaneum/issues/N#issuecomment-M`, ou `pull/N`) |
 
@@ -114,7 +114,7 @@ qui a démarré puis échoué (scoring en erreur, sortie non écrite) a consomm�
 test. Une nouvelle passe demande un nouveau gel et un nouveau GO, selon les
 règles de #53.
 
-## 5. Tests (`tests/test_go_lock.py`, 87 tests)
+## 5. Tests (`tests/test_go_lock.py`, 94 tests)
 
 - Passe valide ; seconde passe refusée sous un autre nom ; scoring en échec
   ou sans sortie : la passe est consommée ; sortie existante refusée.
@@ -139,16 +139,18 @@ règles de #53.
   autre chemin de registre refusé avant toute réservation, après une
   première passe ; chemin relatif ou avec `..` refusé ; bloc `execution`
   faux mais recopié à l'identique par le validateur refusé ; dossier au
-  schéma `/1` refusé.
+  schéma `/1` refusé ; chemin de registre Linux accepté par un validateur
+  Windows et inversement, chemin relatif ou avec `..` refusé dans les deux
+  formats (constat Codex sur #98).
 - Bout en bout par le CLI sur un vrai gel multi-régions synthétique :
   `prepare` → `verify` refusé sans validation → `validate` refusé à l'auteur
   → `validate` → `verify` → `evaluate` une fois → seconde passe refusée.
 
 Tests de mutation du module : `experiments/T32-verrou-GO/mutation_check.py`
-désactive tour à tour les 28 contrôles de `agent_key`, `prepare`,
+désactive tour à tour les 29 contrôles de `agent_key`, `prepare`,
 `validate`, `_verify`, `claim` et `run_once` (dont l'ordre strict ramené à
 `≤`) et relance les tests ; il échoue si un mutant survit. Résultat actuel :
-28 mutants, 0 survivant. Quatre mutants survivaient d'abord (gel sale,
+29 mutants, 0 survivant. Quatre mutants survivaient d'abord (gel sale,
 manifeste, données non gelées, GO donné par l'auteur ou le validateur) et ont
 conduit aux tests « dossier cohérent mais faux » et au test sur l'identité du
 directeur.

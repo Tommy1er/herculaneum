@@ -51,7 +51,7 @@ import os
 import platform
 import re
 from collections.abc import Callable, Iterable
-from pathlib import Path
+from pathlib import Path, PurePosixPath, PureWindowsPath
 
 SCHEMA = "herculaneum-go-lock/2"
 CODE_PATHS = ("src/herculaneum", "scripts")
@@ -90,8 +90,14 @@ def _check_execution(ex, name: str) -> None:
     _keys(ex, EXECUTION_KEYS, name)
     host_key(ex["host"], f"{name}.host")
     led = ex["ledger"]
-    if not isinstance(led, str) or not Path(led).is_absolute() or ".." in Path(led).parts:
+    # checked as a path of the execution host, whatever the OS of the agent checking it:
+    # a Linux runner's "/home/..." must pass on a Windows validator, and "C:\\..." on a Linux one
+    if not isinstance(led, str) or not _absolute_on_some_host(led):
         raise GoLockError(f"{name}.ledger must be an absolute path without '..': {led!r}")
+
+
+def _absolute_on_some_host(led: str) -> bool:
+    return any(f(led).is_absolute() and ".." not in f(led).parts for f in (PurePosixPath, PureWindowsPath))
 
 
 def canonical_sha256(obj) -> str:

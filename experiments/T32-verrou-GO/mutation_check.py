@@ -39,7 +39,8 @@ muts = [
  # single machine and single ledger
  ('    _check_execution(val["execution"], "validation.execution")', '    pass'),
  ('_same("validated and prepared execution", val["execution"], ex)', 'pass'),
- ('if not isinstance(led, str) or not Path(led).is_absolute() or ".." in Path(led).parts:', 'if False:'),
+ ('if not isinstance(led, str) or not _absolute_on_some_host(led):', 'if False:'),
+ ('f(led).is_absolute() and ".." not in f(led).parts', 'f(led).is_absolute()'),
  ('if host_key(host, "this machine\'s name") != host_key(ex["host"]):', 'if False:'),
  ('if Path(ledger_dir).resolve() != Path(ex["ledger"]).resolve():', 'if False:'),
 ]
