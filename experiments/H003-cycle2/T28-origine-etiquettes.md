@@ -61,10 +61,22 @@ Le catalogue T28 (`t28_sources_catalog.json`) pointe vers les fichiers sans suff
 
 Aucune réponse publique n'a été trouvée sur l'origine de ces étiquettes, les modèles utilisés, une validation humaine indépendante ou la traçabilité manuel / automatique. Recherche du 18/12/2026 : README, pages scrollprize.org, docs villa, cartes de modèles Hugging Face liées. Discord n'a pas été consulté (non accessible depuis le nuage).
 
+## Retour d'Antigravity (VM, 18 décembre, métadonnées seules)
+
+Commentaire sur #101 du 18/12 11:16. Aucun pixel d'encre décodé (arbres HF/S3, `.zattrs`, en-têtes TIFF, en-tête `safetensors`). Constats rapportés :
+
+- **Aucune provenance dans les fichiers.** Les TIFF d'étiquettes (`_inklabels`, `_inklabels_v2`) ne portent que `Software = "tifffile.py"`, les `.zattrs` et les `zarr.json` du jeu `20260918` que la géométrie. Les prédictions `preds/*.tif` ne portent que `Software = "inference_ome_zarr.py"`, sans nom de checkpoint.
+- **Chronologie des fichiers (`mtime` du bucket HF).** Étiquettes v1 : 07/03/2026 12:42–12:48. Prédictions `canonical_*` : 07/03 16:20 et 08/03. Prédictions `ps48_640_640_smooth_0.1_*_ckpt_130000_forward_210326` (0841) : 21/03. Étiquettes, supervision et validation `_v2` : 24/03 18:09–18:14.
+- **Aucune trace de M3.** Les prédictions S3 listées pour 0841-ag1 sont `new_canon_autoresearch_recipe`, `ink9um-hybrid3d2d-s43-20k`, `reader-v3`, `argus-v3` et `reader-v4`. `timesformer_GP_scroll1` n'y figure pas.
+- **Source `ink_030927` introuvable** sur S3 et sur le bucket HF.
+- **Poids M3** (`timesformer_GP_scroll1.safetensors`) : en-tête `{"format": "pt"}` seulement, sans époque ni jeu d'entraînement.
+
+**Lecture (inférence).** Les étiquettes v2, celles du jeu républié, datent de trois jours après une passe de prédiction `ps48 … ckpt_130000` sur 0841. C'est compatible avec une révision assistée par modèle, mais une date ne prouve pas l'usage. Rien ne relie M3 à ces étiquettes, sans l'exclure pour autant. L'incertitude persiste : la ligne « origine indéterminée » du tableau s'applique toujours, et la question reste nécessaire. Elle est précisée au point 4 ci-dessous.
+
 ## Coordination demandée
 
-- **Antigravity :** sur la VM, métadonnées seules pour les fichiers d'étiquettes et de prédiction du cycle 2 de ces trois surfaces : balises TIFF, fichiers compagnons, listes de fichiers, et la source `ink_030927` si elle est accessible. Aucune valeur d'encre des tuiles réservées.
-- **GLM :** contre-expertise indépendante de la matrice de contamination #100.
+- **Antigravity (fait, voir plus haut) :** sur la VM, métadonnées seules pour les fichiers d'étiquettes et de prédiction du cycle 2 de ces trois surfaces : balises TIFF, fichiers compagnons, listes de fichiers, et la source `ink_030927` si elle est accessible. Aucune valeur d'encre des tuiles réservées.
+- **GLM (en attente) :** contre-expertise indépendante de la matrice de contamination #100.
 
 Si l'une de ces deux vérifications lève l'incertitude, la question devient inutile ou se raccourcit.
 
@@ -88,7 +100,7 @@ The Open Data metadata gives annotated_on "unknown" and a September 2026 review 
 1. Origin: were these labels hand-annotated, generated from model predictions, or both?
 2. Models: which models, if any, were used to generate, extend or correct them? In particular, was the 2023 Grand Prize TimeSformer (timesformer_GP_scroll1) or a model derived from it involved? And which model is "the independent ink prediction" used in the review?
 3. Validation: was there human validation independent of those models, and how was it done?
-4. Traceability: is there a record that separates manually annotated regions from model-generated ones, for example what changed between the _inklabels and _inklabels_v2 files?
+4. Traceability: is there a record that separates manually annotated regions from model-generated ones? For example, what changed between the _inklabels files (March 7, 2026) and the _inklabels_v2 files (March 24, 2026), and were the ps48_640_640 ckpt_130000 predictions of March 21 used for that revision?
 
 Thanks a lot for the datasets and for any pointers.
 ```
