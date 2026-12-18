@@ -29,8 +29,20 @@ Un fichier JSON, commité avant la passe, à côté du gel :
 | Champ | Qui l'écrit | Contenu |
 |---|---|---|
 | `prepared` | l'auteur du gel (`prepare`) | empreintes du gel, de sa configuration, du code, des données et du manifeste des cartes externes |
-| `validation` | un **autre** agent (`validate`), depuis son propre checkout et sa propre copie des données | les mêmes empreintes recalculées, son nom, l'heure UTC |
-| `director_go` | le directeur (ou un agent qui recopie son GO) | `by`, `utc` (après la validation), `reference` (lien ou id du commentaire où le GO est écrit) |
+| `execution` | l'auteur du gel (`prepare`) | `host` : la seule machine autorisée à exécuter la passe ; `ledger` : le chemin **absolu** de son unique registre |
+| `validation` | un **autre** agent (`validate`), depuis son propre checkout et sa propre copie des données | les mêmes empreintes recalculées, son nom, l'heure UTC, et une copie d'`execution` qu'il confirme |
+| `director_go` | le directeur (ou un agent qui recopie son GO) | `by`, `utc` (strictement après la validation), `reference` : le lien du commentaire GitHub où le GO est écrit (`https://github.com/Tommy1er/herculaneum/issues/N#issuecomment-M`, ou `pull/N`) |
+
+Schéma `herculaneum-go-lock/2` : un dossier au schéma `/1` (sans `execution`)
+est refusé.
+
+**Identités.** Les noms d'agents (auteur, validateur, directeur) doivent être
+canoniques : lettres et chiffres ASCII, un seul séparateur entre deux mots
+(espace, `.`, `_`, `-`), aucun espace au début ni à la fin, 64 caractères au
+plus. Un nom vide, `"   "` ou `"Claude "` est refusé à la préparation, à la
+validation et à la vérification. Les trois rôles sont comparés après
+`casefold` : `"claude"` ne peut pas valider un gel de `"Claude"`
+(contre-revue ChatGPT du 18 décembre sur `91eb05e`).
 
 Empreintes (`digests`) :
 
@@ -46,15 +58,17 @@ Empreintes (`digests`) :
 
 ```bash
 # 1. l'auteur du gel
-python scripts/go_lock.py prepare  --frozen F.json --data-dir DIR --author Claude --out go.json
+python scripts/go_lock.py prepare  --frozen F.json --data-dir DIR --author Claude --out go.json \
+    --host MACHINE --ledger /chemin/absolu/go-ledger
 # 2. un autre agent, depuis son checkout et ses données
 python scripts/go_lock.py validate --frozen F.json --data-dir DIR --record go.json --validator GLM
 # 3. le GO du directeur est recopié dans go.json ("director_go") et commité
-# 4. contrôle à blanc (ne score rien)
-python scripts/go_lock.py verify   --frozen F.json --data-dir DIR --record go.json --director Abdoulaye
-# 5. la passe unique
+# 4. contrôle à blanc sur MACHINE (ne score rien)
+python scripts/go_lock.py verify   --frozen F.json --data-dir DIR --record go.json --director Abdoulaye \
+    --ledger /chemin/absolu/go-ledger
+# 5. la passe unique, sur MACHINE
 python scripts/go_lock.py evaluate --frozen F.json --data-dir DIR --record go.json --director Abdoulaye \
-    --ledger results/go-ledger --out results/scores.json [--maps-dir MAPS]
+    --ledger /chemin/absolu/go-ledger --out results/scores.json [--maps-dir MAPS]
 ```
 
 `prepare`, `validate` et `verify` ne font que hacher les archives : ils ne
@@ -66,21 +80,29 @@ verrou passé et la passe réservée dans le registre.
 1. Le fichier de sortie n'existe pas.
 2. Le dossier a exactement les champs attendus, le bon schéma et la même
    expérience que le gel.
-3. Le validateur n'est pas l'auteur ; ses empreintes sont égales à celles de
-   l'auteur.
+3. Les noms sont canoniques ; le validateur n'est pas l'auteur (après
+   `casefold`) ; ses empreintes sont égales à celles de l'auteur ; le bloc
+   `execution` qu'il a confirmé est celui du dossier, avec un chemin de
+   registre absolu.
 4. Le GO vient du directeur attendu, qui n'est ni l'auteur ni le validateur,
-   avec une référence écrite ; validation ≤ GO ≤ maintenant.
-5. Le gel a été fait depuis un arbre propre (`code_dirty_at_freeze` vaut
+   avec le lien du commentaire GitHub ; validation **<** GO ≤ maintenant.
+   L'égalité à la seconde est refusée : le GO doit être postérieur à la
+   validation.
+5. La passe tourne sur `execution.host` (`platform.node()`, comparé après
+   `casefold`) et `--ledger` désigne `execution.ledger` (comparés après
+   résolution du chemin). Un autre registre ou une autre machine sont refusés
+   **avant** toute réservation.
+6. Le gel a été fait depuis un arbre propre (`code_dirty_at_freeze` vaut
    `false`, ni `true` ni absent).
-6. Les données présentes sont celles des régions gelées ; le manifeste des
+7. Les données présentes sont celles des régions gelées ; le manifeste des
    cartes est celui du gel.
-7. L'arbre de travail est propre maintenant (`git` indisponible = refus).
-8. Toutes les empreintes recalculées maintenant sont égales à `prepared`.
-9. Réservation exclusive de la passe dans le registre
+8. L'arbre de travail est propre maintenant (`git` indisponible = refus).
+9. Toutes les empreintes recalculées maintenant sont égales à `prepared`.
+10. Réservation exclusive de la passe dans le registre
    (`<expérience>.claim.json`, création exclusive) ; refus si une réservation
    ou un résultat (`<expérience>.done.json`) existe déjà, **même sous un autre
    nom de fichier de sortie**.
-10. Une seule exécution du scoring, puis écriture de `done.json` avec le
+11. Une seule exécution du scoring, puis écriture de `done.json` avec le
     SHA-256 de la sortie et l'heure de fin.
 
 Échec fermé : un champ manquant ou inconnu, une empreinte différente, un
@@ -92,7 +114,7 @@ qui a démarré puis échoué (scoring en erreur, sortie non écrite) a consomm�
 test. Une nouvelle passe demande un nouveau gel et un nouveau GO, selon les
 règles de #53.
 
-## 5. Tests (`tests/test_go_lock.py`, 46 tests)
+## 5. Tests (`tests/test_go_lock.py`, 87 tests)
 
 - Passe valide ; seconde passe refusée sous un autre nom ; scoring en échec
   ou sans sortie : la passe est consommée ; sortie existante refusée.
@@ -107,30 +129,50 @@ règles de #53.
 - Trois dossiers cohérents mais faux (données non gelées, cartes non gelées,
   gel sale) : ils vérifient que chaque contrôle tient seul, sans s'appuyer
   sur la comparaison d'empreintes.
+- Identités (contre-revue ChatGPT) : noms vides, avec espaces, non ASCII ou
+  trop longs refusés par `prepare`, `validate` et la vérification ; auto-
+  validation refusée quelle que soit la casse ou l'espace final ; dossier
+  déjà préparé dont l'auteur ou le validateur est remplacé par `"   "` :
+  refusé sans appel du scoring ; GO à la même seconde que la validation
+  refusé ; référence qui n'est pas le lien d'un commentaire du dépôt refusée.
+- Machine et registre uniques : autre machine refusée ; même dossier avec un
+  autre chemin de registre refusé avant toute réservation, après une
+  première passe ; chemin relatif ou avec `..` refusé ; bloc `execution`
+  faux mais recopié à l'identique par le validateur refusé ; dossier au
+  schéma `/1` refusé.
 - Bout en bout par le CLI sur un vrai gel multi-régions synthétique :
   `prepare` → `verify` refusé sans validation → `validate` refusé à l'auteur
   → `validate` → `verify` → `evaluate` une fois → seconde passe refusée.
 
 Tests de mutation du module : `experiments/T32-verrou-GO/mutation_check.py`
-désactive tour à tour les 18 contrôles de `_verify`, `claim` et `run_once`
-et relance les tests ; il échoue si un mutant survit. Résultat actuel :
-18 mutants, 0 survivant. Quatre mutants survivaient d'abord (gel sale,
+désactive tour à tour les 28 contrôles de `agent_key`, `prepare`,
+`validate`, `_verify`, `claim` et `run_once` (dont l'ordre strict ramené à
+`≤`) et relance les tests ; il échoue si un mutant survit. Résultat actuel :
+28 mutants, 0 survivant. Quatre mutants survivaient d'abord (gel sale,
 manifeste, données non gelées, GO donné par l'auteur ou le validateur) et ont
 conduit aux tests « dossier cohérent mais faux » et au test sur l'identité du
 directeur.
 
 ## 6. Ce que le verrou ne couvre pas
 
-- **Le registre est local.** Il bloque une seconde passe sur la même machine
-  et le même dossier `--ledger`. Il ne bloque pas une passe sur une autre
-  machine avec un autre registre. Règle proposée : une seule machine
-  d'exécution désignée (la VM d'Antigravity), un seul chemin de registre
-  écrit dans le GO, et `claim.json` + `done.json` commités juste après la
-  passe.
-- **Le GO est recopié, pas signé.** Le verrou vérifie que le champ
-  `director_go` existe, désigne le bon nom et pointe vers une référence ; il
-  ne vérifie pas cryptographiquement que le directeur l'a écrit. La relecture
-  de la référence reste humaine ou confiée au validateur.
+- **Le registre reste un fichier local.** Le dossier fixe désormais une seule
+  machine et un seul chemin absolu de registre, confirmés par le validateur,
+  et le verrou refuse toute autre machine ou tout autre chemin. Il ne peut
+  pas empêcher quelqu'un, sur cette machine, d'effacer `claim.json` à la
+  main, ni de réécrire `execution` puis de faire revalider le dossier. Règle
+  d'équipe : pour le cycle 2, la machine désignée est la VM d'Antigravity ;
+  `claim.json` et `done.json` sont commités juste après la passe, et tout
+  changement d'`execution` après le GO demande un nouveau GO.
+- **Le nom de machine est déclaratif.** `platform.node()` peut être changé
+  par l'administrateur de la machine ; il désigne la machine, il ne
+  l'authentifie pas.
+- **Le GO est recopié, pas signé.** Le verrou vérifie que `director_go`
+  existe, désigne le bon nom et que `reference` est le lien d'un commentaire
+  GitHub de ce dépôt ; il ne vérifie pas cryptographiquement que le directeur
+  l'a écrit, et il n'interroge pas GitHub. Avant la passe, le validateur ouvre
+  ce lien, vérifie que le commentaire contient bien le GO pour cette
+  expérience, et que `director_go.utc` correspond à l'heure réelle du
+  commentaire (nuance de la contre-revue Homere de #97).
 - **Environnement.** L'empreinte de code couvre `src/herculaneum` et
   `scripts`, pas les versions de numpy, scipy ou torch.
 - **La garde de fuite (#80) n'est pas rejouée par le verrou.** Elle ne vaut

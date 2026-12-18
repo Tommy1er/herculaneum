@@ -15,13 +15,22 @@ A GO record (JSON, committed before the run) holds:
   written by the agent who froze (``author``);
 - ``validation``: the same digests recomputed by another agent
   (``by`` != ``author``), with its UTC time;
-- ``director_go``: who gave the test GO, when (UTC, after the validation),
-  and where it is written (a link or comment id).
+- ``execution``: the single machine allowed to run the pass (``host``) and
+  the absolute path of its single ledger directory (``ledger``), set at
+  preparation and confirmed by the validator;
+- ``director_go``: who gave the test GO, when (UTC, strictly after the
+  validation), and where it is written (the URL of the GitHub comment).
+
+Agent names (author, validator, Director) must be canonical: ASCII letters
+and digits, single inner separators (space, ``.``, ``_``, ``-``), no
+surrounding space. The three roles are compared after ``casefold``, so
+``"Claude "``, ``"   "`` or ``"claude"`` cannot pass for another agent.
 
 ``run_once`` then:
 
 1. recomputes every digest now and compares it with ``prepared`` and
-   ``validation`` (``verify``);
+   ``validation``, and checks that it runs on ``execution.host`` with
+   ``execution.ledger`` as ledger (``verify``);
 2. claims the experiment in a ledger directory with an exclusive create, so
    a second run fails even with another output path;
 3. runs the scoring callable once, and records its output's SHA-256 and the
@@ -39,24 +48,50 @@ import datetime as dt
 import hashlib
 import json
 import os
+import platform
 import re
 from collections.abc import Callable, Iterable
 from pathlib import Path
 
-SCHEMA = "herculaneum-go-lock/1"
+SCHEMA = "herculaneum-go-lock/2"
 CODE_PATHS = ("src/herculaneum", "scripts")
 _SHA = re.compile(r"^[0-9a-f]{64}$")
 _UTC = "%Y-%m-%dT%H:%M:%SZ"
+_AGENT = re.compile(r"[A-Za-z0-9]+(?:[ ._-][A-Za-z0-9]+)*")
+_HOST = re.compile(r"[A-Za-z0-9]+(?:[.-][A-Za-z0-9]+)*")
+_GO_URL = re.compile(r"https://github\.com/Tommy1er/herculaneum/(?:issues|pull)/[0-9]+#issuecomment-[0-9]+")
 
-RECORD_KEYS = {"schema", "experiment", "author", "prepared", "validation", "director_go"}
+RECORD_KEYS = {"schema", "experiment", "author", "prepared", "execution", "validation", "director_go"}
 DIGEST_KEYS = {"frozen_sha256", "frozen_commit", "config_sha256", "code_sha256", "data_sha256",
                "external_maps_manifest_sha256"}
-VALIDATION_KEYS = {"by", "utc", "recomputed"}
+VALIDATION_KEYS = {"by", "utc", "recomputed", "execution"}
+EXECUTION_KEYS = {"host", "ledger"}
 DIRECTOR_KEYS = {"by", "utc", "reference"}
 
 
 class GoLockError(RuntimeError):
     """The lock refuses the run. Nothing was scored."""
+
+
+def agent_key(name, role: str) -> str:
+    """Comparison key of a canonical agent name; refuses an empty or non-canonical one."""
+    if not isinstance(name, str) or len(name) > 64 or not _AGENT.fullmatch(name):
+        raise GoLockError(f"{role} is not a canonical agent name: {name!r}")
+    return name.casefold()
+
+
+def host_key(name, role: str = "execution.host") -> str:
+    if not isinstance(name, str) or len(name) > 253 or not _HOST.fullmatch(name):
+        raise GoLockError(f"{role} is not a canonical host name: {name!r}")
+    return name.casefold()
+
+
+def _check_execution(ex, name: str) -> None:
+    _keys(ex, EXECUTION_KEYS, name)
+    host_key(ex["host"], f"{name}.host")
+    led = ex["ledger"]
+    if not isinstance(led, str) or not Path(led).is_absolute() or ".." in Path(led).parts:
+        raise GoLockError(f"{name}.ledger must be an absolute path without '..': {led!r}")
 
 
 def canonical_sha256(obj) -> str:
@@ -102,24 +137,32 @@ def digests(frozen: dict, *, code_root: Path | str, data_sha256: dict[str, str],
 
 
 def prepare(frozen: dict, *, author: str, code_root: Path | str, data_sha256: dict[str, str],
-            maps_manifest_sha256: str | None) -> dict:
-    """GO record skeleton: ``validation`` and ``director_go`` are left for others to fill."""
+            maps_manifest_sha256: str | None, host: str, ledger: Path | str) -> dict:
+    """GO record skeleton: ``validation`` and ``director_go`` are left for others to fill.
+
+    ``host`` is the single machine allowed to run the pass, ``ledger`` the
+    absolute path of its single ledger directory.
+    """
+    agent_key(author, "author")
+    execution = {"host": host, "ledger": str(ledger)}
+    _check_execution(execution, "execution")
     return {"schema": SCHEMA, "experiment": frozen["experiment"], "author": author,
             "prepared": digests(frozen, code_root=code_root, data_sha256=data_sha256,
                                 maps_manifest_sha256=maps_manifest_sha256),
-            "validation": None, "director_go": None}
+            "execution": execution, "validation": None, "director_go": None}
 
 
 def validate(record: dict, frozen: dict, *, validator: str, utc: str, code_root: Path | str,
              data_sha256: dict[str, str], maps_manifest_sha256: str | None) -> dict:
     """Validation block, recomputed by ``validator`` from its own copies. Refuses on any mismatch."""
-    if not validator or validator == record.get("author"):
+    if agent_key(validator, "validator") == agent_key(record.get("author"), "author"):
         raise GoLockError("validation must come from an agent other than the author")
+    _check_execution(record.get("execution"), "execution")
     now = digests(frozen, code_root=code_root, data_sha256=data_sha256,
                   maps_manifest_sha256=maps_manifest_sha256)
     _same("validator's digests vs prepared", now, record.get("prepared"))
     _parse_utc(utc, "validation.utc")
-    return {"by": validator, "utc": utc, "recomputed": now}
+    return {"by": validator, "utc": utc, "recomputed": now, "execution": dict(record["execution"])}
 
 
 def _parse_utc(s, name: str) -> dt.datetime:
@@ -161,48 +204,62 @@ def _check_digest_block(d: dict, name: str) -> None:
 
 def verify(record: dict, frozen: dict, *, director: str, code_root: Path | str,
            data_sha256: dict[str, str], maps_manifest_sha256: str | None,
-           git_dirty: Callable[[], bool | None], now: dt.datetime | None = None) -> dict:
-    """Check the GO record against what is present now. Returns the digests; raises otherwise."""
+           git_dirty: Callable[[], bool | None], ledger_dir: Path | str, host: str,
+           now: dt.datetime | None = None) -> dict:
+    """Check the GO record against what is present now. Returns the digests; raises otherwise.
+
+    ``ledger_dir`` and ``host`` are the ledger about to be used and this
+    machine's name; both must be the record's ``execution``.
+    """
     try:
         return _verify(record, frozen, director=director, code_root=code_root, data_sha256=data_sha256,
-                       maps_manifest_sha256=maps_manifest_sha256, git_dirty=git_dirty, now=now)
+                       maps_manifest_sha256=maps_manifest_sha256, git_dirty=git_dirty,
+                       ledger_dir=ledger_dir, host=host, now=now)
     except GoLockError:
         raise
     except Exception as e:  # any check that cannot run refuses the run
         raise GoLockError(f"lock check failed: {type(e).__name__}: {e}") from e
 
 
-def _verify(record, frozen, *, director, code_root, data_sha256, maps_manifest_sha256, git_dirty, now):
+def _verify(record, frozen, *, director, code_root, data_sha256, maps_manifest_sha256, git_dirty,
+            ledger_dir, host, now):
     _keys(record, RECORD_KEYS, "record")
     if record["schema"] != SCHEMA:
         raise GoLockError(f"unknown schema {record['schema']!r}")
     if record["experiment"] != frozen.get("experiment"):
         raise GoLockError("record and freeze name different experiments")
-    author = record["author"]
-    if not isinstance(author, str) or not author:
-        raise GoLockError("author missing")
+    author = agent_key(record["author"], "author")
     _check_digest_block(record["prepared"], "prepared")
+    ex = record["execution"]
 
     val = record["validation"]
     _keys(val, VALIDATION_KEYS, "validation")
-    if not isinstance(val["by"], str) or not val["by"] or val["by"] == author:
+    if agent_key(val["by"], "validation.by") == author:
         raise GoLockError("validation must come from an agent other than the author")
     _check_digest_block(val["recomputed"], "validation.recomputed")
     _same("validation and prepared digests", val["recomputed"], record["prepared"])
+    _check_execution(val["execution"], "validation.execution")  # and so ``ex``, which must equal it
+    _same("validated and prepared execution", val["execution"], ex)
 
     go = record["director_go"]
     _keys(go, DIRECTOR_KEYS, "director_go")
-    if go["by"] != director or not director:
+    go_by = agent_key(go["by"], "director_go.by")
+    if go_by != agent_key(director, "expected director"):
         raise GoLockError(f"director_go.by is {go['by']!r}, expected {director!r}")
-    if go["by"] in (author, val["by"]):
+    if go_by in (author, agent_key(val["by"], "validation.by")):
         raise GoLockError("the Director's GO cannot be the author's or the validator's")
-    if not isinstance(go["reference"], str) or not go["reference"].strip():
-        raise GoLockError("director_go.reference missing (where the GO is written)")
+    if not isinstance(go["reference"], str) or not _GO_URL.fullmatch(go["reference"]):
+        raise GoLockError("director_go.reference must be the URL of the GitHub comment holding the GO")
     t_val = _parse_utc(val["utc"], "validation.utc")
     t_go = _parse_utc(go["utc"], "director_go.utc")
     now = now or dt.datetime.now(dt.timezone.utc)
-    if not t_val <= t_go <= now:
-        raise GoLockError("order must be validation <= Director's GO <= now")
+    if not t_val < t_go <= now:
+        raise GoLockError("order must be validation < Director's GO <= now (strict at the second)")
+
+    if host_key(host, "this machine's name") != host_key(ex["host"]):
+        raise GoLockError(f"this machine is {host!r}; the pass is reserved to {ex['host']!r}")
+    if Path(ledger_dir).resolve() != Path(ex["ledger"]).resolve():
+        raise GoLockError(f"ledger {str(ledger_dir)!r} is not the record's ledger {ex['ledger']!r}")
 
     if frozen.get("code_dirty_at_freeze") is not False:
         raise GoLockError("the freeze was not made from a clean tree")
@@ -247,15 +304,20 @@ def claim(ledger_dir: Path | str, record: dict, present: dict, started_utc: str)
 def run_once(record: dict, frozen: dict, score: Callable[[Path], dict], *, out: Path | str,
              ledger_dir: Path | str, director: str, code_root: Path | str, data_sha256: dict[str, str],
              maps_manifest_sha256: str | None, git_dirty: Callable[[], bool | None],
-             clock: Callable[[], dt.datetime] | None = None) -> dict:
-    """Verify, claim, then call ``score(out)`` once. ``score`` must write ``out`` and return the result."""
+             clock: Callable[[], dt.datetime] | None = None, host: str | None = None) -> dict:
+    """Verify, claim, then call ``score(out)`` once. ``score`` must write ``out`` and return the result.
+
+    ``host`` defaults to this machine's name (``platform.node()``).
+    """
     clock = clock or (lambda: dt.datetime.now(dt.timezone.utc))
+    host = platform.node() if host is None else host
     out = Path(out)
     if out.exists():
         raise GoLockError(f"{out} already exists")
     start = clock()
     present = verify(record, frozen, director=director, code_root=code_root, data_sha256=data_sha256,
-                     maps_manifest_sha256=maps_manifest_sha256, git_dirty=git_dirty, now=start)
+                     maps_manifest_sha256=maps_manifest_sha256, git_dirty=git_dirty,
+                     ledger_dir=ledger_dir, host=host, now=start)
     claim(ledger_dir, record, present, start.strftime(_UTC))
     result = score(out)  # a failure here keeps the claim: the pass is used
     if not out.is_file():

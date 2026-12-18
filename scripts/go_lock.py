@@ -1,13 +1,16 @@
 """GO lock around the single multi-region test scoring (src/herculaneum/go_lock.py).
 
     # author of the freeze
-    python scripts/go_lock.py prepare  --frozen F.json --data-dir DIR --author NAME --out go.json
+    python scripts/go_lock.py prepare  --frozen F.json --data-dir DIR --author NAME --out go.json \\
+        --host RUNNER --ledger /ABS/PATH/go-ledger
     # another agent, from its own checkout and its own copy of the data
     python scripts/go_lock.py validate --frozen F.json --data-dir DIR --record go.json --validator NAME
     # the Director's GO is then written into go.json ("director_go": by, utc, reference) and committed
-    python scripts/go_lock.py verify   --frozen F.json --data-dir DIR --record go.json --director NAME
+    # on RUNNER, with the ledger written in the record:
+    python scripts/go_lock.py verify   --frozen F.json --data-dir DIR --record go.json --director NAME \\
+        --ledger /ABS/PATH/go-ledger
     python scripts/go_lock.py evaluate --frozen F.json --data-dir DIR --record go.json --director NAME \\
-        --ledger results/go-ledger --out results/scores.json [--maps-dir MAPS]
+        --ledger /ABS/PATH/go-ledger --out results/scores.json [--maps-dir MAPS]
 
 `prepare`, `validate` and `verify` hash the archives; they load no label.
 `evaluate` loads the archives only after the lock has passed and the single
@@ -18,6 +21,7 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import json
+import platform
 import sys
 from pathlib import Path
 
@@ -48,14 +52,16 @@ def main(argv=None) -> int:
         if name == "prepare":
             s.add_argument("--author", required=True)
             s.add_argument("--out", type=Path, required=True)
+            s.add_argument("--host", required=True, help="the single machine allowed to run the pass")
+            s.add_argument("--ledger", type=Path, required=True, help="absolute path of its ledger directory")
         else:
             s.add_argument("--record", type=Path, required=True)
         if name == "validate":
             s.add_argument("--validator", required=True)
         if name in ("verify", "evaluate"):
             s.add_argument("--director", required=True)
-        if name == "evaluate":
             s.add_argument("--ledger", type=Path, required=True)
+        if name == "evaluate":
             s.add_argument("--out", type=Path, required=True)
             s.add_argument("--maps-dir", type=Path, default=None)
     a = p.parse_args(argv)
@@ -68,7 +74,7 @@ def main(argv=None) -> int:
     if a.cmd == "prepare":
         if a.out.exists():
             raise SystemExit(f"{a.out} already exists")
-        record = gl.prepare(frozen, author=a.author, **common)
+        record = gl.prepare(frozen, author=a.author, host=a.host, ledger=a.ledger, **common)
         a.out.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
         print(f"GO record prepared in {a.out}; it needs a validation and the Director's GO.")
         return 0
@@ -84,7 +90,8 @@ def main(argv=None) -> int:
         return 0
 
     if a.cmd == "verify":
-        gl.verify(record, frozen, director=a.director, git_dirty=engine.git_dirty, **common)
+        gl.verify(record, frozen, director=a.director, git_dirty=engine.git_dirty, ledger_dir=a.ledger,
+                  host=platform.node(), **common)
         print("GO lock: all checks pass (nothing scored)")
         return 0
 
