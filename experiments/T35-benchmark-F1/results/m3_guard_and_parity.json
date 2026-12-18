@@ -1,0 +1,263 @@
+{
+  "task": "T35-m3-guard-and-parity",
+  "generated_utc": "2026-12-16T16:20:19Z",
+  "git_commit": "6b4799bcd6a70081c24650699cfd995c7ca06022",
+  "test_labels_accessed": false,
+  "ink_labels_accessed": false,
+  "ink_px_outside_tune_tiles": 0,
+  "model": {
+    "repo": "scrollprize/timesformer_GP_scroll1",
+    "hf_revision": "61b81d31ddb93c89a2b3b00c66769d18bd96ccb2",
+    "license": "MIT",
+    "weights_sha256": "490a98f9491e1180274ed3a0c0a9c611d73a0109c0e0c0fbba1097562a972488",
+    "layers_used": [
+      19,
+      45
+    ]
+  },
+  "data": {
+    "archive": "data/h003/P1667-R1_tune_only.npz",
+    "tune_only_npz_sha256": "53eb337f08540ba234b5e70fc02ad9f8bfed8952637285c7e9271e12fa755442"
+  },
+  "resources": {
+    "device": "cpu",
+    "cpu_count": 2,
+    "total_wall_seconds": 232.63,
+    "peak_rss_mb": 1422.8,
+    "torch_version": "2.15.0+cpu",
+    "numpy_version": "2.5.5"
+  },
+  "part1_ct_leak_guard": {
+    "m3_local_step64_div255": {
+      "scope": "test",
+      "atol": 0.0,
+      "seed": 20261216,
+      "output_dtype": "float32",
+      "tuning_pixels": 16384,
+      "mutated_columns": 16384,
+      "reference_sha256": "28115eb87e46750619fb80a8671cdde3fb7a83ec7a7eb17c915393b3dcb5dc2e",
+      "repeat": {
+        "max_abs_diff": 0.0,
+        "deterministic": true
+      },
+      "mutations": {
+        "constant": {
+          "voxels_changed": 1061187,
+          "max_abs_diff": 0.0,
+          "tuning_pixels_moved": 0,
+          "map_sha256": "28115eb87e46750619fb80a8671cdde3fb7a83ec7a7eb17c915393b3dcb5dc2e",
+          "passed": true
+        },
+        "noise": {
+          "voxels_changed": 1060842,
+          "max_abs_diff": 0.0,
+          "tuning_pixels_moved": 0,
+          "map_sha256": "28115eb87e46750619fb80a8671cdde3fb7a83ec7a7eb17c915393b3dcb5dc2e",
+          "passed": true
+        }
+      },
+      "passed": true,
+      "elapsed_seconds": 24.18
+    },
+    "m3_villa_step16_hann_clip200": {
+      "scope": "test",
+      "atol": 0.0,
+      "seed": 20261216,
+      "output_dtype": "float32",
+      "tuning_pixels": 4096,
+      "mutated_columns": 8192,
+      "reference_sha256": "707e11ef62f3f092aa59f27c328a20755c48922ea2b9ae7c04fa068bc4070755",
+      "repeat": {
+        "max_abs_diff": 0.0,
+        "deterministic": true
+      },
+      "mutations": {
+        "constant": {
+          "voxels_changed": 531475,
+          "max_abs_diff": 0.0,
+          "tuning_pixels_moved": 0,
+          "map_sha256": "707e11ef62f3f092aa59f27c328a20755c48922ea2b9ae7c04fa068bc4070755",
+          "passed": true
+        },
+        "noise": {
+          "voxels_changed": 530363,
+          "max_abs_diff": 0.0,
+          "tuning_pixels_moved": 0,
+          "map_sha256": "707e11ef62f3f092aa59f27c328a20755c48922ea2b9ae7c04fa068bc4070755",
+          "passed": true
+        }
+      },
+      "passed": true,
+      "elapsed_seconds": 27.84
+    },
+    "m3_global_zscore_positive_control": {
+      "scope": "test",
+      "atol": 0.0,
+      "seed": 20261216,
+      "output_dtype": "float32",
+      "tuning_pixels": 16384,
+      "mutated_columns": 16384,
+      "reference_sha256": "1ca6d7ee46a25b9dd07733d2681d54e3416643e93710e75031cceca07f28463e",
+      "repeat": {
+        "max_abs_diff": 0.0,
+        "deterministic": true
+      },
+      "mutations": {
+        "constant": {
+          "voxels_changed": 1061187,
+          "max_abs_diff": 0.09353536367416382,
+          "tuning_pixels_moved": 16384,
+          "map_sha256": "af527621ae32febd1556fafe2dc59b6e52fcf505a6b17cd79e951d6da2092e16",
+          "passed": false
+        },
+        "noise": {
+          "voxels_changed": 1060842,
+          "max_abs_diff": 0.13607746362686157,
+          "tuning_pixels_moved": 16384,
+          "map_sha256": "6d06494d7f7805bb73a66c22d5125b533875c03af5bc941e7fb5d2d4a34914b1",
+          "passed": false
+        }
+      },
+      "passed": false,
+      "elapsed_seconds": 18.7
+    }
+  },
+  "part2_preprocessing_parity_256x256": {
+    "input_tensor_parity": {
+      "roi_yxyx": [
+        0,
+        0,
+        256,
+        256
+      ],
+      "layers": [
+        19,
+        45
+      ],
+      "frac_voxels_gt_200": 0.00132,
+      "raw_min_max_mean": [
+        4.0,
+        255.0,
+        94.71
+      ],
+      "div255_vs_clip200": {
+        "max_abs_diff": 0.215686,
+        "mean_abs_diff": 0.101947,
+        "p95_abs_diff": 0.162843,
+        "pearson_r": 0.999435
+      }
+    },
+    "recipes": {
+      "A_div255_step64": {
+        "scale_mode": "div255",
+        "step": 64,
+        "hann_window": false,
+        "n_patches": 16,
+        "elapsed_seconds": 7.87,
+        "prob_sha256": "e7f19579fdc030a3d6b2e3c77362cd2d944c0715c131c0cf992ed90b70f093b8",
+        "prob_min_max_mean": [
+          0.188564,
+          0.900985,
+          0.438284
+        ]
+      },
+      "A_clip200_step64": {
+        "scale_mode": "clip200",
+        "step": 64,
+        "hann_window": false,
+        "n_patches": 16,
+        "elapsed_seconds": 7.26,
+        "prob_sha256": "910a2033c943b165d48d0231c89b1af386ea57a35804527d21635e6e467ab66c",
+        "prob_min_max_mean": [
+          0.203303,
+          0.905841,
+          0.454273
+        ]
+      },
+      "B_div255_step16_hann": {
+        "scale_mode": "div255",
+        "step": 16,
+        "hann_window": true,
+        "n_patches": 169,
+        "elapsed_seconds": 68.74,
+        "prob_sha256": "c7ccc4b7f2182670d92c0cec028133dbcea5a2827688fde778b364e1359eed69",
+        "prob_min_max_mean": [
+          0.192405,
+          0.909369,
+          0.498595
+        ]
+      },
+      "B_clip200_step16_hann": {
+        "scale_mode": "clip200",
+        "step": 16,
+        "hann_window": true,
+        "n_patches": 169,
+        "elapsed_seconds": 68.51,
+        "prob_sha256": "6edc35fda097c2952626c6eac0a432051d42f154ea49d3f9d994b1977c556375",
+        "prob_min_max_mean": [
+          0.182327,
+          0.908743,
+          0.516125
+        ]
+      }
+    },
+    "pairwise_comparisons": {
+      "scaling_effect_step64 (A_div255 vs A_clip200)": {
+        "probs": {
+          "max_abs_diff": 0.090923,
+          "mean_abs_diff": 0.02935,
+          "p95_abs_diff": 0.070969,
+          "pearson_r": 0.988717
+        },
+        "logits": {
+          "max_abs_diff": 0.38937,
+          "mean_abs_diff": 0.149987,
+          "p95_abs_diff": 0.351842,
+          "pearson_r": 0.986841
+        }
+      },
+      "tiling_effect_div255 (A_div255_step64 vs B_div255_step16_hann)": {
+        "probs": {
+          "max_abs_diff": 0.602554,
+          "mean_abs_diff": 0.13844,
+          "p95_abs_diff": 0.427186,
+          "pearson_r": 0.619701
+        },
+        "logits": {
+          "max_abs_diff": 2.885384,
+          "mean_abs_diff": 0.639551,
+          "p95_abs_diff": 1.974603,
+          "pearson_r": 0.628089
+        }
+      },
+      "full_gap_PR83_vs_Villa (A_div255_step64 vs B_clip200_step16_hann)": {
+        "probs": {
+          "max_abs_diff": 0.59817,
+          "mean_abs_diff": 0.152402,
+          "p95_abs_diff": 0.441377,
+          "pearson_r": 0.611722
+        },
+        "logits": {
+          "max_abs_diff": 2.863692,
+          "mean_abs_diff": 0.707227,
+          "p95_abs_diff": 2.016272,
+          "pearson_r": 0.619428
+        }
+      },
+      "scaling_effect_step16 (B_div255_step16 vs B_clip200_step16)": {
+        "probs": {
+          "max_abs_diff": 0.255072,
+          "mean_abs_diff": 0.041891,
+          "p95_abs_diff": 0.142058,
+          "pearson_r": 0.955918
+        },
+        "logits": {
+          "max_abs_diff": 1.093237,
+          "mean_abs_diff": 0.194817,
+          "p95_abs_diff": 0.645698,
+          "pearson_r": 0.959225
+        }
+      }
+    }
+  }
+}
