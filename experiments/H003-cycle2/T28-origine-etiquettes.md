@@ -40,7 +40,16 @@ Points communs : schéma `ink-republish/1`, `supersedes: null`, niveau de public
 
 ### Modèle de contrôle probable (inférence)
 
-Le manifeste liste, pour ces mêmes segments, une inférence `20260417190342-new_canon_autoresearch_recipe` (ResNet3D-152, décodeur 3D) exécutée les 14, 15 et 22/09/2026, juste avant l'acceptation des étiquettes. C'est vraisemblablement la « prédiction indépendante » du contrôle, mais le manifeste ne le dit pas. Ce contrôle mesure l'accord entre étiquettes et prédiction (rappel 0,35 à 0,89, Dice 0,83 à 0,84) : il valide l'alignement géométrique, pas l'indépendance des étiquettes.
+Le manifeste liste, pour ces mêmes segments, une inférence `20260417190342-new_canon_autoresearch_recipe` (ResNet3D-152, décodeur 3D) exécutée les 14, 15 et 22/09/2026, juste avant l'acceptation des étiquettes. C'est vraisemblablement la « prédiction indépendante » du contrôle, mais le manifeste ne le dit pas. Ce contrôle mesure l'accord entre étiquettes et prédiction. Le manifeste publie, par segment, les champs `recall_at_128` et `dice_at_128` (seuil 128 en niveaux de gris sur la prédiction ; d'après les notes de revue, le rappel se lit comme la part des pixels étiquetés que la prédiction voit aussi ; le manifeste ne précise pas le support du Dice) :
+
+| Surface | Segment | `recall_at_128` | `dice_at_128` |
+|---|---|---|---|
+| 0009B | `20250919125754-…_inp_hr` | 0,841 | 0,832 |
+| 0841 | `20260220214732-…` | 0,890 | 0,832 |
+| 0841 | `20260221022814-…` | 0,346 | non publié |
+| 0500P2 | `20250825181859--1` | 0,850 | 0,837 |
+
+Pour 0841 `20260221022814`, la note de revue explique le faible rappel par des lettres « aggressively completed, iteration by iteration » et juge le rappel « the wrong ruler » pour cette entrée. Ces chiffres sont ceux du manifeste, non recalculés ici. Un accord global par segment ne certifie pas l'alignement sur chaque fenêtre ; il ne dit rien non plus de l'indépendance des étiquettes.
 
 ### M3 dans le manifeste (inférence)
 
