@@ -12,12 +12,13 @@ orig = p.read_text(encoding="utf-8")
 muts = [
  ('if record["schema"] != SCHEMA:', 'if False:'),
  ('if record["experiment"] != frozen.get("experiment"):', 'if False:'),
- ('or val["by"] == author:', 'or False:'),
+ ('if agent_key(val["by"], "validation.by") == author:', 'if False:'),
  ('_same("validation and prepared digests", val["recomputed"], record["prepared"])', 'pass'),
- ('if go["by"] != director or not director:', 'if False:'),
- ('if go["by"] in (author, val["by"]):', 'if False:'),
- ('if not isinstance(go["reference"], str) or not go["reference"].strip():', 'if False:'),
- ('if not t_val <= t_go <= now:', 'if False:'),
+ ('if go_by != agent_key(director, "expected director"):', 'if False:'),
+ ('if go_by in (author, agent_key(val["by"], "validation.by")):', 'if False:'),
+ ('if not isinstance(go["reference"], str) or not _GO_URL.fullmatch(go["reference"]):', 'if False:'),
+ ('if not t_val < t_go <= now:', 'if False:'),
+ ('if not t_val < t_go <= now:', 'if not t_val <= t_go <= now:'),
  ('if frozen.get("code_dirty_at_freeze") is not False:', 'if frozen.get("code_dirty_at_freeze") is True:'),
  ('if dict(sorted(data_sha256.items())) != dict(sorted(expected_data.items())):', 'if False:'),
  ('if maps_manifest_sha256 != frozen.get("external_maps_manifest_sha256"):', 'if False:'),
@@ -28,6 +29,19 @@ muts = [
  ('if out.exists():\n        raise', 'if False:\n        raise'),
  ('if not out.is_file():', 'if False:'),
  ('_keys(record, RECORD_KEYS, "record")', 'pass'),
+ # identities (contre-revue ChatGPT du 18/12)
+ ('if not isinstance(name, str) or len(name) > 64 or not _AGENT.fullmatch(name):', 'if False:'),
+ ('        raise GoLockError(f"{role} is not a canonical agent name: {name!r}")\n    return name.casefold()',
+  '        raise GoLockError(f"{role} is not a canonical agent name: {name!r}")\n    return name'),
+ ('    if agent_key(validator, "validator") == agent_key(record.get("author"), "author"):',
+  '    if validator == record.get("author"):'),
+ ('    agent_key(author, "author")\n', ''),
+ # single machine and single ledger
+ ('    _check_execution(val["execution"], "validation.execution")', '    pass'),
+ ('_same("validated and prepared execution", val["execution"], ex)', 'pass'),
+ ('if not isinstance(led, str) or not Path(led).is_absolute() or ".." in Path(led).parts:', 'if False:'),
+ ('if host_key(host, "this machine\'s name") != host_key(ex["host"]):', 'if False:'),
+ ('if Path(ledger_dir).resolve() != Path(ex["ledger"]).resolve():', 'if False:'),
 ]
 surv = []
 try:
