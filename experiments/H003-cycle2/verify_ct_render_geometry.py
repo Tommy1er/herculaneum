@@ -195,8 +195,8 @@ def verify_subroi_against_s3(
     n_norm = np.linalg.norm(normal, axis=-1, keepdims=True)
     normal = normal / np.maximum(n_norm, 1e-12)  # (32, 32, 3) in (X, Y, Z) order
 
-    # Sample k in [-K_HALF - 8, +K_HALF + 8] so we can test integer offsets dz in [-8, +8]
-    k_pad = K_HALF + 8
+    # Sample k in [-(2*K_HALF + 8), +(2*K_HALF + 8)] so dz in [-8, +8] AND step_2.0x are always inside s3_box
+    k_pad = 2 * K_HALF + 8
     ks = np.arange(-k_pad, k_pad + 1, dtype=np.float64)  # length 2*k_pad + 1
     # 3D coordinates in S3 volume order (Z, Y, X)
     coords_x = Px[None, :, :] + ks[:, None, None] * normal[None, :, :, 0]
