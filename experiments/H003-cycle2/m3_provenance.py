@@ -132,7 +132,7 @@ def provenance(villa: Path) -> dict:
         commit = None
     return {
         "villa_commit": commit,
-        "files": {str(TRAIN_SCRIPT): _sha256(train_path), str(DOWNLOAD_SCRIPT): _sha256(dl_path)},
+        "files": {TRAIN_SCRIPT.as_posix(): _sha256(train_path), DOWNLOAD_SCRIPT.as_posix(): _sha256(dl_path)},
         **parsed,
         "scroll_per_id": per_id,
         "ids_without_download_source": missing,
