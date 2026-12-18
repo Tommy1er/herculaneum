@@ -71,23 +71,24 @@ Conséquences pour les mesures de #92 :
 
 L'autocast fait partie de la recette Villa : le modèle tourne en bf16 sur CPU. La variante locale et le module numpy tournent en float32.
 
-| Modèle | Écart max de probabilité | Pixels uint8 changés (toujours ±1) |
+| Modèle | Écart max de probabilité | Pixels uint8 changés |
 |---|---|---|
-| linear | 1,3 × 10⁻³ | 1 172 sur 18 000 (6,5 %) |
-| TimeSformer, poids aléatoires | 1,4 × 10⁻³ (intérieur) | 1 305 sur 18 000 (7,3 %) |
+| linear | 1,3 × 10⁻³ | 1 172 sur 18 000 (6,5 %, toujours ±1) |
+| TimeSformer, poids aléatoires | 1,4 × 10⁻³ (intérieur) | 1 305 sur 18 000 (7,3 %, toujours ±1) |
+| **TimeSformer, vrais poids M3 (`490a98f9…`)** | **6,05 × 10⁻³** (intérieur, moy. `1,76 × 10⁻³`) | **6 954 sur 18 000 (38,6 %, jusqu'à ±2)** |
 
-Ces chiffres ne valent pas pour M3 : les poids aléatoires donnent des sorties proches de 0,5. L'effet sur les vrais poids se mesure avec la commande de la section 6.
+Sur les vrais poids M3 (volume synthétique, `torch 2.15.0+cpu`, Villa `a546cf256`), l'effet de l'autocast CPU `bf16` est nettement plus marqué que sur poids aléatoires (~`4,3×` sur l'écart max de probabilité, `38,6 %` des pixels `uint8` déplacés jusqu'à `±2` niveaux, `110 s` pour `35` tuiles à `3,14 s/tuile`). Pour toute comparaison ou parité stricte sur CPU, il faut donc figer explicitement la précision (`float32` vs `autocast bf16`).
 
-## 6. Exécution confiée à la VM d'Antigravity
+## 6. Exécution sur la VM d'Antigravity (réalisée)
 
-Cette session ne peut pas joindre huggingface.co. Sur la VM, qui a déjà les poids M3 vérifiés (`490a98f9…`) :
+Exécutée sur la VM avec les poids M3 vérifiés (`490a98f9…`) et Villa épinglé à `a546cf25691a1349053e6cca87c2fa86c13c1dac` ; résultat archivé dans [`experiments/T35-benchmark-F1/results/T35-villa-recipe-parity-m3.json`](../experiments/T35-benchmark-F1/results/T35-villa-recipe-parity-m3.json) :
 
 ```bash
-python experiments/T35-benchmark-F1/villa_recipe_parity.py \
-  --villa /chemin/vers/villa --weights /chemin/vers/timesformer_GP_scroll1.safetensors --write
+PYTHONPATH=src /tmp/f1_venv/bin/python experiments/T35-benchmark-F1/villa_recipe_parity.py \
+  --villa /tmp/villa_a546cf2 --weights /tmp/f1_cache/timesformer_GP_scroll1.safetensors --write
 ```
 
-Le script vérifie le commit Villa et le SHA-256 des poids, puis écrit `results/T35-villa-recipe-parity-m3.json`. Il n'utilise que le volume synthétique : aucune donnée de rouleau, aucune étiquette, aucune donnée réservée. Il faut `torch`, `opencv-python-headless`, `tqdm`, `zarr<3`, `timesformer-pytorch` et `safetensors`.
+Le script vérifie le commit Villa et le SHA-256 des poids, et n'utilise que le volume synthétique : aucune donnée de rouleau, aucune étiquette, aucune donnée réservée. Il faut `torch`, `opencv-python-headless`, `tqdm`, `zarr<3`, `timesformer-pytorch` et `safetensors`.
 
 ## 7. Limites
 
