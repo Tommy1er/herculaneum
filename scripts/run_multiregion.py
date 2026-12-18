@@ -14,6 +14,9 @@ checked against the config. `check` reads no test label. When regions declare tu
 full archives and checks them against the tuning ones. Commit the frozen
 file BEFORE `evaluate`; `evaluate` scores all regions in one pass and refuses
 to overwrite its output; `uncertainty` only runs what was frozen.
+
+A freeze whose config says ``"go_lock": "required"`` is refused by `evaluate`
+here: it is scored only by ``scripts/go_lock.py evaluate`` (docs/T32-verrou-GO.md).
 """
 
 from __future__ import annotations

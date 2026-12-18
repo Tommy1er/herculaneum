@@ -41,6 +41,15 @@ a check that cannot run (no git, unreadable file), a claim already present,
 all raise ``GoLockError`` before the scoring callable is called. A claim is
 never removed by this module: a run that started and failed uses up the
 pass, and a new run needs a new freeze and a new GO.
+
+A config that says ``"go_lock": "required"`` (and the lock accepts no other
+config) binds the scoring itself to the lock: ``multiregion.evaluate``
+refuses to score such a freeze unless it gets the ``LockPass`` that
+``run_once`` hands to the scoring callable after its claim, for that freeze,
+that output file and a claim still open in the ledger. The single-window
+engine refuses such a freeze outright. Calling the evaluation directly, or
+through ``scripts/run_multiregion.py evaluate``, then fails before any
+label is loaded.
 """
 from __future__ import annotations
 
@@ -71,6 +80,64 @@ DIRECTOR_KEYS = {"by", "utc", "reference"}
 
 class GoLockError(RuntimeError):
     """The lock refuses the run. Nothing was scored."""
+
+
+GO_LOCK_REQUIRED = "required"
+
+
+def required(config: dict) -> bool:
+    """True if the config binds its scoring to the lock; fails closed on any value but absent or "required"."""
+    if not isinstance(config, dict):
+        raise GoLockError("config must be a JSON object")
+    if "go_lock" not in config:
+        return False
+    if config["go_lock"] != GO_LOCK_REQUIRED:
+        raise GoLockError(f'config "go_lock" must be "{GO_LOCK_REQUIRED}" or absent, got {config["go_lock"]!r}')
+    return True
+
+
+class LockPass:
+    """Handed by ``run_once`` to the scoring callable once the pass is claimed.
+
+    ``check`` is called by the evaluation before it loads anything: the pass
+    must be for this freeze and this output file, its claim file must still
+    hold what ``run_once`` wrote, and no result may be recorded yet.
+    """
+
+    __slots__ = ("experiment", "frozen_sha256", "out", "claim_path", "done_path", "claim_sha256")
+
+    def __init__(self, *, experiment: str, frozen_sha256: str, out: Path, claim_path: Path, done_path: Path,
+                 claim_sha256: str):
+        self.experiment, self.frozen_sha256, self.out = experiment, frozen_sha256, Path(out)
+        self.claim_path, self.done_path, self.claim_sha256 = Path(claim_path), Path(done_path), claim_sha256
+
+    def check(self, frozen: dict, out: Path | str | None) -> dict:
+        if out is None or Path(out).resolve() != self.out.resolve():
+            raise GoLockError(f"the pass was claimed for {self.out}, not for {out}")
+        if frozen.get("experiment") != self.experiment or canonical_sha256(frozen) != self.frozen_sha256:
+            raise GoLockError("the pass was claimed for another freeze")
+        if self.done_path.exists():
+            raise GoLockError(f"{self.done_path.name} exists: this experiment was already scored")
+        try:
+            body = self.claim_path.read_bytes()
+        except OSError as e:
+            raise GoLockError(f"claim {self.claim_path} unreadable: {e}") from e
+        if hashlib.sha256(body).hexdigest() != self.claim_sha256:
+            raise GoLockError(f"{self.claim_path.name} differs from the claim written for this pass")
+        return {"experiment": self.experiment, "claim_file": self.claim_path.name,
+                "claim_sha256": self.claim_sha256}
+
+
+def require_pass(frozen: dict, out: Path | str | None, go_pass) -> dict | None:
+    """Called by an evaluation before it loads labels. None if the freeze is not bound to the lock."""
+    if not required(frozen.get("config", {})):
+        if go_pass is not None:
+            raise GoLockError('a lock pass was given for a freeze whose config has no "go_lock": "required"')
+        return None
+    if not isinstance(go_pass, LockPass):
+        raise GoLockError('this freeze has "go_lock": "required": score it only with '
+                          "`python scripts/go_lock.py evaluate` (direct evaluation refused)")
+    return go_pass.check(frozen, out)
 
 
 def agent_key(name, role: str) -> str:
@@ -131,7 +198,15 @@ def code_digest(root: Path | str, paths: Iterable[str] = CODE_PATHS) -> str:
 
 def digests(frozen: dict, *, code_root: Path | str, data_sha256: dict[str, str],
             maps_manifest_sha256: str | None) -> dict:
-    """Digests of what is present now. ``data_sha256``: region id -> SHA-256 of the full archive."""
+    """Digests of what is present now. ``data_sha256``: region id -> SHA-256 of the full archive.
+
+    Refuses a freeze whose config does not bind its scoring to the lock
+    (``"go_lock": "required"``): otherwise the same freeze could still be
+    scored directly, outside the lock.
+    """
+    if not required(frozen.get("config")):
+        raise GoLockError('the freeze config must say "go_lock": "required" so that its scoring cannot '
+                          "run outside the lock; set it in the config before freezing")
     return {
         "frozen_sha256": canonical_sha256(frozen),
         "frozen_commit": frozen["code_commit_at_freeze"],
@@ -309,11 +384,13 @@ def claim(ledger_dir: Path | str, record: dict, present: dict, started_utc: str)
     return claim_path
 
 
-def run_once(record: dict, frozen: dict, score: Callable[[Path], dict], *, out: Path | str,
+def run_once(record: dict, frozen: dict, score: Callable[[Path, LockPass], dict], *, out: Path | str,
              ledger_dir: Path | str, director: str, code_root: Path | str, data_sha256: dict[str, str],
              maps_manifest_sha256: str | None, git_dirty: Callable[[], bool | None],
              clock: Callable[[], dt.datetime] | None = None, host: str | None = None) -> dict:
-    """Verify, claim, then call ``score(out)`` once. ``score`` must write ``out`` and return the result.
+    """Verify, claim, then call ``score(out, go_pass)`` once. ``score`` must write ``out`` and return the result.
+
+    ``go_pass`` is the ``LockPass`` the evaluation needs for a freeze bound to the lock.
 
     ``host`` defaults to this machine's name (``platform.node()``).
     """
@@ -326,12 +403,15 @@ def run_once(record: dict, frozen: dict, score: Callable[[Path], dict], *, out: 
     present = verify(record, frozen, director=director, code_root=code_root, data_sha256=data_sha256,
                      maps_manifest_sha256=maps_manifest_sha256, git_dirty=git_dirty,
                      ledger_dir=ledger_dir, host=host, now=start)
-    claim(ledger_dir, record, present, start.strftime(_UTC))
-    result = score(out)  # a failure here keeps the claim: the pass is used
+    claim_path = claim(ledger_dir, record, present, start.strftime(_UTC))
+    _, done_path = ledger_paths(ledger_dir, record["experiment"])
+    go_pass = LockPass(experiment=record["experiment"], frozen_sha256=present["frozen_sha256"], out=out,
+                       claim_path=claim_path, done_path=done_path,
+                       claim_sha256=hashlib.sha256(claim_path.read_bytes()).hexdigest())
+    result = score(out, go_pass)  # a failure here keeps the claim: the pass is used
     if not out.is_file():
         raise GoLockError(f"the scoring did not write {out}; the pass is used")
     out_sha = hashlib.sha256(out.read_bytes()).hexdigest()
-    _, done_path = ledger_paths(ledger_dir, record["experiment"])
     with open(done_path, "x", encoding="utf-8") as f:
         json.dump({"schema": SCHEMA, "experiment": record["experiment"],
                    "frozen_sha256": present["frozen_sha256"], "output_file": out.name,
