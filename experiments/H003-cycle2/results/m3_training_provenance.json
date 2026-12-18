@@ -1,0 +1,62 @@
+{
+  "villa_commit": "a546cf25691a1349053e6cca87c2fa86c13c1dac",
+  "files": {
+    "deprecated/ink-detection/train_timesformer_og.py": "c0bab7da756df6d1b7d277877fc64731d32331b7b5c1bf7091df2e6b4cc5f076",
+    "deprecated/ink-detection/download.sh": "c8bb4d81c5a2f8b7b27bdbb34df9d88dcb369ad2b04f02c06b7f48b0290eafbe"
+  },
+  "train_ids": [
+    "20231210121321",
+    "20231022170901",
+    "20231106155351",
+    "20231005123336",
+    "20230820203112",
+    "20230826170124",
+    "20230702185753",
+    "20230522215721",
+    "20230531193658",
+    "20230903193206",
+    "20230902141231",
+    "20231007101615",
+    "20230929220926",
+    "recto",
+    "20231016151000",
+    "20231012184423",
+    "20231031143850"
+  ],
+  "validation_folds": [
+    "20231210121321"
+  ],
+  "validation_also_listed_in_train": [
+    "20231210121321"
+  ],
+  "checkpoint_rule": {
+    "max_epochs": 20,
+    "monitor": "train/total_loss",
+    "mode": "min",
+    "save_top_k": "CFG.epochs"
+  },
+  "weight_loading_calls": [],
+  "scroll_per_id": {
+    "20231210121321": "Scroll1",
+    "20231022170901": "Scroll1",
+    "20231106155351": "Scroll1",
+    "20231005123336": "Scroll1",
+    "20230820203112": "Scroll1",
+    "20230826170124": "Scroll1",
+    "20230702185753": "Scroll1",
+    "20230522215721": "Scroll1",
+    "20230531193658": "Scroll1",
+    "20230903193206": "Scroll1",
+    "20230902141231": "Scroll1",
+    "20231007101615": "Scroll1",
+    "20230929220926": "Scroll1",
+    "recto": "Scroll1",
+    "20231016151000": "Scroll1",
+    "20231012184423": "Scroll1",
+    "20231031143850": "Scroll1"
+  },
+  "ids_without_download_source": [],
+  "scrolls_used": [
+    "Scroll1"
+  ]
+}
