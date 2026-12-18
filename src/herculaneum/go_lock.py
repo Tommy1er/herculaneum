@@ -51,7 +51,7 @@ import os
 import platform
 import re
 from collections.abc import Callable, Iterable
-from pathlib import Path
+from pathlib import Path, PurePosixPath, PureWindowsPath
 
 SCHEMA = "herculaneum-go-lock/2"
 CODE_PATHS = ("src/herculaneum", "scripts")
@@ -90,8 +90,14 @@ def _check_execution(ex, name: str) -> None:
     _keys(ex, EXECUTION_KEYS, name)
     host_key(ex["host"], f"{name}.host")
     led = ex["ledger"]
-    if not isinstance(led, str) or not Path(led).is_absolute() or ".." in Path(led).parts:
+    # checked as a path of the execution host, whatever the OS of the agent checking it:
+    # a Linux runner's "/home/..." must pass on a Windows validator, and "C:\\..." on a Linux one
+    if not isinstance(led, str) or not _absolute_on_some_host(led):
         raise GoLockError(f"{name}.ledger must be an absolute path without '..': {led!r}")
+
+
+def _absolute_on_some_host(led: str) -> bool:
+    return any(f(led).is_absolute() and ".." not in f(led).parts for f in (PurePosixPath, PureWindowsPath))
 
 
 def canonical_sha256(obj) -> str:
@@ -258,6 +264,8 @@ def _verify(record, frozen, *, director, code_root, data_sha256, maps_manifest_s
 
     if host_key(host, "this machine's name") != host_key(ex["host"]):
         raise GoLockError(f"this machine is {host!r}; the pass is reserved to {ex['host']!r}")
+    if not Path(ex["ledger"]).is_absolute():  # native check: a foreign path would resolve against the cwd
+        raise GoLockError(f"execution.ledger {ex['ledger']!r} is not an absolute path on this machine")
     if Path(ledger_dir).resolve() != Path(ex["ledger"]).resolve():
         raise GoLockError(f"ledger {str(ledger_dir)!r} is not the record's ledger {ex['ledger']!r}")
 

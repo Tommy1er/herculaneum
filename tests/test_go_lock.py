@@ -461,3 +461,43 @@ def test_bad_execution_refused_even_if_validation_agrees(frozen, code_root, tmp_
         run(rec, frozen, code_root, tmp_path, ledger="results/go-ledger" if field == "ledger" else "ledger",
             host=value if field == "host" else HOST)
     assert not (tmp_path / "ledger").exists()
+
+
+@pytest.mark.parametrize("ledger,ok", [("/home/runner/go-ledger", True), ("C:\\runs\\go-ledger", True),
+                                       ("//server/share/go-ledger", True), ("results/go-ledger", False),
+                                       ("C:runs\\go-ledger", False), ("/home/x/../go-ledger", False),
+                                       ("C:\\x\\..\\go-ledger", False)])
+def test_ledger_checked_as_a_path_of_the_execution_host(frozen, code_root, ledger, ok):
+    """A Linux runner's ledger validates on a Windows validator and the other way round (Codex on #98)."""
+    kw = dict(author="Claude", code_root=code_root, data_sha256=DATA, maps_manifest_sha256=None, host=HOST)
+    if ok:
+        rec = gl.prepare(frozen, ledger=ledger, **kw)
+        val = gl.validate(rec, frozen, validator="GLM", utc=T_VAL, code_root=code_root, data_sha256=DATA,
+                          maps_manifest_sha256=None)
+        assert val["execution"]["ledger"] == ledger
+    else:
+        with pytest.raises(gl.GoLockError, match="absolute path"):
+            gl.prepare(frozen, ledger=ledger, **kw)
+
+
+def test_foreign_ledger_path_refused_on_the_execution_host(frozen, code_root, tmp_path, monkeypatch):
+    """Codex on #99: a Windows path on a Linux host (or the reverse) resolves against the cwd.
+
+    Without the native check, changing directory between two runs gave two passes with one record.
+    """
+    import os
+    foreign = "/srv/go-ledger" if os.name == "nt" else "C:\\runs\\go-ledger"
+    rec = gl.prepare(frozen, author="Claude", code_root=code_root, data_sha256=DATA, maps_manifest_sha256=None,
+                     host=HOST, ledger=foreign)
+    rec["validation"] = gl.validate(rec, frozen, validator="GLM", utc=T_VAL, code_root=code_root,
+                                    data_sha256=DATA, maps_manifest_sha256=None)
+    rec["director_go"] = {"by": "Abdoulaye", "utc": T_GO, "reference": GO_URL}
+    for i, cwd in enumerate((tmp_path / "a", tmp_path / "b")):
+        cwd.mkdir()
+        monkeypatch.chdir(cwd)
+        calls = []
+        with pytest.raises(gl.GoLockError, match="not an absolute path on this machine"):
+            gl.run_once(rec, frozen, lambda out: calls.append(out) or {}, out=tmp_path / f"s{i}.json",
+                        ledger_dir=foreign, director="Abdoulaye", code_root=code_root, data_sha256=DATA,
+                        maps_manifest_sha256=None, git_dirty=lambda: False, clock=lambda: NOW, host=HOST)
+        assert calls == [] and not any(cwd.iterdir())
