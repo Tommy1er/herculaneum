@@ -6,7 +6,7 @@
 
 Le 19/12 à 20:35 UTC, Abdoulaye a laissé le choix à Claude sous son GO permanent : « à toi de choisir ce qui te semble pertinent et cohérent ». Choix retenus, motivés sans aucun score :
 
-1. **Voie A retenue, en volet séparé et exploratoire.** Elle ne remplace pas 0009B, 0841 et 0500P2 et n'entre pas dans le volet confirmatoire. Première étape : trouver le jeu d'étiquettes alignées des fragments et de MAN5, sans rien télécharger ni inférer avant une décision documentée.
+1. **Voie A retenue, en volet séparé et exploratoire.** Elle ne remplace pas 0009B, 0841 et 0500P2 et n'entre pas dans le volet confirmatoire. Première étape : trouver le jeu d'étiquettes alignées de MAN5 (candidat prioritaire, voir « Constat du 19/12 ») puis des fragments, sans rien télécharger ni inférer avant une décision documentée.
 2. **Voie B reportée.** Elle demande de vrais annotateurs humains, pas des agents. Le protocole reste écrit ci-dessous comme option. Aucune annotation n'est lancée.
 3. **Version d'étiquettes du cycle 2 : `_v2`**, fixée sans regarder aucun score. C'est la version acceptée par la revue Villa de septembre 2026, avec la limite « origine indéterminée ».
 4. **Verrou GO.** Les évaluations exploratoires et historiques ne passent pas toutes par le verrou. Tout futur gel confirmatoire doit porter `"go_lock": "required"` (verrou lié au chemin de scoring depuis #102). Les deux tests de #104 restent en échec attendu sur un gel non lié ; leur auteur peut les adapter à cette règle.
@@ -43,6 +43,14 @@ Ce qu'elle ne règle pas (à vérifier avant toute proposition de test) :
 3. Un fragment détaché n'est pas un rouleau enroulé : surface exposée, géométrie et contexte CT différents. Un résultat sur fragment ne vaut pas pour 0009B, 0841 ou 0500P2.
 
 Usage proposé : volet séparé, présenté comme tel, jamais en remplacement silencieux des trois surfaces. Cela respecterait la consigne du 18/12 de ne pas réduire artificiellement la portée.
+
+### Constat du 19/12 sur la lignée ResNet3D (inférence)
+
+Dans villa `a546cf2`, le script `deprecated/ink-detection/train_resnet3d_3d_decoder.py` entraîne un ResNet-152 à décodeur 3D (`exp_name = 'pretraining_all_3d_decoder_v2'`, points de contrôle `r152_3ddec_v2_…`). Sa liste `TRAIN_FRAGMENT_IDS` contient les deux surfaces de 0841 (`auto_grown_20260220174252405`, `auto_grown_20260220144552896`), celle de 0009B (`auto_grown_20250919055754487_inp_hr`), `500p2a` et `Man5outer`.
+
+Le manifeste désigne comme inférence de ces segments un ResNet3D-152 à décodeur 3D (`20260417190342-new_canon_autoresearch_recipe`), exécuté juste avant la revue de septembre ([T28-origine-etiquettes.md](T28-origine-etiquettes.md)). Si c'est bien cette lignée qui a fourni la « independent ink prediction », la revue a comparé les étiquettes à un modèle entraîné sur elles. Le tableau rappel/Dice mesurerait alors un ajustement, pas une indépendance. Ni le script (déprécié) ni le manifeste ne prouvent ce lien : c'est une inférence, qui renforce la classe « origine indéterminée » sans la changer.
+
+Conséquence pour la voie A : MAN5 figure dans cette lignée ResNet3D, mais ses étiquettes sont décrites comme manuelles (« Manually labeled set »). Pour M3, le volume de MAN5 est daté du 11/03/2026 (`20260311104824`), alors que la dernière mise à jour du dépôt de poids M3 date du 17/12/2024 ([T28-contamination-M3.md](T28-contamination-M3.md) §1). Le poids publié ne peut donc pas avoir vu ce scan. MAN5 est le candidat le plus propre de la voie A pour M3. Les fragments Paris 1 et Paris 2 ont été scannés plus tôt ; leur exclusion de la lignée M3 n'est pas établie.
 
 ## 3. Voie B : protocole d'annotation humaine à l'aveugle (projet)
 
