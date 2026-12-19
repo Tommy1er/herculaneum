@@ -30,7 +30,7 @@ def code_root(tmp_path):
 @pytest.fixture
 def frozen():
     return {"experiment": "H003-cycle2", "code_commit_at_freeze": "c" * 40, "code_dirty_at_freeze": False,
-            "config": {"experiment": "H003-cycle2", "seed": 1},
+            "config": {"experiment": "H003-cycle2", "seed": 1, "go_lock": "required"},
             "external_maps_manifest_sha256": None,
             "regions": [{"region_id": "R1", "data_sha256": SHA_A}, {"region_id": "R2", "data_sha256": SHA_B}],
             "selected": {"m": {"threshold": 0.5}}}
@@ -53,7 +53,7 @@ def run(rec, frozen, code_root, tmp_path, *, data=DATA, manifest=None, dirty=Fal
         out_name="scores.json", ledger="ledger", host=HOST, calls=None):
     calls = [] if calls is None else calls
 
-    def score(out):
+    def score(out, go_pass):
         calls.append(out)
         out.write_text(json.dumps({"ok": True}), encoding="utf-8")
         return {"ok": True}
@@ -84,7 +84,7 @@ def test_second_run_refused_even_with_another_output(frozen, code_root, tmp_path
 def test_failed_scoring_uses_the_pass(frozen, code_root, tmp_path):
     rec = make_record(frozen, code_root)
 
-    def boom(out):
+    def boom(out, go_pass):
         raise RuntimeError("crash after reading the test")
 
     with pytest.raises(RuntimeError):
@@ -98,7 +98,7 @@ def test_failed_scoring_uses_the_pass(frozen, code_root, tmp_path):
 def test_scoring_that_writes_nothing_is_refused_and_uses_the_pass(frozen, code_root, tmp_path):
     rec = make_record(frozen, code_root)
     with pytest.raises(gl.GoLockError, match="did not write"):
-        gl.run_once(rec, frozen, lambda out: {}, out=tmp_path / "s.json", ledger_dir=tmp_path / "ledger",
+        gl.run_once(rec, frozen, lambda out, go_pass: {}, out=tmp_path / "s.json", ledger_dir=tmp_path / "ledger",
                     director="Abdoulaye", code_root=code_root, data_sha256=DATA, maps_manifest_sha256=None,
                     git_dirty=lambda: False, clock=lambda: NOW, host=HOST)
     with pytest.raises(gl.GoLockError):
@@ -320,6 +320,7 @@ def test_cli_prepare_validate_verify_evaluate_once(tmp_path, monkeypatch):
     monkeypatch.setattr(engine, "git_dirty", lambda: False)  # the CI checkout is clean; a dev tree may not be
 
     cfg = build(tmp_path, TWO)
+    cfg["go_lock"] = "required"
     frozen = mr.freeze(mr.load_regions(cfg, tmp_path), cfg)
     frozen["code_dirty_at_freeze"] = False
     fz = tmp_path / "frozen.json"
@@ -349,6 +350,9 @@ def test_cli_prepare_validate_verify_evaluate_once(tmp_path, monkeypatch):
     assert cli.main([*ev, "--out", str(tmp_path / "scores.json")]) == 0
     scores = json.loads((tmp_path / "scores.json").read_text(encoding="utf-8"))
     assert scores["frozen_sha256"] == mr.frozen_digest(frozen)
+    claim_file = tmp_path / "ledger" / f"{frozen['experiment']}.claim.json"
+    assert scores["go_lock"] == {"experiment": frozen["experiment"], "claim_file": claim_file.name,
+                                 "claim_sha256": engine.file_sha256(claim_file)}
     done = json.loads((tmp_path / "ledger" / f"{frozen['experiment']}.done.json").read_text(encoding="utf-8"))
     assert done["output_sha256"] == engine.file_sha256(tmp_path / "scores.json")
     with pytest.raises(gl.GoLockError):
@@ -497,7 +501,7 @@ def test_foreign_ledger_path_refused_on_the_execution_host(frozen, code_root, tm
         monkeypatch.chdir(cwd)
         calls = []
         with pytest.raises(gl.GoLockError, match="not an absolute path on this machine"):
-            gl.run_once(rec, frozen, lambda out: calls.append(out) or {}, out=tmp_path / f"s{i}.json",
+            gl.run_once(rec, frozen, lambda out, go_pass: calls.append(out) or {}, out=tmp_path / f"s{i}.json",
                         ledger_dir=foreign, director="Abdoulaye", code_root=code_root, data_sha256=DATA,
                         maps_manifest_sha256=None, git_dirty=lambda: False, clock=lambda: NOW, host=HOST)
         assert calls == [] and not any(cwd.iterdir())

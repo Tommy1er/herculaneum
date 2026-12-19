@@ -72,6 +72,7 @@ import numpy as np
 
 from . import engine
 from . import external_maps as xm
+from . import go_lock
 from .metrics import average_precision_tied, binary_scores
 from .spatial_uncertainty import _f05
 from .tiles import Tile, spatial_split, tiles_mask
@@ -500,6 +501,7 @@ def _counts_at(scores: np.ndarray, labels: np.ndarray, thresholds: np.ndarray) -
 
 def freeze(regions: list[Region], config: dict, maps=None) -> dict:
     """One common selection (configuration + threshold per method) on tuning pixels only."""
+    go_lock.required(config)  # a misspelt "go_lock" value fails at freeze, not at the test
     validate_regions_spec(config)
     validate_uncertainty_plan(config)
     if [r.region_id for r in regions] != [s["region_id"] for s in config["regions"]]:
@@ -604,8 +606,15 @@ def frozen_digest(frozen: dict) -> str:
 # ------------------------------------------------------------- evaluate ---
 
 def evaluate(regions: list[Region], frozen: dict, out: Path | str | None = None, *,
-             maps=None, tune_regions: list[Region] | None = None) -> dict:
-    """Score the frozen selection once on the test tiles of every region together."""
+             maps=None, tune_regions: list[Region] | None = None, go_pass=None) -> dict:
+    """Score the frozen selection once on the test tiles of every region together.
+
+    A freeze whose config says ``"go_lock": "required"`` is scored only with
+    the ``go_lock.LockPass`` that ``go_lock.run_once`` hands over after its
+    claim (``scripts/go_lock.py evaluate``); any other call is refused here,
+    before a score is computed.
+    """
+    lock = go_lock.require_pass(frozen, out, go_pass)
     if out is not None and Path(out).exists():
         raise FileExistsError(f"{out} already exists: the test set has already been scored")
     _require_maps(frozen["config"], maps, "full", regions)
@@ -710,6 +719,7 @@ def evaluate(regions: list[Region], frozen: dict, out: Path | str | None = None,
     result = {
         "experiment": frozen["experiment"],
         "engine": "multiregion",
+        **({"go_lock": lock} if lock is not None else {}),
         "frozen_commit": frozen["code_commit_at_freeze"],
         "frozen_sha256": frozen_digest(frozen),
         "code_commit_at_evaluation": engine.git_hash(),

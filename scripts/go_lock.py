@@ -95,12 +95,12 @@ def main(argv=None) -> int:
         print("GO lock: all checks pass (nothing scored)")
         return 0
 
-    def score(out: Path) -> dict:
+    def score(out: Path, go_pass: gl.LockPass) -> dict:
         config = frozen["config"]
         regions = mr.load_regions(config, a.data_dir)
         maps = mr.load_external_maps(config, regions, a.maps_dir, "full") if a.maps_dir else None
         tune = mr.load_regions(config, a.data_dir, "tune") if mr._uses_tune_archives(config) else None
-        return mr.evaluate(regions, frozen, out, maps=maps, tune_regions=tune)
+        return mr.evaluate(regions, frozen, out, maps=maps, tune_regions=tune, go_pass=go_pass)
 
     result = gl.run_once(record, frozen, score, out=a.out, ledger_dir=a.ledger, director=a.director,
                          git_dirty=engine.git_dirty, **common)
