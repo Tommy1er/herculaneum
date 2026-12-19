@@ -1,0 +1,85 @@
+# T28 : alternative indépendante et protocole d'annotation à l'aveugle (proposition)
+
+*Intérim Adam, par Claude, sur le mandat du 18/12 (#53, ligne Adam/Othmane : « identifier alternative réellement indépendante ou petit protocole d'annotation humaine aveugle à soumettre au directeur, sans acquisition lourde ni annotation des tuiles réservées »). Lecture de sources uniquement : aucune inférence, aucun téléchargement de poids, aucune étiquette d'encre lue, rien lancé. Ce document attend la décision du directeur.*
+
+**Résultat.** La question publiée en [ScrollPrize/villa#3057](https://github.com/ScrollPrize/villa/issues/3057) reste la seule voie qui lèverait l'incertitude sur les étiquettes de 0009B, 0841 et 0500P2 telles qu'elles sont. Deux voies ne dépendent pas de sa réponse :
+
+- **A. Des surfaces à vérité terrain photographique.** Le manifeste Villa liste des échantillons photographiés. Pour eux, la documentation dit que les étiquettes viennent d'une photo infrarouge alignée puis tracée à la main. Cela les rend indépendantes de tout modèle d'encre, mais les données ne sont pas comparables aux trois rouleaux.
+- **B. Un petit contrôle humain à l'aveugle sur les trois surfaces.** Il ne prouve pas l'origine des étiquettes. Il mesure si elles se comportent comme des étiquettes humaines indépendantes sur des fenêtres non réservées.
+
+Aucune des deux ne change d'elle-même le périmètre du cycle 2. Le choix revient au directeur.
+
+## 1. Chaîne de poids et versions d'étiquettes : état
+
+- **Poids M3** : inchangé depuis [T28-contamination-M3.md](T28-contamination-M3.md) §1. SHA-256 `490a98f9…a972488`, script archivé limité à Scroll 1, époque publiée choisie hors script. Le point ouvert n° 1 (données réelles d'entraînement et de sélection du poids publié) n'a pas de nouvelle source.
+- **Versions d'étiquettes** : le jeu republié `20260918` part des fichiers `_v2` (champ `copy_info` du manifeste). Le catalogue T28 pointe vers les fichiers sans suffixe ou `_2um`. Le bucket 0009B contient au moins trois variantes. Leurs `.zattrs` ne portent aucune provenance ([T28-origine-etiquettes.md](T28-origine-etiquettes.md), « Versions d'étiquettes »). Aucune source lisible depuis l'environnement cloud ne documente la différence entre versions. La lecture des en-têtes et métadonnées des fichiers sur la VM, prévue au §5 de T28-contamination-M3, reste à faire. Elle ne lit pas les valeurs d'encre.
+
+**Conséquence.** La version d'étiquettes doit être fixée avant tout gel, sans regarder de score. La proposition reste `_v2`, la version que la revue de septembre 2026 a acceptée, avec la limite « origine indéterminée ».
+
+## 2. Voie A : surfaces à vérité terrain photographique
+
+Sources :
+
+- `scrollprize.org/static/data/datasets/ink-labels-README.md` (villa `a546cf2`) : « For detached fragments, labels are produced by aligning an infrared photo of the exposed writing to the surface volume and manually tracing the ink ». Le même fichier décrit `man5/` comme « Manually labeled set ».
+- Le manifeste liste des photos (`photo`, et `photo-mask` pour MAN5) pour `PHercMAN5`, `PHercParis2Fr47`, `PHercParis2Fr143`, `PHercParis1Fr34`, `PHercParis1Fr39`, `PHerc1667Cr1Fr3` et `PHerc51Cr4Fr8`. Pour MAN5, il liste aussi un volume, une surface `MAN5_outer_3` et sa mise à plat.
+
+Ce que cette voie apporte : une étiquette qui ne vient d'aucun modèle d'encre. Le circuit M3 → étiquettes → score de M3 est exclu par construction.
+
+Ce qu'elle ne règle pas (à vérifier avant toute proposition de test) :
+
+1. Le manifeste ne liste pas d'étiquettes d'encre pour ces fragments, seulement les photos. Il faut trouver le jeu d'étiquettes alignées correspondant ou le produire, ce qui demande un alignement manuel.
+2. Rien n'établit que M3 n'a jamais vu ces fragments. Le script archivé n'en charge aucun, mais la provenance du poids publié reste ouverte (point n° 1). Le libellé `pretraining_all` du script n'est relié à aucun chargement, ce qui ne prouve rien dans un sens ou dans l'autre.
+3. Un fragment détaché n'est pas un rouleau enroulé : surface exposée, géométrie et contexte CT différents. Un résultat sur fragment ne vaut pas pour 0009B, 0841 ou 0500P2.
+
+Usage proposé : volet séparé, présenté comme tel, jamais en remplacement silencieux des trois surfaces. Cela respecterait la consigne du 18/12 de ne pas réduire artificiellement la portée.
+
+## 3. Voie B : protocole d'annotation humaine à l'aveugle (projet)
+
+Le protocole est petit, sans acquisition et sans annotation des tuiles réservées.
+
+**Question posée.** Sur des fenêtres non réservées, les étiquettes `_v2` s'accordent-elles avec des annotations humaines faites sans voir aucune prédiction, au même niveau que deux humains entre eux ?
+
+**Matériel.**
+
+- Les trois surfaces du cycle 2 et leurs rendus de couches CT. Les fichiers `preds/`, les étiquettes et les masques de supervision ne sont jamais montrés aux annotateurs.
+- Fenêtres : par exemple 4 par surface, de 512 × 512 pixels au niveau 0. Elles sont tirées avec une graine publiée parmi les positions situées hors de la bande réservée et hors de toute fenêtre de réglage déjà utilisée pour un choix.
+- La bande réservée du futur gel est fixée **avant** le tirage. Les coordonnées et leur empreinte sont commitées sur `main` avant la première annotation.
+
+**Annotateurs.** Deux personnes, chacune seule. Elles ne voient ni les étiquettes publiées, ni une prédiction, ni le travail de l'autre. Les fenêtres leur sont présentées dans un ordre aléatoire distinct. Une classe « incertain » est permise. Qui annote est une décision du directeur. Aucun recrutement payé.
+
+**Garde contre les fuites.**
+
+1. Aucune inférence de M3, ni d'aucun autre modèle, sur ces fenêtres avant la clôture des annotations.
+2. Chaque annotation est commitée avec son empreinte avant tout calcul de comparaison.
+3. Aucune comparaison avec une prédiction de modèle dans ce protocole.
+
+**Mesures fixées d'avance.**
+
+- Dice entre les deux annotateurs (H–H), pixels « incertain » exclus.
+- Dice de chaque annotateur avec les étiquettes `_v2` (H–E), sur le même support.
+- L'écart Δ = H–H moyen − H–E moyen, par surface. L'intervalle est calculé par bootstrap par fenêtre.
+
+**Lecture, à faire valider par le directeur avant toute annotation.** Elle reprend son tableau du 18/12 :
+
+| Observation | Lecture proposée |
+|---|---|
+| H–E comparable à H–H (Δ sous un seuil fixé d'avance) | Les étiquettes se comportent comme des étiquettes humaines sur ces fenêtres. Ligne « assistées puis validées : analyser la validation », pas « indépendantes ». |
+| H–E nettement sous H–H | Les étiquettes contiennent ce que des humains ne voient pas dans le CT. Elles sont traitées comme non indépendantes, en exploratoire seulement. |
+| H–H lui-même faible | Le CT seul ne permet pas d'annoter ces surfaces. Le protocole ne tranche pas. On reste en « origine indéterminée ». |
+
+Les seuils et le nombre de fenêtres sont des propositions à fixer par le directeur. Repère publié, à conditions différentes : deux annotations indépendantes d'une spire de PHerc. 0139 s'accordent à Dice 0,9479 (manifeste, note de publication). Ce chiffre ne sert pas de seuil.
+
+**Limites.**
+
+- Le protocole ne dit rien de l'origine réelle des étiquettes, ni de la provenance du poids M3 (point n° 1).
+- Annoter à partir du même CT que celui que voit le modèle mesure une visibilité humaine, pas une vérité terrain.
+- Le style d'annotation compte. Pour 0841 `20260221022814`, la revue Villa décrit des lettres « aggressively completed », ce qui abaisse mécaniquement H–E.
+- Les fenêtres sont peu nombreuses : la conclusion vaut pour ces fenêtres, pas pour toute la surface.
+
+## 4. Décisions demandées au directeur
+
+1. Voie A, voie B, les deux, ou attendre la réponse à #3057.
+2. Pour B : qui annote, combien de fenêtres et quels seuils de lecture, fixés avant le tirage.
+3. La version d'étiquettes du cycle 2 (`_v2` proposée), fixée sans score.
+
+Rien n'est lancé avant ces décisions. Aucun gel ni test confirmatoire n'en dépend tant que #3057 et le point n° 1 restent ouverts.
