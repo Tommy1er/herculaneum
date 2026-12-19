@@ -1,6 +1,17 @@
 # T28 : alternative indépendante et protocole d'annotation à l'aveugle (proposition)
 
-*Intérim Adam, par Claude, sur le mandat du 18/12 (#53, ligne Adam/Othmane : « identifier alternative réellement indépendante ou petit protocole d'annotation humaine aveugle à soumettre au directeur, sans acquisition lourde ni annotation des tuiles réservées »). Lecture de sources uniquement : aucune inférence, aucun téléchargement de poids, aucune étiquette d'encre lue, rien lancé. Ce document attend la décision du directeur.*
+*Intérim Adam, par Claude, sur le mandat du 18/12 (#53, ligne Adam/Othmane : « identifier alternative réellement indépendante ou petit protocole d'annotation humaine aveugle à soumettre au directeur, sans acquisition lourde ni annotation des tuiles réservées »). Lecture de sources uniquement : aucune inférence, aucun téléchargement de poids, aucune étiquette d'encre lue, rien lancé. Décisions consignées le 19/12.*
+
+## Décisions du 19/12
+
+Le 19/12 à 20:35 UTC, Abdoulaye a laissé le choix à Claude sous son GO permanent : « à toi de choisir ce qui te semble pertinent et cohérent ». Choix retenus, motivés sans aucun score :
+
+1. **Voie A retenue, en volet séparé et exploratoire.** Elle ne remplace pas 0009B, 0841 et 0500P2 et n'entre pas dans le volet confirmatoire. Première étape : trouver le jeu d'étiquettes alignées des fragments et de MAN5, sans rien télécharger ni inférer avant une décision documentée.
+2. **Voie B reportée.** Elle demande de vrais annotateurs humains, pas des agents. Le protocole reste écrit ci-dessous comme option. Aucune annotation n'est lancée.
+3. **Version d'étiquettes du cycle 2 : `_v2`**, fixée sans regarder aucun score. C'est la version acceptée par la revue Villa de septembre 2026, avec la limite « origine indéterminée ».
+4. **Verrou GO.** Les évaluations exploratoires et historiques ne passent pas toutes par le verrou. Tout futur gel confirmatoire doit porter `"go_lock": "required"` (verrou lié au chemin de scoring depuis #102). Les deux tests de #104 restent en échec attendu sur un gel non lié ; leur auteur peut les adapter à cette règle.
+
+Ce qui ne change pas : aucun gel ni test confirmatoire sur les trois papyri tant que ScrollPrize/villa#3057 et le point n° 1 (poids M3) restent ouverts. Aucune publication externe.
 
 **Résultat.** La question publiée en [ScrollPrize/villa#3057](https://github.com/ScrollPrize/villa/issues/3057) reste la seule voie qui lèverait l'incertitude sur les étiquettes de 0009B, 0841 et 0500P2 telles qu'elles sont. Deux voies ne dépendent pas de sa réponse :
 
@@ -82,4 +93,4 @@ Les seuils et le nombre de fenêtres sont des propositions à fixer par le direc
 2. Pour B : qui annote, combien de fenêtres et quels seuils de lecture, fixés avant le tirage.
 3. La version d'étiquettes du cycle 2 (`_v2` proposée), fixée sans score.
 
-Rien n'est lancé avant ces décisions. Aucun gel ni test confirmatoire n'en dépend tant que #3057 et le point n° 1 restent ouverts.
+Ces décisions sont prises le 19/12 (voir « Décisions du 19/12 »). Rien n'est lancé. Aucun gel ni test confirmatoire n'en dépend tant que #3057 et le point n° 1 restent ouverts.
