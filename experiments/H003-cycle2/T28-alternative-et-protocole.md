@@ -66,7 +66,8 @@ Le protocole est petit, sans acquisition et sans annotation des tuiles réservé
 
 **Mesures fixées d'avance.**
 
-- Dice entre les deux annotateurs (H–H), pixels « incertain » exclus.
+- Support commun des trois Dice : l'intersection du masque de supervision `_v2` (jamais montré aux annotateurs) et des pixels que les deux annotateurs ont marqués comme certains. Hors masque, un zéro d'étiquette ne signifie pas absence d'encre (`src/herculaneum/holdout.py`, l. 694–696). Une fenêtre dont ce support tombe sous un minimum fixé d'avance est exclue et remplacée par la suivante du tirage.
+- Dice entre les deux annotateurs (H–H) sur ce support.
 - Dice de chaque annotateur avec les étiquettes `_v2` (H–E), sur le même support.
 - L'écart Δ = H–H moyen − H–E moyen, par surface. L'intervalle est calculé par bootstrap par fenêtre.
 
@@ -75,7 +76,7 @@ Le protocole est petit, sans acquisition et sans annotation des tuiles réservé
 | Observation | Lecture proposée |
 |---|---|
 | H–E comparable à H–H (Δ sous un seuil fixé d'avance) | Les étiquettes se comportent comme des étiquettes humaines sur ces fenêtres. Ligne « assistées puis validées : analyser la validation », pas « indépendantes ». |
-| H–E nettement sous H–H | Les étiquettes contiennent ce que des humains ne voient pas dans le CT. Elles sont traitées comme non indépendantes, en exploratoire seulement. |
+| H–E nettement sous H–H | Désaccord à expliquer, origine indéterminée. Omissions, décalage ou convention de tracé produisent le même effet qu'une origine modèle : le protocole n'identifie aucune filiation avec M3. Maintien en exploratoire par précaution. |
 | H–H lui-même faible | Le CT seul ne permet pas d'annoter ces surfaces. Le protocole ne tranche pas. On reste en « origine indéterminée ». |
 
 Les seuils et le nombre de fenêtres sont des propositions à fixer par le directeur. Repère publié, à conditions différentes : deux annotations indépendantes d'une spire de PHerc. 0139 s'accordent à Dice 0,9479 (manifeste, note de publication). Ce chiffre ne sert pas de seuil.
