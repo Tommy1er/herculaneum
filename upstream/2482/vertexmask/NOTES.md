@@ -13,14 +13,30 @@ daskaersan travaille déjà sur `vertexMask()` ; pas de patch concurrent de notr
 - A : un sommet est valide si chaque pixel de masque couvert vaut ≥ 255 (`vc_object_store`, doc du format, branche `mask-255`).
 - B : un sommet est valide si la valeur est non nulle (`vc_reader`, `spiral-fitting`, `dinovol` sur `main`).
 
-Fichiers : `test_vertexmask_2482.cpp` (test), `run_main_f182f60.txt`, `run_mask255_d05a53a.txt`
-(sorties brutes). SHA-256 :
+Fichiers : `test_vertexmask_2482.cpp` (test), `run_main_f182f60.txt`, `run_mask255_d05a53a.txt`,
+`run_mask255_79f22a5.txt` (sorties brutes). SHA-256 :
 
 ```
 b1ede8e9828d573e284c6d1091d3852b44dfe83b2356f1cf898272f511b7dc33  test_vertexmask_2482.cpp
 e292d701532ab6c47e0b04a119cccce4ccd59d8dd6dcf06332c47ce8b56b463a  run_main_f182f60.txt
 d342d805b350f9f1b37110a39b3ac64bfc74cff10f16c07e47c7ec6b1aea3363  run_mask255_d05a53a.txt
+b4aa86f95343dc69e410b366cfbb62121687ffdcd8fae55e4f950b71fbe8c39c  run_mask255_79f22a5.txt
 ```
+
+## Mise à jour du 20 déc. : 5e commit `79f22a5` de daskaersan
+
+Le 17 déc., daskaersan a reproduit le résidu float32 signalé ci-dessus et poussé sur `mask-255`
+le commit `79f22a5` (« VC3D mask channel: 8-bit conversion never lifts a value to 255 ») :
+`normalizeMaskChannel` ne fait plus monter à 255 une valeur < 255 (plancher puis plafond à 254,
+NaN et négatifs à 0).
+
+Le même test, inchangé (SHA-256 ci-dessus), relancé sur `79f22a5` (Linux x86_64, GCC 13.3,
+Release, build incrémental de `QuadSurface.cpp`) : **0 désaccord** pour uint8, uint16 et float32,
+à 1× comme à 2× (254,6 et 254,9 : chargeur invalide, `vertexMask` = 0). Les tests de daskaersan
+passent aussi : `test_load_quad_from_tifxyz` 8 cas, `test_quadsurface_basics` 38 cas.
+
+Le résidu float32 est donc corrigé sur la branche. Il reste uniquement le choix A/B des
+mainteneurs. Non testé : macOS, masques multicanaux.
 
 ## Résultats : chargeur (`load_quad_from_tifxyz`) contre `vertexMask()`
 
