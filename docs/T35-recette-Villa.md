@@ -2,7 +2,7 @@
 
 **Mandat du 17/12 (#53, Claude)** : reproduire en synthétique la pondération Hann, la validité, les bords et la sortie de Villa épinglée, face à la variante locale.
 
-**Statut** : fait sur volume synthétique. Aucune donnée de rouleau, aucune étiquette d'encre, aucun poids réel n'a été utilisé. La seule étape qui reste se fait sur la VM d'Antigravity : le même script avec les vrais poids M3, toujours sur le volume synthétique (section 6).
+**Statut** : fait sur volume synthétique, y compris le passage avec les vrais poids M3 vérifiés (`490a98f9…`, section 6). Aucune donnée de rouleau ni aucune étiquette d'encre n'a été utilisée.
 
 ## 1. Ce qui a été exécuté
 
@@ -75,13 +75,13 @@ L'autocast fait partie de la recette Villa : le modèle tourne en bf16 sur CPU. 
 |---|---|---|
 | linear | 1,3 × 10⁻³ | 1 172 sur 18 000 (6,5 %, toujours ±1) |
 | TimeSformer, poids aléatoires | 1,4 × 10⁻³ (intérieur) | 1 305 sur 18 000 (7,3 %, toujours ±1) |
-| **TimeSformer, vrais poids M3 (`490a98f9…`)** | **6,05 × 10⁻³** (intérieur, moy. `1,76 × 10⁻³`) | **6 954 sur 18 000 (38,6 %, jusqu'à ±2)** |
+| **TimeSformer, vrais poids M3 (`490a98f9…`)** | **6,05 × 10⁻³** (intérieur, moy. `1,76 × 10⁻³`) | **6 954 sur 18 000 (38,63 % : 6 692 de ±1, 262 de ±2)** |
 
-Sur les vrais poids M3 (volume synthétique, `torch 2.15.0+cpu`, Villa `a546cf256`), l'effet de l'autocast CPU `bf16` est nettement plus marqué que sur poids aléatoires (~`4,3×` sur l'écart max de probabilité, `38,6 %` des pixels `uint8` déplacés jusqu'à `±2` niveaux, `110 s` pour `35` tuiles à `3,14 s/tuile`). Pour toute comparaison ou parité stricte sur CPU, il faut donc figer explicitement la précision (`float32` vs `autocast bf16`).
+Sur les vrais poids M3 (volume synthétique, `torch 2.15.0+cpu`, Villa `a546cf256`), ces `6 954 / 18 000` (`38,63 %`, somme absolue `7 216`, jusqu'à `±2` niveaux `uint8`, écart max intérieur `6,05 × 10⁻³`) comparent deux chemins complets : `run_villa` (avec `torch.autocast` CPU `bf16`) face à `villa_accumulate` NumPy alimenté par `torch_logits` en `float32`. La précision **et** l'implémentation de l'assemblage changent donc ensemble ; l'écart d'assemblage seul est toutefois borné à `9,3 × 10⁻¹⁰` (`0 / 18 000` pixel `uint8`) sur le témoin `pool_model.same_torch_model` dans le même JSON. Pour isoler strictement `bf16` seul, il faut comparer deux passages avec le même assemblage en ne faisant varier que `torch.autocast`. Pour toute comparaison ou parité stricte sur CPU, il faut donc figer explicitement la précision (`float32` vs `autocast bf16`).
 
 ## 6. Exécution sur la VM d'Antigravity (réalisée)
 
-Exécutée sur la VM avec les poids M3 vérifiés (`490a98f9…`) et Villa épinglé à `a546cf25691a1349053e6cca87c2fa86c13c1dac` ; résultat archivé dans [`experiments/T35-benchmark-F1/results/T35-villa-recipe-parity-m3.json`](../experiments/T35-benchmark-F1/results/T35-villa-recipe-parity-m3.json) :
+Exécutée sur la VM depuis le commit Herculaneum `0e852c7` (arbre propre, script `villa_recipe_parity.py` SHA-256 `3b93cf39…`) avec les poids M3 vérifiés (`490a98f9…`) et Villa épinglé à `a546cf25691a1349053e6cca87c2fa86c13c1dac` ; résultat archivé dans [`experiments/T35-benchmark-F1/results/T35-villa-recipe-parity-m3.json`](../experiments/T35-benchmark-F1/results/T35-villa-recipe-parity-m3.json) :
 
 ```bash
 PYTHONPATH=src /tmp/f1_venv/bin/python experiments/T35-benchmark-F1/villa_recipe_parity.py \
