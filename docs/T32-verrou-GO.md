@@ -254,6 +254,12 @@ directeur.
   passe régulière reste le couple `claim.json` / `done.json` commité, avec le
   bloc `go_lock` de la sortie dont `claim_sha256` doit être celui du
   `claim.json` commité. L'auditeur T34 ne contrôle pas encore ce bloc.
+- **Garde de route sur les commandes historiques** (`tests/test_go_lock_cli_route.py`, ex-#104,
+  xfail remplacés par des assertions) : `run_multiregion.py evaluate` refuse un gel
+  lié ; `run_experiment.py` refuse de geler ou de scorer une configuration liée ; un
+  gel non lié reste scorable (décision du 19/12). La limite est épinglée : retirer la
+  clé d'un gel à la main n'est pas refusé, mais change le `frozen_sha256` inscrit
+  dans les scores, qui ne correspond plus au gel autorisé.
 - **Les autres scripts de scoring** (`run_experiment.py`,
   `acquire_holdout.py`, `synthetic_f1_chain.py`) passent par le moteur
   mono-fenêtre, qui refuse un gel lié au verrou, ou par des gels
