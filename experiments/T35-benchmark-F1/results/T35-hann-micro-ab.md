@@ -51,10 +51,10 @@ Calculés exactement depuis les effectifs `(N, P)` archivés dans le JSON (`AP` 
 ## 4. Reproductibilité et garde-fous
 
 - **Commit d'exécution** : `90e7ae2` (`git_dirty = false`).
-- **Script** : [`experiments/T35-benchmark-F1/hann_micro_ab_real.py`](../hann_micro_ab_real.py) (`SHA-256` : `8fca8929…`, inchangé depuis l'exécution — aucune relance Hann effectuée).
+- **Script** : [`experiments/T35-benchmark-F1/hann_micro_ab_real.py`](../hann_micro_ab_real.py) (`SHA-256` : `4b95af0b…`, conforme au JSON archivé — aucune relance Hann effectuée).
 - **Archive JSON** : [`experiments/T35-benchmark-F1/results/T35-hann-micro-ab.json`](T35-hann-micro-ab.json).
 - **Données** : `data/h003/P1667-R1_tune_only.npz` (`SHA-256` : `53eb337f…`, `ink_px_outside_tune_tiles = 0`), poids M3 `timesformer_GP_scroll1.safetensors` (`SHA-256` : `490a98f9…`).
-- **Temps / RAM** : `169,36 s` wall time (`75,20 s` fp32 `256²` + `10,04 s` fp32 `128²` + `75,49 s` bf16 `128²` sur 2 cœurs CPU, `torch 2.15.0+cpu`), pic RSS `1 381,2 Mo`.
+- **Temps / RAM** : `169,36 s` wall time (`75,20 s` fp32 `256²` + `10,04 s` fp32 `128²` + `75,49 s` bf16 `128²` + `8,63 s` de chargement modèle/données et métriques sur 2 cœurs CPU, `torch 2.15.0+cpu`), pic RSS `1 381,2 Mo`.
 
 ```bash
 PYTHONPATH=src /tmp/f1_venv/bin/python experiments/T35-benchmark-F1/hann_micro_ab_real.py \
