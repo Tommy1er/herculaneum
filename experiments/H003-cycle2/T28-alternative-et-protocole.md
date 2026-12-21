@@ -15,7 +15,7 @@ Ce qui ne change pas : aucun gel ni test confirmatoire sur les trois papyri tant
 
 **Résultat.** La question publiée en [ScrollPrize/villa#3057](https://github.com/ScrollPrize/villa/issues/3057) reste la seule voie qui lèverait l'incertitude sur les étiquettes de 0009B, 0841 et 0500P2 telles qu'elles sont. Deux voies ne dépendent pas de sa réponse :
 
-- **A. Des surfaces à vérité terrain photographique.** Le manifeste Villa liste des échantillons photographiés. Pour eux, la documentation dit que les étiquettes viennent d'une photo infrarouge alignée puis tracée à la main. Cela les rend indépendantes de tout modèle d'encre, mais les données ne sont pas comparables aux trois rouleaux.
+- **A. Des surfaces à vérité terrain photographique.** Le manifeste Villa liste des échantillons photographiés. Pour eux, la documentation dit que les étiquettes viennent d'une photo infrarouge alignée puis tracée à la main. Si la chaîne photo → tracé → surface est documentée pour une surface donnée, ses étiquettes seraient indépendantes de tout modèle d'encre. Ce n'est pas encore établi, et les données ne sont pas comparables aux trois rouleaux.
 - **B. Un petit contrôle humain à l'aveugle sur les trois surfaces.** Il ne prouve pas l'origine des étiquettes. Il mesure si elles se comportent comme des étiquettes humaines indépendantes sur des fenêtres non réservées.
 
 Aucune des deux ne change d'elle-même le périmètre du cycle 2. Le choix revient au directeur.
