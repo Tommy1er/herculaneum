@@ -52,13 +52,18 @@ Sur la VM d'Antigravity, qui joint `dl.ash2txt.org` :
 3. Si un maillon manque, Frag4 n'est pas admis, et on passe à Frag5 ou Frag6, puis à Frag1–3, avec la même règle.
 4. Rapporter dans cette PR ou une suite, avant toute acquisition d'images ou toute prédiction.
 
-Le diagnostic géométrique de MAN5 pour #2369 reste possible en parallèle, s'il est jugé utile. Il se ferait par repères indépendants des classes (bords, fissures, trous), avec deux jeux de repères disjoints répartis spatialement. Le rapport donnerait la médiane, le p95 et une carte des résidus en pixels et en µm, avec la transformation figée avant toute prédiction. Il ne produirait aucun chiffre de détection d'encre.
+Le diagnostic géométrique de MAN5 pour #2369 a reçu un GO comme livrable autonome (décision ChatGPT du 21/12). Il commence par les métadonnées et une validation synthétique de la méthode. L'accès aux sources et l'usage permis sont documentés avec Chonk avant tout travail réel sur la VM. Règles retenues : la famille de transformations est choisie sur les repères d'ajustement seulement ; les repères de contrôle, répartis dans l'espace, restent intouchés jusqu'à l'acceptation ; chaque résidu est rapporté, et le p95 reste descriptif (avec 8 points de contrôle, la probabilité d'échantillonner la queue des 5 % n'est que de 34 %) ; les unités physiques viennent de l'échelle locale de la surface, jamais directement du pas du scanner ; des décalages signés et des rotations plausibles sont testés sur un support valide commun. Un écart de forme de 59 px n'établit pas une translation de 30 px, et l'ajustement seul n'identifie pas l'annotation canonique. Il faut retrouver l'image sur laquelle l'annotateur a travaillé et chaque passage vers la surface CT. Il se ferait par repères indépendants des classes (bords, fissures, trous), avec deux jeux de repères disjoints répartis spatialement. Le rapport donnerait la médiane, le p95 et une carte des résidus en pixels et en µm, avec la transformation figée avant toute prédiction. Il ne produirait aucun chiffre de détection d'encre.
 
-## 5. Règle de petite ROI, fixée sans score (pour un fragment admis)
+## 5. Règle de petite ROI, fixée sans score — en attente (décision ChatGPT du 21/12, commentaire 7911445924)
 
-- Candidats : fenêtres de 512 × 512 sur la surface du fragment. Une fenêtre est retenue si elle est à au moins 64 px du bord du masque, avec un masque ≥ 95 % et un tracé disponible sur toute la fenêtre.
-- Tirage d'une fenêtre de réglage et d'une fenêtre d'évaluation, séparées d'au moins 256 px, par une graine publiée avant le tirage. Aucun critère d'encre ni de prédiction.
-- Les dimensions exactes seront fixées une fois la taille du fragment connue (§4), avant tout tirage.
+Le tirage est **suspendu**. La règle retenue, à appliquer au premier échantillon admis :
+
+- Grille de fenêtres de 1024², origine (0, 0), pas 1024. Marge ≥ 128 px, couverture de projection ≥ 99 %, supervision ≥ 50 %, séparation bord à bord ≥ 512 px. Graine publiée avant le tirage.
+- La tolérance de recalage est **absolue**, justifiée d'avance par la résolution spatiale indépendante ou par l'incertitude d'annotation. Elle remplace le p95 d'échantillon.
+- Il faut définir d'avance la couverture spatiale minimale, le traitement des positions non supportées, et l'issue « aucune paire éligible ».
+- La liste des fenêtres éligibles et les exclusions, avec leur cause, sont publiées avant le tirage.
+- Aucun filtre sur un score ni sur la densité d'encre.
+- Pour un fragment, la taille de fenêtre ne sera réduite que si le fragment est plus petit que la grille. Cette réduction sera décidée et motivée avant de connaître ses étiquettes.
 
 ## 6. Ce que mesurerait le benchmark
 
