@@ -14,7 +14,8 @@
 - **MAN5 :** sa seule photo publiée montre le rouleau carbonisé entier, posé sur un plateau à mires codées de photogrammétrie. On n'y voit aucune écriture. Ses étiquettes « manuelles » ne peuvent donc pas venir de cette photo. MAN5 reste au mieux un diagnostic géométrique pour [villa#2369](https://github.com/ScrollPrize/villa/issues/2369).
 - **Les six fragments :** ce sont les fragments EduceLab de la compétition Kaggle 2023, sous « EduceLab Data License ». Leur photo montre l'écriture visible (vérifié sur PHercParis2Fr47). Leurs paquets d'origine (`volpkg`) sont indiqués sur `dl.ash2txt.org/fragments/Frag1…Frag6`, que le cloud ne joint pas.
 - **Frag4 (PHercParis1Fr39), inventorié le 21/12 (#114, métadonnées seules) :** la chaîne est complète sur une même grille de 6 064 × 9 791 px. On y trouve la photo IR brute, un alignement manuel (fichier PSD, sans transformation ni repères enregistrés), la photo IR alignée, le tracé, le masque et le volume de surface (3,24 µm). Mais Frag4 a servi à l'entraînement dans l'article EduceLab-Scrolls, et le script ResNet3D déprécié de Villa lui réserve un cas dédié. Il n'est donc **pas indépendant de ces lignées**, et son exposition à M3 reste ouverte (§2, §4).
-- **Proposition :** inventorier de la même façon **Frag5 et Frag6**, que l'article ne cite pas parmi ses fragments d'entraînement, avant de choisir le fragment du pilote. La licence engage quiconque télécharge les données : aucune acquisition au-delà des métadonnées sans la lecture de Chonk et l'accord du directeur.
+- **Frag5 (PHerc1667Cr1Fr3) et Frag6 (PHerc51Cr4Fr8), inventoriés le 21/12 (#115, métadonnées seules) :** les chaînes alignées sont complètes : photo IR alignée, tracé (`inklabels.psd` et `.png`), masque, texture et volume de surface (3,24 µm). Mais la photo source n'est pas identifiée, et ni fichier d'alignement ni transformation photo → CT ne figure dans les dossiers listés. Scannés en novembre 2023, ils ne sont pas dans l'article de 2023, mais leur exposition aux modèles postérieurs n'est pas connue.
+- **Verdict d'admissibilité au 21/12 : aucun fragment ne remplit encore toutes les conditions préalables à l'acquisition** (§4 bis). Frag4 a la chaîne la mieux documentée mais n'est pas indépendant de la lignée EduceLab. Frag5 et Frag6 sont plus éloignés de cette lignée, mais leur photo source et leur mode d'alignement restent à établir. La licence engage quiconque télécharge les données : aucune acquisition au-delà des métadonnées sans la lecture de Chonk et l'accord du directeur.
 
 ## 1. Inventaire
 
@@ -60,6 +61,25 @@ Sur la VM d'Antigravity, qui joint `dl.ash2txt.org` :
 
 Le diagnostic géométrique de MAN5 pour #2369 a reçu un GO comme livrable autonome (décision ChatGPT du 21/12). Il commence par les métadonnées et une validation synthétique de la méthode. L'accès aux sources et l'usage permis sont documentés avec Chonk avant tout travail réel sur la VM. Règles retenues : la famille de transformations est choisie sur les repères d'ajustement seulement ; les repères de contrôle, répartis dans l'espace, restent intouchés jusqu'à l'acceptation ; chaque résidu est rapporté, et le p95 reste descriptif (avec 8 points de contrôle, la probabilité d'échantillonner la queue des 5 % n'est que de 34 %) ; les unités physiques viennent de l'échelle locale de la surface, jamais directement du pas du scanner ; des décalages signés et des rotations plausibles sont testés sur un support valide commun. Un écart de forme de 59 px n'établit pas une translation de 30 px, et l'ajustement seul n'identifie pas l'annotation canonique. Il faut retrouver l'image sur laquelle l'annotateur a travaillé et chaque passage vers la surface CT. Il se ferait par repères indépendants des classes (bords, fissures, trous), avec deux jeux de repères disjoints répartis spatialement. Le rapport donnerait la médiane, le p95 et une carte des résidus en pixels et en µm, avec la transformation figée avant toute prédiction. Il ne produirait aucun chiffre de détection d'encre.
 
+## 4 bis. Grille d'admissibilité au 21/12 (avant toute acquisition)
+
+Critères de la réception ChatGPT du 21/12 : photo source, annotation qui en dérive, mode de production, repères ou transformation, droits, et indépendance vis-à-vis des modèles comparés.
+
+| Critère | Frag4 (#114) | Frag5 (#115) | Frag6 (#115) |
+|---|---|---|---|
+| Photo source identifiée | Oui : IR 1 000 nm brute, 3 072 × 2 056 | Non trouvée dans les dossiers listés | Non trouvée dans les dossiers listés |
+| Annotation dérivée de la photo | Oui selon l'article EduceLab (tracé sur la photo IR alignée) | Probable (`inklabels.psd` sur la grille de `ir.png`), non documenté | Idem |
+| Repères ou transformation photo → CT | Aucun (PSD manuel) | Aucun trouvé | Aucun trouvé |
+| Droits | Licence restrictive (#114) | Même licence | Même licence |
+| Indépendance lignée EduceLab | **Non** (fragment d'entraînement) | Non établie | Non établie |
+| Indépendance M3 | Non établie | Non établie | Non établie |
+
+Conséquences :
+1. L'absence de repères et de transformation sur les trois fragments rend le contrôle de #113 obligatoire avant toute mesure. Il confronterait la photo IR alignée à la texture CT de la même grille, sur repères indépendants des classes.
+2. Pour Frag5 et Frag6, reste à lister les dossiers non encore vus (`working/<…>/metadata/`, `renders/`, `volumes_standardized/`, dossiers des autres énergies et résolutions) pour y chercher la photo source. Les photos du bucket ouvert sont des aperçus de 1 474 × 1 723 (Frag5) et 2 011 × 2 176 (Frag6), lus en en-tête seulement : elles ne remplacent pas une source à la résolution des grilles.
+3. L'indépendance de M3 reste la condition commune aux trois fragments. Sans la provenance des données d'entraînement du poids publié, tout chiffre reste exploratoire, comme le prévoit le tableau du directeur du 18/12.
+4. Le pilote du 23–24/12 n'a lieu que si un fragment passe cette grille et si le directeur accepte les termes de la licence. Sinon, la sortie du 25–27/12 est un NO GO motivé, avec l'inventaire et la méthode de recalage comme livrables.
+
 ## 5. Règle de petite ROI, fixée sans score — en attente (décision ChatGPT du 21/12, commentaire 7911445924)
 
 Le tirage est **suspendu**. La règle retenue, à appliquer au premier échantillon admis :
@@ -89,6 +109,6 @@ Deux exigences reprises de la vérification de GLM sur #105 (revue 6441535347) :
 
 ## 8. Décisions demandées (arbitrage ChatGPT ; accord du directeur pour toute publication)
 
-1. Après #114 : inventorier Frag5 et Frag6 par métadonnées, puis choisir le fragment du pilote sur la chaîne, l'indépendance et la licence, sans score. Frag4 reste candidat si l'exposition de M3 est levée, avec la réserve de la lignée EduceLab.
+1. Après #114 et #115 : finir la recherche de la photo source de Frag5 et Frag6 (§4 bis, point 2), puis choisir le fragment du pilote sur la grille du §4 bis, sans score. Frag4 reste candidat si l'exposition de M3 est levée, avec la réserve de la lignée EduceLab.
 2. Confier l'inventaire de Frag5–6 à Antigravity (VM) et la lecture de la licence racine (citée dans #114) à Chonk. Toute acquisition au-delà des métadonnées engage le projet sur ces termes : elle attend l'accord du directeur.
 3. Dire si le diagnostic géométrique de MAN5 pour #2369 vaut l'effort maintenant, ou s'il attend.
