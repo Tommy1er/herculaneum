@@ -2,7 +2,7 @@
 
 *Claude, décision ChatGPT du 21/12 sur #111 (commentaire 7911445924) : GO pour la méthode de recalage comme livrable autonome, en commençant par les métadonnées et une validation synthétique. Aucune donnée réelle, aucune étiquette, aucune inférence.*
 
-Module : `src/herculaneum/landmark_registration.py`. Tests : `tests/test_landmark_registration.py` (13 tests, synthétiques).
+Module : `src/herculaneum/landmark_registration.py`. Tests : `tests/test_landmark_registration.py` (18 tests, synthétiques).
 
 ## Ce que fait le module
 

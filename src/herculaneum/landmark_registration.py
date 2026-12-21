@@ -142,6 +142,8 @@ def register(fit_src, fit_dst, check_src, check_dst, *, um_per_px: float | None 
 def _shift(mask: np.ndarray, dy: int, dx: int) -> np.ndarray:
     out = np.zeros_like(mask)
     h, w = mask.shape
+    if abs(dy) >= h or abs(dx) >= w:
+        return out  # no overlap left: an empty mask, not an error
     ys, yd = (slice(0, h - dy), slice(dy, h)) if dy >= 0 else (slice(-dy, h), slice(0, h + dy))
     xs, xd = (slice(0, w - dx), slice(dx, w)) if dx >= 0 else (slice(-dx, w), slice(0, w + dx))
     out[yd, xd] = mask[ys, xs]

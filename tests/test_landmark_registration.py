@@ -120,3 +120,11 @@ def test_transform_record_names_axis_order():
     t = lr.fit([[0, 0], [10, 0]], [[1, 2], [11, 2]], "translation")
     d = t.as_dict()
     assert d["axis_order"] == ["row", "col"] and d["family"] == "translation"
+
+
+@pytest.mark.parametrize("shift", [(4, 0), (-4, 0), (0, 5), (0, -9), (10, 10)])
+def test_shift_scan_out_of_bounds_shift_gives_empty_overlap(shift):
+    m = np.ones((3, 4), bool)
+    rows = lr.shift_scan(m, m, np.ones((3, 4), bool), [shift, (0, 0)])
+    assert rows[0]["iou"] == 0.0
+    assert rows[1]["iou"] == 1.0
