@@ -4,13 +4,13 @@
 
 ## 1. Synthèse comparative Frag5 et Frag6 (vs Frag4 #114)
 
-Les deux fragments (scannés en **novembre–décembre 2023**, absents de l'article EduceLab-Scrolls d'avril 2023) disposent dans `working/.../surface_processing/` d'une chaîne alignée complète sur grille exacte, mais **sans photo IR brute non déformée** dans le `.volpkg` (contrairement à `working/reference/` sur Frag4) et **sans `surface_volume/meta.json`** (`HTTP 404`) :
+Les deux fragments (scannés en **novembre–décembre 2023**, absents de l'article EduceLab-Scrolls d'avril 2023) disposent dans `working/.../surface_processing/` d'une chaîne alignée complète sur grille exacte, mais **aucune photo IR brute non déformée n'a été trouvée dans les dossiers listés** (`root`, `working/`, `working/<3.24um>/`, `surface_processing/`, `surface_volume/`, `transforms/`, `paths/`, `volumes/`, `volumes_zarr/` ; les dossiers `working/<…>/metadata/`, `renders/`, `volumes_standardized/` et les sous-dossiers `7.91um` / `70keV` / `88keV` n'ont pas été listés), et `surface_volume/meta.json` est absent (`HTTP 404`) :
 
 | Attribut | **Frag5 (`PHerc1667Cr1Fr3`)** | **Frag6 (`PHerc51Cr4Fr8`)** |
 |---|---|---|
 | Dossier `surface_processing/` | `working/PHerc1667Cr01Fr03_70keV_3.24um/surface_processing/` (`2023-Dec-01`) | `working/PHerc0051Cr04Fr08_53keV_3.24um/surface_processing/` (`2023-Dec-05`) |
 | Grille commune (6/6 fichiers concordants) | **`4 560 × 7 309`** (`voxelsize = 3,24 µm`, `70 keV`) | **`6 205 × 8 853`** (`voxelsize = 3,24 µm`, `53 keV`) |
-| Photo IR brute (non déformée) | **Absente du `.volpkg`** *(pas de `working/reference/`)* | **Absente du `.volpkg`** *(pas de `working/reference/`)* |
+| Photo IR brute (non déformée) | **Non trouvée dans les dossiers listés** *(pas de `working/reference/`)* | **Non trouvée dans les dossiers listés** *(pas de `working/reference/`)* |
 | Photo IR alignée (`ir.png`) | `4,5 MiB`, PNG RGBA 8-bit, `4 560 × 7 309` | `14,2 MiB`, PNG RGBA 8-bit, `6 205 × 8 853` |
 | Fichier PSD (`inklabels.psd`) | `46,5 MiB`, PSD Grayscale 8-bit, `4 560 × 7 309` | `82,1 MiB`, PSD Grayscale 8-bit, `6 205 × 8 853` |
 | Tracé d'encre (`inklabels.png`) | `32,7 KiB`, PNG Indexed 1-bit, `4 560 × 7 309` | `64,6 KiB`, PNG Indexed 1-bit, `6 205 × 8 853` |
@@ -24,7 +24,7 @@ Les deux fragments (scannés en **novembre–décembre 2023**, absents de l'arti
 ## 2. Points d'attention pour le dossier d'admissibilité (#111)
 
 1. **Lien avec les données existantes** : `Frag5` (`PHerc1667Cr1Fr3`) provient du **même rouleau** que `PHerc1667` (déjà utilisé en réglage historique H003 / T35) ; `Frag6` (`PHerc51Cr4Fr8`) provient d'un autre rouleau (`PHerc51`, Biblioteca Nazionale di Napoli).
-2. **Alignement photo → CT** : sur les deux fragments, l'alignement est manuel (fichier `inklabels.psd` + `ir.png` déjà recalé), sans photo IR brute dans le `.volpkg` ni transformation analytique publiée. Le contrôle indépendant par repères (#113) peut néanmoins confronter `ir.png` à `result.tif` (ou aux photos visibles du bucket ouvert si présentes).
+2. **Alignement photo → CT** : **mode d'alignement non documenté** — ni fichier d'alignement dédié (contrairement à `alignment.psd` sur Frag4) ni transformation photo → CT n'ont été trouvés dans les dossiers listés (`inklabels.psd` porte le tracé et `ir.png` est déjà recalé sur la grille). Le contrôle indépendant par repères (#113) peut néanmoins confronter `ir.png` à `result.tif`.
 3. **Licence identique à Frag4 (`dl.ash2txt.org/LICENSE.txt`, SHA-256 `9dc08a92…`)** : *EduceLab-Scrolls* (couvrant explicitement `Fragments 1-6`), avec interdiction de publier hors Discord Vesuvius des images d'étiquettes d'encre ou révélations textuelles et interdiction de redistribution sans accord écrit. Toute acquisition au-delà des métadonnées reste suspendue à l'audit Chonk et à l'accord du directeur.
 
 ## 3. Reproductibilité
