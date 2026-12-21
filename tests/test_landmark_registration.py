@@ -128,3 +128,17 @@ def test_shift_scan_out_of_bounds_shift_gives_empty_overlap(shift):
     rows = lr.shift_scan(m, m, np.ones((3, 4), bool), [shift, (0, 0)])
     assert rows[0]["iou"] == 0.0
     assert rows[1]["iou"] == 1.0
+
+
+def test_affine_refuses_collinear_landmarks():
+    line = [[0, 0], [0, 10], [0, 20], [0, 35]]
+    with pytest.raises(ValueError, match="collinear"):
+        lr.fit(line, line, "affine")
+
+
+def test_collinear_fitting_landmarks_never_select_affine():
+    src = np.array([[0.0, x] for x in (0, 10, 20, 30, 45, 60)])
+    dst = src + [3.0, -2.0]
+    family, sel = lr.select_family(src, dst)
+    assert family == "translation"
+    assert sel["loo_median_px"]["affine"] == float("inf")

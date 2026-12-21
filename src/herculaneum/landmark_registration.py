@@ -71,6 +71,8 @@ def fit(src, dst, family: str) -> Transform:
         return Transform(family, np.eye(2), (dst - src).mean(axis=0))
     if family == "affine":
         a = np.hstack([src, np.ones((len(src), 1))])
+        if np.linalg.matrix_rank(a) < 3:
+            raise ValueError("affine needs landmarks that are not collinear (rank-deficient design)")
         sol, *_ = np.linalg.lstsq(a, dst, rcond=None)
         return Transform(family, sol[:2].T, sol[2])
     # similarity (Umeyama, no reflection)
@@ -96,7 +98,10 @@ def leave_one_out_median(src, dst, family: str) -> float:
     errs = []
     for i in range(len(src)):
         keep = np.arange(len(src)) != i
-        t = fit(src[keep], dst[keep], family)
+        try:
+            t = fit(src[keep], dst[keep], family)
+        except ValueError:
+            return float("inf")  # underdetermined on this subset: the family is unavailable
         errs.append(float(np.linalg.norm(t.apply(src[i:i + 1])[0] - dst[i])))
     return float(np.median(errs))
 
