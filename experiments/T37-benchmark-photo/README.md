@@ -75,6 +75,11 @@ Le tirage est **suspendu**. La règle retenue, à appliquer au premier échantil
 
 Ce point reprend le protocole de Homère (#105, commentaire 7909138960). Une photo montre l'encre de surface visible sur un fragment ouvert, pas l'encre que le CT lit à l'intérieur d'un rouleau enroulé. L'estimand serait donc la détection de l'encre de surface photographiée sur un fragment. Un chiffre obtenu là ne s'étend ni à la lecture sous la surface ni aux trois rouleaux du cycle 2. L'erreur d'alignement agit comme un bruit d'étiquette : la vérité est dilatée puis érodée de cette erreur, et si le verdict change, il n'est pas robuste. Réserve sur le protocole : il pose M3 comme non entraîné sur ces photos, ce qui n'est pas établi (§2).
 
+Deux exigences reprises de la vérification de GLM sur #105 (revue 6441535347) :
+
+- **Date du poids M3.** La borne du 17/12/2024 est la dernière mise à jour du dépôt `scrollprize/timesformer_GP_scroll1`, pas l'historique de commit du fichier `model.safetensors` lui-même. Un dépôt plus tardif du même fichier ne changerait pas ce qu'on en déduit sur ce qu'il a vu. Cet historique n'est pas lisible depuis le cloud (Hugging Face injoignable, et l'outil de lecture ne donne pas les commits par fichier). C'est une limite consignée, à lever depuis la VM avant de s'appuyer sur cette date.
+- **Alignement photo ↔ surface.** Chaque fragment admis reçoit une mesure chiffrée de l'alignement (résidus sur repères de contrôle disjoints, méthode #113) et au moins un contrôle visuel, sur le modèle du critère 3 de l'audit T23 de Chonk. Ce contrôle reste interne, puisque la licence interdit de publier les images d'étiquettes.
+
 ## 7. Ce qui n'est pas proposé
 
 - Aucun benchmark de performance sur MAN5.
