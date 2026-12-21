@@ -30,7 +30,16 @@ Mesures avant (Villa) vs après (correctif) :
 
 ## 4. bf16 séparé (effet majeur)
 
-**38,6 % des pixels modifiés** sur synthétique avec vrais poids M3 (≫ estimation 6–7 % initiale). **Chiffre CITÉ de #103 (mesure Antigravity, non reproduite dans #106)** : `experiments/T35-benchmark-F1/results/T35-villa-recipe-parity-m3.json` (PR #103, tête b91e85a6), commande §6 de `docs/T35-recette-Villa.md`, poids `scrollprize/timesformer_GP_scroll1` SHA-256 `490a98f9…`, `torch 2.15.0+cpu`, 6954/18000 px uint8 modifiés ±2, max_abs prob 0,006047, mean_abs 0,001763, 110 s/35 tuiles. #106 ne reproduit QUE le synthétique (poids déterministes `pooled_logits`) ; la mesure vrais poids M3 est archivée par #103. Effet de précision **potentiellement dominant** sur l'effet Hann. Analyser **séparément** : float32 = référence ; bf16 = variante ; quantifier l'impact métrique bf16 vs float32 (même support). Ne pas confondre effet Hann et effet précision. Fixer float32 pour la comparaison A/B principale ; bf16 en sensibilité documentée.
+**38,6 % des pixels modifiés** sur synthétique avec vrais poids M3 (≫ estimation 6–7 % initiale). Effet de précision **potentiellement dominant** sur l'effet Hann. Analyser **séparément** : float32 = référence ; bf16 = variante ; quantifier l'impact métrique bf16 vs float32 (même support). Ne pas confondre effet Hann et effet précision. Fixer float32 pour la comparaison A/B principale ; bf16 en sensibilité documentée.
+
+### Preuve archivée (P1 Codex : matérialité bf16 vrais poids M3)
+
+Mesure archivée dans `results/T35-villa-recipe-parity-m3.json` (copie de #103, tête `b91e85a`) :
+- **Commande** : `PYTHONPATH=src /tmp/f1_venv/bin/python experiments/T35-benchmark-F1/villa_recipe_parity.py --villa /tmp/villa_a546cf2 --weights /tmp/f1_cache/timesformer_GP_scroll1.safetensors --write`
+- **Révision Villa** : `a546cf25691a1349053e6cca87c2fa86c13c1dac` ; **poids M3** SHA `490a98f9…` (MIT) ; **torch** 2.15.0+cpu ; **harness** SHA `3b93cf39…`.
+- **Entrées** : volume synthétique seed 20261217, SHA `55bb899a…`, forme 26×120×150 ; grille rows [0,16,32,48,56], cols [0,16,32,48,64,80,86] ; count_floor 1e-6. Aucune donnée de rouleau/étiquette/réservée.
+- **Résultat bf16 (autocast CPU, vrais poids M3)** : uint8 **6954/18000 = 38,6 %** modifiés, max ±2, mean 0,401 ; prob_interior max_abs **0,006047**, mean 0,001763. Parité pool_model float32 : 0/18000 uint8.
+- **Limite** : torch.compile/GPU fp16 non mesurés (#103 §7) ; le bf16 interne réel doit être re-mesuré sur carte M3 réelle (Antigravity) avant tout confirmatoire.
 
 ## 5. Garde-fous
 - Aucun test réservé consommé ; GO daté distinct requis pour tout confirmatoire (verrou #97/#102).

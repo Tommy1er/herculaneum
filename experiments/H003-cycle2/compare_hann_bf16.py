@@ -4,7 +4,7 @@ Utilise villa_recipe (Villa epingle). Hann: villa_reduce (plancher 1e-6) vs divi
 bf16: arrondi sortie (sous-estime bf16 interne M3). Metriques F0.5 par seuil. Aucun test reserve."""
 import sys; sys.path.insert(0,"src")
 import numpy as np
-from herculaneum import villa_recipe as vr  # package (src sur sys.path), cf harness T35
+from herculaneum import villa_recipe as vr  # P2 Codex: package import, pas top-level
 vol=vr.synthetic_volume(depth=26,height=128,width=128).transpose(1,2,0)
 lf=lambda im: vr.pooled_logits(im,out=4)
 pred,count=vr.villa_accumulate(vol,lf)
