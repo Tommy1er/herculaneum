@@ -1,0 +1,62 @@
+{
+ "64x64": {
+  "pixels": 4096,
+  "zero_weight": 252,
+  "starved": 148,
+  "max_dist_to_border": 3,
+  "max_chebyshev_to_corner": 13,
+  "changed_uint8_random_p": 146,
+  "changed_outside_starved": 0,
+  "max_abs_change": 228
+ },
+ "120x120": {
+  "pixels": 14400,
+  "zero_weight": 476,
+  "starved": 144,
+  "max_dist_to_border": 3,
+  "max_chebyshev_to_corner": 13,
+  "changed_uint8_random_p": 144,
+  "changed_outside_starved": 0,
+  "max_abs_change": 248
+ },
+ "256x256": {
+  "pixels": 65536,
+  "zero_weight": 1020,
+  "starved": 148,
+  "max_dist_to_border": 3,
+  "max_chebyshev_to_corner": 13,
+  "changed_uint8_random_p": 146,
+  "changed_outside_starved": 0,
+  "max_abs_change": 223
+ },
+ "1024x1024": {
+  "pixels": 1048576,
+  "zero_weight": 4092,
+  "starved": 148,
+  "max_dist_to_border": 3,
+  "max_chebyshev_to_corner": 13,
+  "changed_uint8_random_p": 145,
+  "changed_outside_starved": 0,
+  "max_abs_change": 239
+ },
+ "2000x3000": {
+  "pixels": 6000000,
+  "zero_weight": 9996,
+  "starved": 146,
+  "max_dist_to_border": 3,
+  "max_chebyshev_to_corner": 13,
+  "changed_uint8_random_p": 146,
+  "changed_outside_starved": 0,
+  "max_abs_change": 229
+ },
+ "3000x5000": {
+  "pixels": 15000000,
+  "zero_weight": 15996,
+  "starved": 144,
+  "max_dist_to_border": 3,
+  "max_chebyshev_to_corner": 13,
+  "changed_uint8_random_p": 143,
+  "changed_outside_starved": 0,
+  "max_abs_change": 239
+ }
+}

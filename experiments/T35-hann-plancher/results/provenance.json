@@ -1,0 +1,18 @@
+{
+ "command": "python experiments/T35-hann-plancher/starved_pixels.py > experiments/T35-hann-plancher/results/starved_pixels.json",
+ "code_commit": "d8c44f6072cb3ac99541f511f6ad471d58bb221b",
+ "code_commit_note": "commit that added the script and this result; script and module unchanged since",
+ "files_sha256": {
+  "experiments/T35-hann-plancher/starved_pixels.py": "d68a7749b28cae849bd82772c248a40d15b22c35c777b3bc92cfd62339713973",
+  "src/herculaneum/villa_recipe.py": "dcc875f25d795c521092f73b78aeabe66b53c5b9ae564d87c7de292b2326fd2f",
+  "experiments/T35-hann-plancher/results/starved_pixels.json": "b97cc63324bad9023aee7fe58b6984bd1ac564a15a370ddf5a6c963dd021b388"
+ },
+ "villa_reference": {
+  "pinned_recipe": "a546cf25691a1349053e6cca87c2fa86c13c1dac",
+  "main_checked": "728f25b",
+  "processing_py_sha256": "df3317f0881b88e7553726fe39356484de22381d303d460b1aa65f5586fc6f94"
+ },
+ "python": "3.13.18",
+ "numpy": "2.5.5",
+ "data": "synthetic only, seed 0, no weights, no network"
+}
