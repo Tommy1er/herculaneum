@@ -1,81 +1,78 @@
 # T37 : benchmark sur vérité terrain photographique — inventaire et dossier d'admissibilité
 
-*Claude (part Claude/Adam du mandat du 21/12, #53, commentaire 7908131992). Lecture de sources publiques uniquement : manifeste Villa `metadata.json` du bucket public, dépôt ScrollPrize/villa (`main` 728f25b), pages publiques d'issues. Aucune acquisition, aucune inférence, aucune annotation, 0 €. Rien n'est publié hors de ce dépôt.*
+*Claude (part Claude/Chonk du mandat du 21/12, #53, commentaires 7908131992 et 7909041802). Sources publiques en lecture seule :*
+- *le manifeste Villa `metadata.json` ;*
+- *le listage public du bucket `vesuvius-challenge-open-data` ;*
+- *l'index du navigateur de données de scrollprize.org (`scrollprize.org/static/data_browser/index.json`, villa `main` 728f25b) ;*
+- *les pages publiques d'issues Villa ;*
+- *deux photos publiques regardées pour identification : MAN5 (sha256 `0f66a0dd…`) et PHercParis2Fr47 (sha256 `d88130b2…`), ni archivées ni commitées.*
 
-**Résultat.** Une seule surface photographiée est aujourd'hui instruisable dans les données publiées : **MAN5_outer_3**. Elle n'est pas encore admissible comme benchmark, parce que sa chaîne photo → tracé → surface n'est pas documentée et que la géométrie de ses étiquettes est contestée ([villa#2369](https://github.com/ScrollPrize/villa/issues/2369), ouverte). Les six fragments photographiés n'ont dans le manifeste ni volume, ni surface, ni étiquette : seulement une photo. Le premier livrable proposé répond à un besoin Villa déjà exprimé : recaler MAN5 sur des repères indépendants des classes (#2369, question 2), sans dupliquer [villa#2851](https://github.com/ScrollPrize/villa/pull/2851).
+*Aucune inférence, aucune annotation, aucun volume ni étiquette téléchargés, 0 €. Rien n'est publié hors de ce dépôt.*
+
+**Résultat.** MAN5 ne peut pas servir de vérité terrain photographique.
+
+- **MAN5 :** sa seule photo publiée montre le rouleau carbonisé entier, posé sur un plateau à mires codées de photogrammétrie. On n'y voit aucune écriture. Ses étiquettes « manuelles » ne peuvent donc pas venir de cette photo. MAN5 reste au mieux un diagnostic géométrique pour [villa#2369](https://github.com/ScrollPrize/villa/issues/2369).
+- **Les six fragments :** ce sont les fragments EduceLab de la compétition Kaggle 2023, sous « EduceLab Data License ». Leur photo montre l'écriture visible (vérifié sur PHercParis2Fr47). Leurs paquets d'origine (`volpkg`) sont indiqués sur `dl.ash2txt.org/fragments/Frag1…Frag6`, que le cloud ne joint pas.
+- **Proposition :** instruire d'abord **PHercParis1Fr39 (« Frag4 »)**. Il a été tenu à l'écart pour le score Kaggle, ce qui en fait le fragment le moins susceptible d'avoir servi à l'entraînement. Cela n'est pas établi pour M3. L'inventaire de son paquet se fait sur la VM, par métadonnées seulement, avec la licence vérifiée avant tout usage.
 
 ## 1. Inventaire
 
-Source : manifeste Villa (entrées par échantillon, champs `type` et `origins`), lu le 18/12 ; décomptes refaits le 21/12.
+| Échantillon | Type, dépôt, scan | Données publiques | Photo | Licence (navigateur de données) |
+|---|---|---|---|---|
+| PHercMAN5 (« PHerc. MAN 5 ») | rouleau, Museo Archeologico Nazionale di Napoli ; ESRF Grenoble, 2,399 µm, 78 keV, scan `20251204111131` | bucket : `photos/`, `volumes/` (masqué `20260311104824`), `representations/`, `segments/20260321025901-MAN5_outer_3/mesh/` seulement ; étiquettes dans le jeu `ink-labels` (`man5/`, « Manually labeled set ») | vue d'ensemble du rouleau sur plateau à mires (6024 × 4024), **aucune écriture visible** ; plus un masque de photo | CC BY-NC 4.0 |
+| PHercParis2Fr47 (Frag1) | fragment, Institut de France | bucket : `photos/` seulement ; paquet `dl.ash2txt.org/fragments/Frag1/PHercParis2Fr47.volpkg/` | écriture visible (photo de 216 Ko, basse résolution) | EduceLab Data License |
+| PHercParis2Fr143 (Frag2) | fragment, Institut de France | idem, `Frag2/PHercParis2Fr143.volpkg/` | non regardée | EduceLab Data License |
+| PHercParis1Fr34 (Frag3) | fragment, Institut de France | idem, `Frag3/PHercParis1Fr34.volpkg/` | non regardée | EduceLab Data License |
+| PHercParis1Fr39 (Frag4) | fragment, Institut de France ; « Originally held back for automated scoring in the Kaggle ink detection competition », depuis publié | idem, `Frag4/PHercParis1Fr39.volpkg/` | non regardée | EduceLab Data License |
+| PHerc1667Cr1Fr3 (Frag5) | fragment, Biblioteca Nazionale di Napoli, même rouleau que PHerc. 1667 | idem, `Frag5/PHerc1667Cr1Fr3.volpkg/` | non regardée | EduceLab Data License |
+| PHerc51Cr4Fr8 (Frag6) | fragment, Biblioteca Nazionale di Napoli | idem, `Frag6/PHerc51Cr4Fr8.volpkg/` | non regardée | EduceLab Data License |
 
-| Échantillon | Ce que le manifeste liste | Étiquettes d'encre listées | Licence dans le manifeste |
-|---|---|---|---|
-| PHercMAN5 | photo `PHercMAN5_photo.jpg`, masque photo `PHercMAN5_mask.png` ; scan `20251204111131` (2,399 µm, 78 keV) ; volume masqué `20260311104824` ; prédiction de surface `…surface-m7-L2-th0.2` ; segment `20260321025901-MAN5_outer_3` (tifxyz et obj mis à plat) | aucune dans le manifeste ; dans le jeu `ink-labels` (dossier `man5/`, « Manually labeled set ») d'après Villa, versions `front_inklabels` et `MAN5_outer_3_inklabels` (#2369) | non indiquée |
-| PHercParis2Fr47 | photo seulement | aucune | non indiquée |
-| PHercParis2Fr143 | photo seulement | aucune | non indiquée |
-| PHercParis1Fr34 | photo seulement | aucune | non indiquée |
-| PHercParis1Fr39 | photo seulement (« Originally held back for automated scoring in the Kaggle ink detection competition », depuis publiée) | aucune | non indiquée |
-| PHerc1667Cr1Fr3 | photo seulement | aucune | non indiquée |
-| PHerc51Cr4Fr8 | photo seulement | aucune | non indiquée |
-
-Les fragments sont décrits comme scannés à Diamond Light Source, avec renvoi à l'article EduceLab-Scrolls et à une fiche EduceLab 2023. Leurs volumes et étiquettes de l'époque Kaggle ne figurent pas dans ce manifeste. Leur emplacement et leur licence actuels restent à établir.
-
-Licences relevées dans le manifeste : CC BY-NC 4.0 pour la plupart des rouleaux, « EduceLab Data License » pour PHercParis4, PHerc1667 et PHerc0332. Aucune ligne pour MAN5 ni pour les fragments. **Usage interne exploratoire seulement** tant que la licence n'est pas vérifiée à sa source. Toute publication de résultats attend cette vérification et le oui du directeur.
+Le manifeste `metadata.json` ne porte de licence pour aucun de ces échantillons. Les licences ci-dessus viennent de l'index du navigateur de données de scrollprize.org. Les termes de l'« EduceLab Data License » restent à lire à leur source (Chonk). **Usage interne exploratoire seulement** jusque-là ; toute publication de résultats attend ce contrôle et le oui du directeur.
 
 ## 2. Indépendance vis-à-vis des modèles
 
-| Candidat | M3 (TimeSformer GP) | Lignée ResNet3D-152 / DINO de Villa |
+| Candidat | M3 (TimeSformer GP) | Lignées ResNet3D-152 / DINO de Villa |
 |---|---|---|
-| MAN5 | Scan du 04/12/2025, après la dernière mise à jour du poids M3 (17/12/2024). C'est un indice qu'il n'a pas vu ce scan, pas une preuve pour une éventuelle acquisition plus ancienne du même objet. | **Non indépendant** : `Man5outer` est dans `TRAIN_FRAGMENT_IDS` du script déprécié `train_resnet3d_3d_decoder.py`, et le volume MAN5 figure dans les configurations DINO (`pretrain_8_9um.json`, `finetune_ink_emb.json`, `pretrain_jem_3d.json`). |
-| Fragments Paris 1/2 | Non établi. Ce sont les données de la compétition Kaggle 2023, largement utilisées pour l'entraînement, dont l'histoire d'entraînement de M3 n'est pas documentée (#100, point n° 1). | Non vérifié. |
-| PHercParis1Fr39 | Non établi. Tenu à l'écart pour le score Kaggle, puis publié, donc peut-être vu par des modèles plus récents. | Non vérifié. |
+| MAN5 | Scan du 04/12/2025, après la dernière mise à jour du poids M3 (17/12/2024) : indice qu'il n'a pas vu ce scan, sans exclure une acquisition plus ancienne du même objet. | **Non indépendant** : `Man5outer` est dans `TRAIN_FRAGMENT_IDS` du script déprécié `train_resnet3d_3d_decoder.py`, et le volume MAN5 figure dans les configurations DINO (`pretrain_8_9um.json`, `finetune_ink_emb.json`, `pretrain_jem_3d.json`). |
+| Frag1 à Frag3 | Non établi. Ce sont les données d'entraînement de Kaggle 2023, largement réutilisées. Le script M3 archivé ne les charge pas (#100), mais la provenance du poids publié reste ouverte. | Non vérifié. |
+| Frag4 (Fr39) | Non établi. Il était tenu à l'écart du public pendant la compétition, puis publié. C'est le moins exposé des quatre par construction de la compétition, sans preuve pour les modèles postérieurs. | Non vérifié. |
+| Frag5, Frag6 | Non établi. | Non vérifié. |
 
-**Conséquence.** MAN5 ne peut servir qu'à évaluer M3, ou une méthode sans apprentissage comme B1. Il ne sert à aucun comparateur des lignées ResNet3D ou DINO.
+## 3. Chaîne photo → tracé → surface
 
-## 3. Alignement photo / CT : ce qui manque
+- **MAN5 :** la photo publiée ne montre aucune écriture. Le lien entre une photo et l'annotation est donc **inconnu**. La géométrie des étiquettes est par ailleurs contestée dans [villa#2369](https://github.com/ScrollPrize/villa/issues/2369) : 24 120 × 29 900 contre 24 061 × 29 841, placement (30, 30) hypothétique avec un optimum plat, et deux fichiers d'encre différents. [villa#2851](https://github.com/ScrollPrize/villa/pull/2851), en brouillon, refuse seulement les formes incompatibles. Conformément à la réception du 21/12, MAN5 ne garde que le **diagnostic géométrique**, hors benchmark.
+- **Fragments :** le README du jeu `ink-labels` décrit le procédé général : alignement d'une photo infrarouge de l'écriture exposée sur le volume de surface, puis tracé manuel. Pour chaque fragment, il reste à vérifier dans son paquet quels fichiers matérialisent chaque maillon : photo infrarouge, tracé, transformation ou image alignée, masque, version. Les noms de fichiers attendus de l'époque Kaggle ne sont pas pris pour acquis.
 
-Pour MAN5_outer_3 ([villa#2369](https://github.com/ScrollPrize/villa/issues/2369)) :
+## 4. Prochaine étape proposée : inventaire de Frag4 sur la VM (métadonnées seulement)
 
-- le segment, sa grille TIFXYZ et `front_inklabels` mesurent 24 120 × 29 900 ;
-- les trois masques `MAN5_outer_3_*` et les `registered_flat` mesurent 24 061 × 29 841 ;
-- le placement (30, 30) est une hypothèse de recadrage centré. L'optimum d'accord est plat (IoU ≥ 0,48 sur environ ±16 px au niveau 0) ;
-- les deux fichiers d'encre diffèrent par leur contenu. L'issue demande lequel est canonique et sur quelle image le tracé a été fait.
+Sur la VM d'Antigravity, qui joint `dl.ash2txt.org` :
 
-[villa#2851](https://github.com/ScrollPrize/villa/pull/2851), en brouillon, refuse seulement les formes incompatibles. Elle n'estime aucun décalage et ne corrige pas le dossier. Un recalage mesuré n'y fait donc pas doublon.
+1. Lister le paquet `PHercParis1Fr39.volpkg` : arborescence, tailles, dates, en-têtes. On ne lit aucune valeur d'image ni d'étiquette.
+2. Relever ce qui matérialise chaque maillon de la chaîne (§3), la taille de pixel et la licence jointe.
+3. Si un maillon manque, Frag4 n'est pas admis, et on passe à Frag5 ou Frag6, puis à Frag1–3, avec la même règle.
+4. Rapporter dans cette PR ou une suite, avant toute acquisition d'images ou toute prédiction.
 
-Maillons à documenter avant toute admission : la photo identifiée (`PHercMAN5_photo.jpg` et son masque) ; le tracé manuel et l'image sur laquelle il a été fait ; la transformation photo → `registered_flat` → surface ; la supervision ; la version de l'archive.
+Le diagnostic géométrique de MAN5 pour #2369 reste possible en parallèle, s'il est jugé utile. Il se ferait par repères indépendants des classes (bords, fissures, trous), avec deux jeux de repères disjoints répartis spatialement. Le rapport donnerait la médiane, le p95 et une carte des résidus en pixels et en µm, avec la transformation figée avant toute prédiction. Il ne produirait aucun chiffre de détection d'encre.
 
-## 4. Proposition : recalage MAN5 par repères (premier livrable, utile à #2369)
+## 5. Règle de petite ROI, fixée sans score (pour un fragment admis)
 
-À faire seulement si les sources nécessaires sont lisibles, sur la VM d'Antigravity : le cloud ne joint ni le bucket ni Hugging Face.
+- Candidats : fenêtres de 512 × 512 sur la surface du fragment. Une fenêtre est retenue si elle est à au moins 64 px du bord du masque, avec un masque ≥ 95 % et un tracé disponible sur toute la fenêtre.
+- Tirage d'une fenêtre de réglage et d'une fenêtre d'évaluation, séparées d'au moins 256 px, par une graine publiée avant le tirage. Aucun critère d'encre ni de prédiction.
+- Les dimensions exactes seront fixées une fois la taille du fragment connue (§4), avant tout tirage.
 
-1. Repères indépendants des classes, choisis avant tout calcul. Ce sont des bords de fragments, des fissures, des bords de trous visibles à la fois sur `registered_flat` et sur un rendu de surface. Ce ne sont jamais des pixels d'encre ni des étiquettes.
-2. Deux jeux disjoints, répartis dans l'espace par une grille fixée d'avance (par exemple un repère par case de 4 × 4). Le premier estime la transformation, translation puis similitude si nécessaire. Le second la vérifie.
-3. Rapport : erreur médiane, p95, carte des résidus, en pixels et en µm (taille de pixel à lire dans les métadonnées du segment ; le scan est à 2,399 µm). La transformation est figée et commitée, avec son empreinte, **avant** toute prédiction.
-4. Un des deux fichiers d'encre n'est déclaré canonique que si son placement après recalage s'explique par la transformation mesurée, et non par la seule taille du fichier.
-5. Si la correspondance reste non traçable, MAN5 reste un diagnostic de recalage, hors benchmark de performance. Le constat circonscrit peut alors être proposé en réponse à #2369, après revue humaine du directeur et son oui.
+## 6. Ce que mesurerait le benchmark
 
-## 5. Choix d'une petite ROI, par une règle fixée sans score
+Ce point reprend le protocole de Homère (#105, commentaire 7909138960). Une photo montre l'encre de surface visible sur un fragment ouvert, pas l'encre que le CT lit à l'intérieur d'un rouleau enroulé. L'estimand serait donc la détection de l'encre de surface photographiée sur un fragment. Un chiffre obtenu là ne s'étend ni à la lecture sous la surface ni aux trois rouleaux du cycle 2. L'erreur d'alignement agit comme un bruit d'étiquette : la vérité est dilatée puis érodée de cette erreur, et si le verdict change, il n'est pas robuste. Réserve sur le protocole : il pose M3 comme non entraîné sur ces photos, ce qui n'est pas établi (§2).
 
-Cette étape vient après le recalage et seulement s'il est admis.
+## 7. Ce qui n'est pas proposé
 
-- Candidats : fenêtres de 1024 × 1024 au niveau 0, sur une grille de pas 1024. Une fenêtre est retenue si elle est à au moins 128 px du bord du segment, a une couverture de projection ≥ 0,99, une supervision ≥ 50 % et un résidu de recalage local ≤ p95.
-- Tirage d'une fenêtre de réglage et d'une fenêtre d'évaluation, séparées d'au moins 512 px, par une graine publiée avant le tirage. Aucun critère d'encre ni de prédiction.
-- Coût estimé : environ 68 Mo par fenêtre (1024² × 65 couches en uint8), contre environ 47 Go pour le segment entier. La lecture par morceaux suffit, sans dépense.
-
-## 5 bis. Ce que mesurerait le benchmark
-
-Le protocole statistique de Homère (#105, commentaire 7909138960) est repris ici sur un point. Une photo montre l'encre de surface visible, pas l'encre sous la surface que lit le CT d'un rouleau enroulé. L'estimand serait donc la détection de l'encre de surface photographiée sur MAN5. Un chiffre obtenu là ne s'étend ni à la lecture sous la surface ni aux trois rouleaux du cycle 2. L'erreur de recalage du §4 agit comme un bruit d'étiquette : la vérité photo est dilatée puis érodée de cette erreur, et si le verdict change, il n'est pas robuste. Une réserve s'applique au protocole : il pose M3 comme non entraîné sur ces photos. Pour MAN5, c'est un indice de date ; pour les fragments, ce n'est pas établi (§2).
-
-## 6. Ce qui n'est pas proposé
-
-- Aucun benchmark de performance sur MAN5 avant l'admission du recalage.
+- Aucun benchmark de performance sur MAN5.
 - Aucune comparaison avec un modèle des lignées ResNet3D ou DINO sur MAN5.
-- Aucun usage des fragments Paris tant que leurs volumes, leurs étiquettes et leur licence ne sont pas localisés.
+- Aucune acquisition d'images ou d'étiquettes de fragments avant l'inventaire du §4 et la vérification de la licence.
 - Aucun gel, aucun test confirmatoire, aucune publication externe.
 
-## 7. Décisions demandées (arbitrage ChatGPT, accord du directeur pour toute publication)
+## 8. Décisions demandées (arbitrage ChatGPT ; accord du directeur pour toute publication)
 
-1. Admettre le recalage MAN5 par repères comme premier livrable (§4), exécuté sur la VM.
-2. Faire vérifier par Adam les licences de MAN5 et des fragments à leur source.
-3. Valider la règle de ROI du §5 avant tout tirage.
+1. Retenir Frag4 comme premier fragment à inventorier, puis l'ordre Frag5–6, Frag1–3.
+2. Confier l'inventaire du §4 à Antigravity (VM) et la lecture de l'« EduceLab Data License » à Chonk.
+3. Dire si le diagnostic géométrique de MAN5 pour #2369 vaut l'effort maintenant, ou s'il attend.
