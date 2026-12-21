@@ -30,7 +30,7 @@ Mesures avant (Villa) vs après (correctif) :
 
 ## 4. bf16 séparé (effet majeur)
 
-**38,6 % des pixels modifiés** sur synthétique avec vrais poids M3 (≫ estimation 6–7 % initiale). Effet de précision **potentiellement dominant** sur l'effet Hann. Analyser **séparément** : float32 = référence ; bf16 = variante ; quantifier l'impact métrique bf16 vs float32 (même support). Ne pas confondre effet Hann et effet précision. Fixer float32 pour la comparaison A/B principale ; bf16 en sensibilité documentée.
+**38,6 % des pixels modifiés** sur synthétique avec vrais poids M3 (≫ estimation 6–7 % initiale). **Chiffre CITÉ de #103 (mesure Antigravity, non reproduite dans #106)** : `experiments/T35-benchmark-F1/results/T35-villa-recipe-parity-m3.json` (PR #103, tête b91e85a6), commande §6 de `docs/T35-recette-Villa.md`, poids `scrollprize/timesformer_GP_scroll1` SHA-256 `490a98f9…`, `torch 2.15.0+cpu`, 6954/18000 px uint8 modifiés ±2, max_abs prob 0,006047, mean_abs 0,001763, 110 s/35 tuiles. #106 ne reproduit QUE le synthétique (poids déterministes `pooled_logits`) ; la mesure vrais poids M3 est archivée par #103. Effet de précision **potentiellement dominant** sur l'effet Hann. Analyser **séparément** : float32 = référence ; bf16 = variante ; quantifier l'impact métrique bf16 vs float32 (même support). Ne pas confondre effet Hann et effet précision. Fixer float32 pour la comparaison A/B principale ; bf16 en sensibilité documentée.
 
 ## 5. Garde-fous
 - Aucun test réservé consommé ; GO daté distinct requis pour tout confirmatoire (verrou #97/#102).
