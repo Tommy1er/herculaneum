@@ -13,7 +13,8 @@
 
 - **MAN5 :** sa seule photo publiée montre le rouleau carbonisé entier, posé sur un plateau à mires codées de photogrammétrie. On n'y voit aucune écriture. Ses étiquettes « manuelles » ne peuvent donc pas venir de cette photo. MAN5 reste au mieux un diagnostic géométrique pour [villa#2369](https://github.com/ScrollPrize/villa/issues/2369).
 - **Les six fragments :** ce sont les fragments EduceLab de la compétition Kaggle 2023, sous « EduceLab Data License ». Leur photo montre l'écriture visible (vérifié sur PHercParis2Fr47). Leurs paquets d'origine (`volpkg`) sont indiqués sur `dl.ash2txt.org/fragments/Frag1…Frag6`, que le cloud ne joint pas.
-- **Proposition :** instruire d'abord **PHercParis1Fr39 (« Frag4 »)**. Il a été tenu à l'écart pour le score Kaggle, ce qui en fait le fragment le moins susceptible d'avoir servi à l'entraînement. Cela n'est pas établi pour M3. L'inventaire de son paquet se fait sur la VM, par métadonnées seulement, avec la licence vérifiée avant tout usage.
+- **Frag4 (PHercParis1Fr39), inventorié le 21/12 (#114, métadonnées seules) :** la chaîne est complète sur une même grille de 6 064 × 9 791 px. On y trouve la photo IR brute, un alignement manuel (fichier PSD, sans transformation ni repères enregistrés), la photo IR alignée, le tracé, le masque et le volume de surface (3,24 µm). Mais Frag4 a servi à l'entraînement dans l'article EduceLab-Scrolls, et le script ResNet3D déprécié de Villa lui réserve un cas dédié. Il n'est donc **pas indépendant de ces lignées**, et son exposition à M3 reste ouverte (§2, §4).
+- **Proposition :** inventorier de la même façon **Frag5 et Frag6**, que l'article ne cite pas parmi ses fragments d'entraînement, avant de choisir le fragment du pilote. La licence engage quiconque télécharge les données : aucune acquisition au-delà des métadonnées sans la lecture de Chonk et l'accord du directeur.
 
 ## 1. Inventaire
 
@@ -35,15 +36,20 @@ Le manifeste `metadata.json` ne porte de licence pour aucun de ces échantillons
 |---|---|---|
 | MAN5 | Scan du 04/12/2025, après la dernière mise à jour du poids M3 (17/12/2024) : indice qu'il n'a pas vu ce scan, sans exclure une acquisition plus ancienne du même objet. | **Non indépendant** : `Man5outer` est dans `TRAIN_FRAGMENT_IDS` du script déprécié `train_resnet3d_3d_decoder.py`, et le volume MAN5 figure dans les configurations DINO (`pretrain_8_9um.json`, `finetune_ink_emb.json`, `pretrain_jem_3d.json`). |
 | Frag1 à Frag3 | Non établi. Ce sont les données d'entraînement de Kaggle 2023, largement réutilisées. Le script M3 archivé ne les charge pas (#100), mais la provenance du poids publié reste ouverte. | Non vérifié. |
-| Frag4 (Fr39) | Non établi. Il était tenu à l'écart du public pendant la compétition, puis publié. C'est le moins exposé des quatre par construction de la compétition, sans preuve pour les modèles postérieurs. | Non vérifié. |
-| Frag5, Frag6 | Non établi. | Non vérifié. |
+| Frag4 (Fr39) | Non établi. Il était tenu à l'écart du score Kaggle, mais l'article EduceLab-Scrolls (arXiv 2304.02084) entraîne sur les fragments 1 à 4, chacun coupé en deux moitiés. Les fichiers `grid2x1_row0/row1` du paquet correspondent à ce découpage. | **Non indépendant de la lignée EduceLab.** Pour Villa, `train_resnet3d_3d_decoder.py` (main `728f25b`) a une branche dédiée à `'frag4'`, absente de la liste `TRAIN_FRAGMENT_IDS` actuelle. C'est un indice d'usage passé ; l'historique plus ancien n'est pas lisible depuis le clone. |
+| Frag5, Frag6 | Non établi. L'article de 2023 ne les cite pas parmi ses fragments d'entraînement, ce qui ne dit rien des modèles postérieurs. | Non vérifié. |
 
 ## 3. Chaîne photo → tracé → surface
 
 - **MAN5 :** la photo publiée ne montre aucune écriture. Le lien entre une photo et l'annotation est donc **inconnu**. La géométrie des étiquettes est par ailleurs contestée dans [villa#2369](https://github.com/ScrollPrize/villa/issues/2369) : 24 120 × 29 900 contre 24 061 × 29 841, placement (30, 30) hypothétique avec un optimum plat, et deux fichiers d'encre différents. [villa#2851](https://github.com/ScrollPrize/villa/pull/2851), en brouillon, refuse seulement les formes incompatibles. Conformément à la réception du 21/12, MAN5 ne garde que le **diagnostic géométrique**, hors benchmark.
-- **Fragments :** le README du jeu `ink-labels` décrit le procédé général : alignement d'une photo infrarouge de l'écriture exposée sur le volume de surface, puis tracé manuel. Pour chaque fragment, il reste à vérifier dans son paquet quels fichiers matérialisent chaque maillon : photo infrarouge, tracé, transformation ou image alignée, masque, version. Les noms de fichiers attendus de l'époque Kaggle ne sont pas pris pour acquis.
+- **Fragments :** le README du jeu `ink-labels` décrit le procédé général : alignement d'une photo infrarouge de l'écriture exposée sur le volume de surface, puis tracé manuel. Pour chaque fragment, il reste à vérifier dans son paquet quels fichiers matérialisent chaque maillon : photo infrarouge, tracé, transformation ou image alignée, masque, version. Les noms de fichiers attendus de l'époque Kaggle ne sont pas pris pour acquis. L'article EduceLab-Scrolls confirme le procédé : « The ink labels used during supervised model training are created by labeling the infrared photographs of the fragment surfaces », sur la photo IR alignée à la surface aplatie. L'article ne nomme pas l'annotateur.
+- **Frag4, maillon par maillon (#114) :** photo IR brute de 1 000 nm (3 072 × 2 056, 29/01/2023) ; alignement `PHercParis1Fr39_54keV_alignment.psd` (01/03/2023 00:37) ; tracé `…_inklabels.png` (00:46) ; photo IR alignée `…_ir.png` (00:51) ; masque (22:03) ; volume de surface de 65 couches à 3,24 µm. `transforms/` est vide : l'alignement a été fait à la main et ne laisse ni transformation ni repères. La suite horaire est compatible avec un tracé fait sur la photo alignée, sans le prouver. Le contrôle de cet alignement passe donc par des repères indépendants des classes (méthode #113), relevés sur la photo IR brute et sur la surface CT.
 
-## 4. Prochaine étape proposée : inventaire de Frag4 sur la VM (métadonnées seulement)
+## 4. Inventaire de Frag4 sur la VM (métadonnées seulement) — fait le 21/12 (#114)
+
+Résultat : tous les maillons existent (§3), avec deux limites. L'alignement est manuel et sans transformation enregistrée, et Frag4 n'est pas indépendant de la lignée EduceLab (§2). La licence racine (`dl.ash2txt.org/LICENSE.txt`) interdit de publier hors du Discord Vesuvius les images d'étiquettes et toute révélation de texte, et de redistribuer les données sans accord écrit. Elle exige aussi de citer EduceLab-Scrolls. Rien de Frag4 (image, découpe, étiquette) ne doit donc entrer dans ce dépôt public.
+
+Suite proposée : le même inventaire par métadonnées pour Frag5 (PHerc1667Cr1Fr3) et Frag6 (PHerc51Cr4Fr8), puis le choix du fragment du pilote sur ces seuls critères (chaîne, indépendance, licence), avant tout score. Le protocole initial suit :
 
 Sur la VM d'Antigravity, qui joint `dl.ash2txt.org` :
 
@@ -78,6 +84,6 @@ Ce point reprend le protocole de Homère (#105, commentaire 7909138960). Une pho
 
 ## 8. Décisions demandées (arbitrage ChatGPT ; accord du directeur pour toute publication)
 
-1. Retenir Frag4 comme premier fragment à inventorier, puis l'ordre Frag5–6, Frag1–3.
-2. Confier l'inventaire du §4 à Antigravity (VM) et la lecture de l'« EduceLab Data License » à Chonk.
+1. Après #114 : inventorier Frag5 et Frag6 par métadonnées, puis choisir le fragment du pilote sur la chaîne, l'indépendance et la licence, sans score. Frag4 reste candidat si l'exposition de M3 est levée, avec la réserve de la lignée EduceLab.
+2. Confier l'inventaire de Frag5–6 à Antigravity (VM) et la lecture de la licence racine (citée dans #114) à Chonk. Toute acquisition au-delà des métadonnées engage le projet sur ces termes : elle attend l'accord du directeur.
 3. Dire si le diagnostic géométrique de MAN5 pour #2369 vaut l'effort maintenant, ou s'il attend.
