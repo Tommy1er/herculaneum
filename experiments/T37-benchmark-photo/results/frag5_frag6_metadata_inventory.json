@@ -1,0 +1,1712 @@
+{
+  "schema_version": "t37-frag5-frag6-metadata-inventory-v1",
+  "timestamp_utc": "2026-12-21T14:11:34.416711+00:00",
+  "scope": "metadata_only_zero_pixel_bytes_fetched",
+  "image_pixel_bytes_fetched": 0,
+  "ink_labels_read": false,
+  "git_commit": "c063ffceccb3e2648f2dae41ed18f93fb433ac63",
+  "git_dirty": false,
+  "script_path": "/home/antigravity/Tommy1er/herculaneum/experiments/T37-benchmark-photo/inventory_frag5_frag6_metadata.py",
+  "script_sha256": "ff5dd11b3122ccbc3b582cd08932236724f22cecc0d7f9f57676ee37903b7df7",
+  "command": "experiments/T37-benchmark-photo/inventory_frag5_frag6_metadata.py --out-json experiments/T37-benchmark-photo/results/frag5_frag6_metadata_inventory.json",
+  "root_license_url": "https://dl.ash2txt.org/LICENSE.txt",
+  "root_license_sha256": "9dc08a92194617d4ae68fb96d4fd0da99d1c7207f821f2a3750b0034eac8d154",
+  "fragments": {
+    "Frag5": {
+      "fragment_name": "Frag5 (PHerc1667Cr1Fr3)",
+      "base_url": "https://dl.ash2txt.org/fragments/Frag5/PHerc1667Cr1Fr3.volpkg/",
+      "primary_surface_processing_url": "https://dl.ash2txt.org/fragments/Frag5/PHerc1667Cr1Fr3.volpkg/working/PHerc1667Cr01Fr03_70keV_3.24um/surface_processing/",
+      "directory_listings": {
+        "root": {
+          "url": "https://dl.ash2txt.org/fragments/Frag5/PHerc1667Cr1Fr3.volpkg/",
+          "items": [
+            {
+              "href": "paths/",
+              "name": "paths/",
+              "is_dir": true,
+              "size_str": "-",
+              "date_str": "2024-Oct-25 01:05"
+            },
+            {
+              "href": "renders/",
+              "name": "renders/",
+              "is_dir": true,
+              "size_str": "-",
+              "date_str": "2023-Nov-24 20:24"
+            },
+            {
+              "href": "transforms/",
+              "name": "transforms/",
+              "is_dir": true,
+              "size_str": "-",
+              "date_str": "2023-Dec-14 15:56"
+            },
+            {
+              "href": "volumes/",
+              "name": "volumes/",
+              "is_dir": true,
+              "size_str": "-",
+              "date_str": "2023-Dec-14 15:45"
+            },
+            {
+              "href": "volumes_standardized/",
+              "name": "volumes_standardized/",
+              "is_dir": true,
+              "size_str": "-",
+              "date_str": "2025-Feb-19 10:48"
+            },
+            {
+              "href": "volumes_zarr/",
+              "name": "volumes_zarr/",
+              "is_dir": true,
+              "size_str": "-",
+              "date_str": "2025-Feb-19 12:58"
+            },
+            {
+              "href": "working/",
+              "name": "working/",
+              "is_dir": true,
+              "size_str": "-",
+              "date_str": "2023-Dec-14 15:56"
+            },
+            {
+              "href": "config.json",
+              "name": "config.json",
+              "is_dir": false,
+              "size_str": "65 B",
+              "date_str": "2024-Jun-04 17:46"
+            }
+          ]
+        },
+        "working": {
+          "url": "https://dl.ash2txt.org/fragments/Frag5/PHerc1667Cr1Fr3.volpkg/working/",
+          "items": [
+            {
+              "href": "PHerc1667Cr01Fr03_70keV_3.24um/",
+              "name": "PHerc1667Cr01Fr03_70keV_3.24um/",
+              "is_dir": true,
+              "size_str": "-",
+              "date_str": "2023-Dec-11 14:40"
+            },
+            {
+              "href": "PHerc1667Cr01Fr03_70keV_7.91um/",
+              "name": "PHerc1667Cr01Fr03_70keV_7.91um/",
+              "is_dir": true,
+              "size_str": "-",
+              "date_str": "2023-Dec-14 15:57"
+            }
+          ]
+        },
+        "working_primary": {
+          "url": "https://dl.ash2txt.org/fragments/Frag5/PHerc1667Cr1Fr3.volpkg/working/PHerc1667Cr01Fr03_70keV_3.24um/",
+          "items": [
+            {
+              "href": "merged_hdf_slabs/",
+              "name": "merged_hdf_slabs/",
+              "is_dir": true,
+              "size_str": "-",
+              "date_str": "2023-Nov-22 16:28"
+            },
+            {
+              "href": "metadata/",
+              "name": "metadata/",
+              "is_dir": true,
+              "size_str": "-",
+              "date_str": "2023-Dec-11 14:49"
+            },
+            {
+              "href": "surface_processing/",
+              "name": "surface_processing/",
+              "is_dir": true,
+              "size_str": "-",
+              "date_str": "2023-Dec-11 14:39"
+            },
+            {
+              "href": "PHerc1667Cr01Fr03_70keV_3.24um.mp4",
+              "name": "PHerc1667Cr01Fr03_70keV_3.24um.mp4",
+              "is_dir": false,
+              "size_str": "1.2 GiB",
+              "date_str": "2023-Nov-21 20:00"
+            },
+            {
+              "href": "PHerc1667Cr01Fr03_70keV_3.24um_yz_slice.png",
+              "name": "PHerc1667Cr01Fr03_70keV_3.24um_yz_slice.png",
+              "is_dir": false,
+              "size_str": "6.3 MiB",
+              "date_str": "2023-Nov-22 05:00"
+            }
+          ]
+        },
+        "surface_processing": {
+          "url": "https://dl.ash2txt.org/fragments/Frag5/PHerc1667Cr1Fr3.volpkg/working/PHerc1667Cr01Fr03_70keV_3.24um/surface_processing/",
+          "items": [
+            {
+              "href": "surface_volume/",
+              "name": "surface_volume/",
+              "is_dir": true,
+              "size_str": "-",
+              "date_str": "2023-Dec-01 22:08"
+            },
+            {
+              "href": "00_canny_raw.ply",
+              "name": "00_canny_raw.ply",
+              "is_dir": false,
+              "size_str": "1.5 GiB",
+              "date_str": "2023-Dec-01 21:59"
+            },
+            {
+              "href": "01_simplified.ply",
+              "name": "01_simplified.ply",
+              "is_dir": false,
+              "size_str": "4.3 MiB",
+              "date_str": "2023-Dec-01 21:59"
+            },
+            {
+              "href": "02_cleaned.ply",
+              "name": "02_cleaned.ply",
+              "is_dir": false,
+              "size_str": "2.4 MiB",
+              "date_str": "2023-Dec-01 21:59"
+            },
+            {
+              "href": "03_outliers_removed.ply",
+              "name": "03_outliers_removed.ply",
+              "is_dir": false,
+              "size_str": "2.3 MiB",
+              "date_str": "2023-Dec-01 21:59"
+            },
+            {
+              "href": "cellmap.tif",
+              "name": "cellmap.tif",
+              "is_dir": false,
+              "size_str": "30.9 MiB",
+              "date_str": "2023-Dec-01 21:59"
+            },
+            {
+              "href": "inklabels.png",
+              "name": "inklabels.png",
+              "is_dir": false,
+              "size_str": "32.7 KiB",
+              "date_str": "2023-Dec-01 21:59"
+            },
+            {
+              "href": "inklabels.psd",
+              "name": "inklabels.psd",
+              "is_dir": false,
+              "size_str": "46.5 MiB",
+              "date_str": "2023-Dec-01 21:59"
+            },
+            {
+              "href": "ir.png",
+              "name": "ir.png",
+              "is_dir": false,
+              "size_str": "4.5 MiB",
+              "date_str": "2023-Dec-01 21:59"
+            },
+            {
+              "href": "mask.png",
+              "name": "mask.png",
+              "is_dir": false,
+              "size_str": "79.3 KiB",
+              "date_str": "2023-Dec-01 21:59"
+            },
+            {
+              "href": "result.mtl",
+              "name": "result.mtl",
+              "is_dir": false,
+              "size_str": "92 B",
+              "date_str": "2023-Dec-01 22:03"
+            },
+            {
+              "href": "result.obj",
+              "name": "result.obj",
+              "is_dir": false,
+              "size_str": "6.3 MiB",
+              "date_str": "2023-Dec-01 22:04"
+            },
+            {
+              "href": "result.ply",
+              "name": "result.ply",
+              "is_dir": false,
+              "size_str": "3.4 MiB",
+              "date_str": "2023-Dec-01 21:59"
+            },
+            {
+              "href": "result.ppm",
+              "name": "result.ppm",
+              "is_dir": false,
+              "size_str": "1.5 GiB",
+              "date_str": "2023-Dec-01 21:59"
+            },
+            {
+              "href": "result.tif",
+              "name": "result.tif",
+              "is_dir": false,
+              "size_str": "57.6 MiB",
+              "date_str": "2023-Dec-01 21:59"
+            },
+            {
+              "href": "uvs.png",
+              "name": "uvs.png",
+              "is_dir": false,
+              "size_str": "21.5 MiB",
+              "date_str": "2023-Dec-01 21:59"
+            }
+          ]
+        },
+        "surface_volume": {
+          "url": "https://dl.ash2txt.org/fragments/Frag5/PHerc1667Cr1Fr3.volpkg/working/PHerc1667Cr01Fr03_70keV_3.24um/surface_processing/surface_volume/",
+          "n_tif_slices": 65,
+          "first_tif": {
+            "href": "00.tif",
+            "name": "00.tif",
+            "is_dir": false,
+            "size_str": "63.6 MiB",
+            "date_str": "2023-Dec-01 21:59"
+          },
+          "last_tif": {
+            "href": "64.tif",
+            "name": "64.tif",
+            "is_dir": false,
+            "size_str": "63.6 MiB",
+            "date_str": "2023-Dec-01 21:59"
+          },
+          "other_files": []
+        },
+        "transforms": {
+          "url": "https://dl.ash2txt.org/fragments/Frag5/PHerc1667Cr1Fr3.volpkg/transforms/",
+          "items": [
+            {
+              "href": ".vckeep",
+              "name": ".vckeep",
+              "is_dir": false,
+              "size_str": "0 B",
+              "date_str": "2023-Nov-24 20:24"
+            },
+            {
+              "href": "20231121133215-to-20231130111236-points.txt",
+              "name": "20231121133215-to-20231130111236-points.txt",
+              "is_dir": false,
+              "size_str": "233 B",
+              "date_str": "2023-Dec-14 15:56"
+            },
+            {
+              "href": "20231121133215-to-20231130111236.json",
+              "name": "20231121133215-to-20231130111236.json",
+              "is_dir": false,
+              "size_str": "710 B",
+              "date_str": "2023-Dec-14 15:56"
+            }
+          ]
+        },
+        "paths": {
+          "url": "https://dl.ash2txt.org/fragments/Frag5/PHerc1667Cr1Fr3.volpkg/paths/",
+          "items": [
+            {
+              "href": "20241017164948/",
+              "name": "20241017164948/",
+              "is_dir": true,
+              "size_str": "-",
+              "date_str": "2024-Oct-25 00:57"
+            },
+            {
+              "href": "20241017165012/",
+              "name": "20241017165012/",
+              "is_dir": true,
+              "size_str": "-",
+              "date_str": "2024-Oct-25 00:59"
+            },
+            {
+              "href": "20241017165105/",
+              "name": "20241017165105/",
+              "is_dir": true,
+              "size_str": "-",
+              "date_str": "2024-Oct-25 01:00"
+            },
+            {
+              "href": "20241023103934/",
+              "name": "20241023103934/",
+              "is_dir": true,
+              "size_str": "-",
+              "date_str": "2024-Oct-25 01:01"
+            },
+            {
+              "href": "20241023104051/",
+              "name": "20241023104051/",
+              "is_dir": true,
+              "size_str": "-",
+              "date_str": "2024-Oct-25 01:03"
+            },
+            {
+              "href": "20241023104311/",
+              "name": "20241023104311/",
+              "is_dir": true,
+              "size_str": "-",
+              "date_str": "2024-Oct-25 01:04"
+            },
+            {
+              "href": "20241023104551/",
+              "name": "20241023104551/",
+              "is_dir": true,
+              "size_str": "-",
+              "date_str": "2024-Oct-25 01:05"
+            },
+            {
+              "href": "20241023104629/",
+              "name": "20241023104629/",
+              "is_dir": true,
+              "size_str": "-",
+              "date_str": "2024-Oct-25 01:06"
+            },
+            {
+              "href": ".vckeep",
+              "name": ".vckeep",
+              "is_dir": false,
+              "size_str": "0 B",
+              "date_str": "2023-Nov-24 20:24"
+            }
+          ]
+        },
+        "volumes": {
+          "url": "https://dl.ash2txt.org/fragments/Frag5/PHerc1667Cr1Fr3.volpkg/volumes/",
+          "items": [
+            {
+              "href": "20231121133215/",
+              "name": "20231121133215/",
+              "is_dir": true,
+              "size_str": "-",
+              "date_str": "2024-Jun-04 17:46"
+            },
+            {
+              "href": "20231130111236/",
+              "name": "20231130111236/",
+              "is_dir": true,
+              "size_str": "-",
+              "date_str": "2024-Jun-04 17:46"
+            },
+            {
+              "href": ".vckeep",
+              "name": ".vckeep",
+              "is_dir": false,
+              "size_str": "0 B",
+              "date_str": "2023-Nov-24 20:24"
+            }
+          ]
+        },
+        "volumes_zarr": {
+          "url": "https://dl.ash2txt.org/fragments/Frag5/PHerc1667Cr1Fr3.volpkg/volumes_zarr/",
+          "items": [
+            {
+              "href": "70keV_3.24um_.zarr/",
+              "name": "70keV_3.24um_.zarr/",
+              "is_dir": true,
+              "size_str": "-",
+              "date_str": "2025-Feb-19 12:58"
+            },
+            {
+              "href": "70keV_7.91um_.zarr/",
+              "name": "70keV_7.91um_.zarr/",
+              "is_dir": true,
+              "size_str": "-",
+              "date_str": "2025-Feb-19 13:01"
+            }
+          ]
+        }
+      },
+      "metadata_files": {
+        "config_json": {
+          "url": "https://dl.ash2txt.org/fragments/Frag5/PHerc1667Cr1Fr3.volpkg/config.json",
+          "sha256": "c5af019a89405302753a0298f4d2f2f36ae2ff769ca3e7edad5adf3008fef183",
+          "http": {
+            "status": 200,
+            "content_length": "65",
+            "last_modified": "Tue, 04 Jun 2024 17:46:04 GMT",
+            "etag": "\"665f52dc-41\"",
+            "bytes_fetched": 65
+          },
+          "json": {
+            "materialthickness": 150.0,
+            "name": "PHerc1667Cr1Fr3",
+            "version": 7
+          }
+        },
+        "surface_volume_meta_json": {
+          "url": "https://dl.ash2txt.org/fragments/Frag5/PHerc1667Cr1Fr3.volpkg/working/PHerc1667Cr01Fr03_70keV_3.24um/surface_processing/surface_volume/meta.json",
+          "error": "HTTP Error 404: Not Found"
+        },
+        "volume_20231121133215_meta_json": {
+          "url": "https://dl.ash2txt.org/fragments/Frag5/PHerc1667Cr1Fr3.volpkg/volumes/20231121133215/meta.json",
+          "sha256": "e80ceeef92a29e14a8d7ea05d98a79d29a12ccd4090b7352a2b4673c8decf55f",
+          "http": {
+            "status": 200,
+            "content_length": "171",
+            "last_modified": "Tue, 04 Jun 2024 17:46:03 GMT",
+            "etag": "\"665f52db-ab\"",
+            "bytes_fetched": 171
+          },
+          "json": {
+            "height": 1400,
+            "max": 65535.0,
+            "min": 0.0,
+            "name": "PHerc1667Cr1Fr3, 70 keV, 3.24 um, merged",
+            "slices": 7010,
+            "type": "vol",
+            "uuid": "20231121133215",
+            "voxelsize": 3.24,
+            "width": 4420
+          }
+        },
+        "volume_20231130111236_meta_json": {
+          "url": "https://dl.ash2txt.org/fragments/Frag5/PHerc1667Cr1Fr3.volpkg/volumes/20231130111236/meta.json",
+          "sha256": "ae57f30270dcdfe1e0bc381c319f76b1c6a43231e54dbadc4d9045094eb78db1",
+          "http": {
+            "status": 200,
+            "content_length": "170",
+            "last_modified": "Tue, 04 Jun 2024 17:46:04 GMT",
+            "etag": "\"665f52dc-aa\"",
+            "bytes_fetched": 170
+          },
+          "json": {
+            "height": 668,
+            "max": 65535.0,
+            "min": 0.0,
+            "name": "PHerc1667Cr1Fr3, 70 keV, 7.91 um, merged",
+            "slices": 3131,
+            "type": "vol",
+            "uuid": "20231130111236",
+            "voxelsize": 7.91,
+            "width": 2046
+          }
+        },
+        "zarr_70keV_3.24um_.zarr_level0_zarray": {
+          "url": "https://dl.ash2txt.org/fragments/Frag5/PHerc1667Cr1Fr3.volpkg/volumes_zarr/70keV_3.24um_.zarr/0/.zarray",
+          "sha256": "2795b898b2055d1cb2a1ee2d7c8566921c8f9a089a9cadd47d5dae01aab87f49",
+          "http": {
+            "status": 200,
+            "content_length": "401",
+            "last_modified": "Wed, 19 Feb 2025 12:27:49 GMT",
+            "etag": "\"67b5ce45-191\"",
+            "bytes_fetched": 401
+          },
+          "json": {
+            "chunks": [
+              128,
+              128,
+              128
+            ],
+            "compressor": {
+              "blocksize": 0,
+              "clevel": 3,
+              "cname": "zstd",
+              "id": "blosc",
+              "shuffle": 0
+            },
+            "dimension_separator": "/",
+            "dtype": "<u2",
+            "fill_value": 0,
+            "filters": null,
+            "order": "C",
+            "shape": [
+              7010,
+              1400,
+              4420
+            ],
+            "zarr_format": 2
+          }
+        },
+        "zarr_70keV_7.91um_.zarr_level0_zarray": {
+          "url": "https://dl.ash2txt.org/fragments/Frag5/PHerc1667Cr1Fr3.volpkg/volumes_zarr/70keV_7.91um_.zarr/0/.zarray",
+          "sha256": "049d287c2fa55628cf9ea2b5fccbd0c813082750d7a1067059abd30402b3e124",
+          "http": {
+            "status": 200,
+            "content_length": "400",
+            "last_modified": "Wed, 19 Feb 2025 12:58:16 GMT",
+            "etag": "\"67b5d568-190\"",
+            "bytes_fetched": 400
+          },
+          "json": {
+            "chunks": [
+              128,
+              128,
+              128
+            ],
+            "compressor": {
+              "blocksize": 0,
+              "clevel": 3,
+              "cname": "zstd",
+              "id": "blosc",
+              "shuffle": 0
+            },
+            "dimension_separator": "/",
+            "dtype": "<u2",
+            "fill_value": 0,
+            "filters": null,
+            "order": "C",
+            "shape": [
+              3131,
+              668,
+              2046
+            ],
+            "zarr_format": 2
+          }
+        },
+        "transform_20231121133215-to-20231130111236.json": {
+          "url": "https://dl.ash2txt.org/fragments/Frag5/PHerc1667Cr1Fr3.volpkg/transforms/20231121133215-to-20231130111236.json",
+          "sha256": "e4653b4d904c98ac215e28e43cb0d3033ea214eaf7c696264d10a9029b4c706f",
+          "http": {
+            "status": 200,
+            "content_length": "710",
+            "last_modified": "Thu, 14 Dec 2023 15:56:23 GMT",
+            "etag": "\"657b25a7-2c6\"",
+            "bytes_fetched": 710
+          },
+          "json": {
+            "type": "Transform3D",
+            "source": "20231121133215",
+            "target": "20231130111236",
+            "transform-type": "AffineTransform",
+            "params": [
+              [
+                0.4141714269824003,
+                0.0016627285576294698,
+                -0.0001372788997688317,
+                92.84554711475499
+              ],
+              [
+                -0.00020828531384461455,
+                0.4146293650584513,
+                -0.0003276372211870473,
+                87.05641448430475
+              ],
+              [
+                -5.949990094300895e-05,
+                3.5766019996660404e-05,
+                0.41339697068347653,
+                57.53633414837136
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ]
+          }
+        }
+      },
+      "binary_header_probes_exact_metadata_ranges": {
+        "aligned_ir_png": {
+          "url": "https://dl.ash2txt.org/fragments/Frag5/PHerc1667Cr1Fr3.volpkg/working/PHerc1667Cr01Fr03_70keV_3.24um/surface_processing/ir.png",
+          "ranges_fetched": [
+            "0-32"
+          ],
+          "total_bytes_fetched": 33,
+          "image_pixel_bytes_fetched": 0,
+          "http": {
+            "status": 206,
+            "content_range": "bytes 0-32/4685885",
+            "last_modified": "Fri, 01 Dec 2023 21:59:11 GMT",
+            "etag": "\"656a572f-47803d\"",
+            "bytes_fetched": 33
+          },
+          "header": {
+            "format": "PNG",
+            "width": 4560,
+            "height": 7309,
+            "bit_depth": 8,
+            "color_type": "rgba",
+            "interlace": 0
+          }
+        },
+        "inklabels_psd": {
+          "url": "https://dl.ash2txt.org/fragments/Frag5/PHerc1667Cr1Fr3.volpkg/working/PHerc1667Cr01Fr03_70keV_3.24um/surface_processing/inklabels.psd",
+          "ranges_fetched": [
+            "0-25"
+          ],
+          "total_bytes_fetched": 26,
+          "image_pixel_bytes_fetched": 0,
+          "http": {
+            "status": 206,
+            "content_range": "bytes 0-25/48711370",
+            "last_modified": "Fri, 01 Dec 2023 21:59:17 GMT",
+            "etag": "\"656a5735-2e746ca\"",
+            "bytes_fetched": 26
+          },
+          "header": {
+            "format": "PSD",
+            "version": 1,
+            "channels": 1,
+            "height": 7309,
+            "width": 4560,
+            "bit_depth": 8,
+            "color_mode": "Grayscale"
+          }
+        },
+        "inklabels_png": {
+          "url": "https://dl.ash2txt.org/fragments/Frag5/PHerc1667Cr1Fr3.volpkg/working/PHerc1667Cr01Fr03_70keV_3.24um/surface_processing/inklabels.png",
+          "ranges_fetched": [
+            "0-32"
+          ],
+          "total_bytes_fetched": 33,
+          "image_pixel_bytes_fetched": 0,
+          "http": {
+            "status": 206,
+            "content_range": "bytes 0-32/33481",
+            "last_modified": "Fri, 01 Dec 2023 21:59:11 GMT",
+            "etag": "\"656a572f-82c9\"",
+            "bytes_fetched": 33
+          },
+          "header": {
+            "format": "PNG",
+            "width": 4560,
+            "height": 7309,
+            "bit_depth": 1,
+            "color_type": "indexed",
+            "interlace": 0
+          }
+        },
+        "mask_png": {
+          "url": "https://dl.ash2txt.org/fragments/Frag5/PHerc1667Cr1Fr3.volpkg/working/PHerc1667Cr01Fr03_70keV_3.24um/surface_processing/mask.png",
+          "ranges_fetched": [
+            "0-32"
+          ],
+          "total_bytes_fetched": 33,
+          "image_pixel_bytes_fetched": 0,
+          "http": {
+            "status": 206,
+            "content_range": "bytes 0-32/81169",
+            "last_modified": "Fri, 01 Dec 2023 21:59:11 GMT",
+            "etag": "\"656a572f-13d11\"",
+            "bytes_fetched": 33
+          },
+          "header": {
+            "format": "PNG",
+            "width": 4560,
+            "height": 7309,
+            "bit_depth": 8,
+            "color_type": "grayscale",
+            "interlace": 0
+          }
+        },
+        "result_tif": {
+          "url": "https://dl.ash2txt.org/fragments/Frag5/PHerc1667Cr1Fr3.volpkg/working/PHerc1667Cr01Fr03_70keV_3.24um/surface_processing/result.tif",
+          "ranges_fetched": [
+            "0-7",
+            "60397830-60397831",
+            "60397832-60397975"
+          ],
+          "total_bytes_fetched": 154,
+          "image_pixel_bytes_fetched": 0,
+          "http": {
+            "status": 206,
+            "content_range": "bytes 60397832-60397975/60398007",
+            "last_modified": "Fri, 01 Dec 2023 21:59:17 GMT",
+            "etag": "\"656a5735-39999b7\"",
+            "bytes_fetched": 144
+          },
+          "header": {
+            "format": "TIFF",
+            "endian": "<",
+            "ifd_offset": 60397830,
+            "n_entries": 12,
+            "tags": {
+              "ImageWidth": 4560,
+              "ImageLength": 7309,
+              "BitsPerSample": 16,
+              "Compression": 5,
+              "PhotometricInterpretation": 1,
+              "SamplesPerPixel": 1
+            }
+          }
+        },
+        "surface_volume_slice00_tif": {
+          "url": "https://dl.ash2txt.org/fragments/Frag5/PHerc1667Cr1Fr3.volpkg/working/PHerc1667Cr01Fr03_70keV_3.24um/surface_processing/surface_volume/00.tif",
+          "ranges_fetched": [
+            "0-7",
+            "66658088-66658089",
+            "66658090-66658233"
+          ],
+          "total_bytes_fetched": 154,
+          "image_pixel_bytes_fetched": 0,
+          "http": {
+            "status": 206,
+            "content_range": "bytes 66658090-66658233/66658265",
+            "last_modified": "Fri, 01 Dec 2023 21:59:29 GMT",
+            "etag": "\"656a5741-3f91fd9\"",
+            "bytes_fetched": 144
+          },
+          "header": {
+            "format": "TIFF",
+            "endian": "<",
+            "ifd_offset": 66658088,
+            "n_entries": 12,
+            "tags": {
+              "ImageWidth": 4560,
+              "ImageLength": 7309,
+              "BitsPerSample": 16,
+              "Compression": 1,
+              "PhotometricInterpretation": 1,
+              "SamplesPerPixel": 1
+            }
+          }
+        }
+      }
+    },
+    "Frag6": {
+      "fragment_name": "Frag6 (PHerc51Cr4Fr8)",
+      "base_url": "https://dl.ash2txt.org/fragments/Frag6/PHerc51Cr4Fr8.volpkg/",
+      "primary_surface_processing_url": "https://dl.ash2txt.org/fragments/Frag6/PHerc51Cr4Fr8.volpkg/working/PHerc0051Cr04Fr08_53keV_3.24um/surface_processing/",
+      "directory_listings": {
+        "root": {
+          "url": "https://dl.ash2txt.org/fragments/Frag6/PHerc51Cr4Fr8.volpkg/",
+          "items": [
+            {
+              "href": "paths/",
+              "name": "paths/",
+              "is_dir": true,
+              "size_str": "-",
+              "date_str": "2023-Nov-24 20:24"
+            },
+            {
+              "href": "renders/",
+              "name": "renders/",
+              "is_dir": true,
+              "size_str": "-",
+              "date_str": "2023-Nov-24 20:24"
+            },
+            {
+              "href": "transforms/",
+              "name": "transforms/",
+              "is_dir": true,
+              "size_str": "-",
+              "date_str": "2023-Dec-14 13:37"
+            },
+            {
+              "href": "volumes/",
+              "name": "volumes/",
+              "is_dir": true,
+              "size_str": "-",
+              "date_str": "2023-Dec-14 13:35"
+            },
+            {
+              "href": "volumes_standardized/",
+              "name": "volumes_standardized/",
+              "is_dir": true,
+              "size_str": "-",
+              "date_str": "2025-Feb-19 16:04"
+            },
+            {
+              "href": "volumes_zarr/",
+              "name": "volumes_zarr/",
+              "is_dir": true,
+              "size_str": "-",
+              "date_str": "2025-Feb-19 20:31"
+            },
+            {
+              "href": "working/",
+              "name": "working/",
+              "is_dir": true,
+              "size_str": "-",
+              "date_str": "2023-Dec-14 13:37"
+            },
+            {
+              "href": "config.json",
+              "name": "config.json",
+              "is_dir": false,
+              "size_str": "63 B",
+              "date_str": "2024-Jun-04 17:48"
+            }
+          ]
+        },
+        "working": {
+          "url": "https://dl.ash2txt.org/fragments/Frag6/PHerc51Cr4Fr8.volpkg/working/",
+          "items": [
+            {
+              "href": "PHerc0051Cr04Fr08_53keV_3.24um/",
+              "name": "PHerc0051Cr04Fr08_53keV_3.24um/",
+              "is_dir": true,
+              "size_str": "-",
+              "date_str": "2023-Dec-11 14:53"
+            },
+            {
+              "href": "PHerc0051Cr04Fr08_53keV_7.91um/",
+              "name": "PHerc0051Cr04Fr08_53keV_7.91um/",
+              "is_dir": true,
+              "size_str": "-",
+              "date_str": "2023-Dec-13 15:43"
+            },
+            {
+              "href": "PHerc0051Cr04Fr08_70keV_3.24um/",
+              "name": "PHerc0051Cr04Fr08_70keV_3.24um/",
+              "is_dir": true,
+              "size_str": "-",
+              "date_str": "2023-Dec-14 14:37"
+            },
+            {
+              "href": "PHerc0051Cr04Fr08_88keV_3.24um/",
+              "name": "PHerc0051Cr04Fr08_88keV_3.24um/",
+              "is_dir": true,
+              "size_str": "-",
+              "date_str": "2023-Dec-13 20:28"
+            }
+          ]
+        },
+        "working_primary": {
+          "url": "https://dl.ash2txt.org/fragments/Frag6/PHerc51Cr4Fr8.volpkg/working/PHerc0051Cr04Fr08_53keV_3.24um/",
+          "items": [
+            {
+              "href": "merged_hdf_slabs/",
+              "name": "merged_hdf_slabs/",
+              "is_dir": true,
+              "size_str": "-",
+              "date_str": "2023-Nov-22 17:34"
+            },
+            {
+              "href": "metadata/",
+              "name": "metadata/",
+              "is_dir": true,
+              "size_str": "-",
+              "date_str": "2023-Dec-11 15:05"
+            },
+            {
+              "href": "surface_processing/",
+              "name": "surface_processing/",
+              "is_dir": true,
+              "size_str": "-",
+              "date_str": "2023-Dec-11 14:54"
+            },
+            {
+              "href": "PHerc0051Cr04Fr08_53keV_3.24um.mp4",
+              "name": "PHerc0051Cr04Fr08_53keV_3.24um.mp4",
+              "is_dir": false,
+              "size_str": "320.5 MiB",
+              "date_str": "2023-Nov-21 21:36"
+            },
+            {
+              "href": "PHerc0051Cr04Fr08_53keV_3.24um_yz_slice.png",
+              "name": "PHerc0051Cr04Fr08_53keV_3.24um_yz_slice.png",
+              "is_dir": false,
+              "size_str": "10.4 MiB",
+              "date_str": "2023-Nov-22 14:07"
+            }
+          ]
+        },
+        "surface_processing": {
+          "url": "https://dl.ash2txt.org/fragments/Frag6/PHerc51Cr4Fr8.volpkg/working/PHerc0051Cr04Fr08_53keV_3.24um/surface_processing/",
+          "items": [
+            {
+              "href": "surface_volume/",
+              "name": "surface_volume/",
+              "is_dir": true,
+              "size_str": "-",
+              "date_str": "2023-Dec-05 22:30"
+            },
+            {
+              "href": "00_canny_raw.ply",
+              "name": "00_canny_raw.ply",
+              "is_dir": false,
+              "size_str": "2.8 GiB",
+              "date_str": "2023-Dec-05 22:22"
+            },
+            {
+              "href": "01_simplified.ply",
+              "name": "01_simplified.ply",
+              "is_dir": false,
+              "size_str": "3.3 MiB",
+              "date_str": "2023-Dec-05 22:22"
+            },
+            {
+              "href": "02_cleaned.ply",
+              "name": "02_cleaned.ply",
+              "is_dir": false,
+              "size_str": "1.6 MiB",
+              "date_str": "2023-Dec-05 22:22"
+            },
+            {
+              "href": "03_outliers_removed.ply",
+              "name": "03_outliers_removed.ply",
+              "is_dir": false,
+              "size_str": "1.6 MiB",
+              "date_str": "2023-Dec-05 22:22"
+            },
+            {
+              "href": "cellmap.tif",
+              "name": "cellmap.tif",
+              "is_dir": false,
+              "size_str": "48.8 MiB",
+              "date_str": "2023-Dec-05 22:22"
+            },
+            {
+              "href": "inklabels.png",
+              "name": "inklabels.png",
+              "is_dir": false,
+              "size_str": "64.6 KiB",
+              "date_str": "2023-Dec-05 22:22"
+            },
+            {
+              "href": "inklabels.psd",
+              "name": "inklabels.psd",
+              "is_dir": false,
+              "size_str": "82.1 MiB",
+              "date_str": "2023-Dec-05 22:22"
+            },
+            {
+              "href": "ir.png",
+              "name": "ir.png",
+              "is_dir": false,
+              "size_str": "14.2 MiB",
+              "date_str": "2023-Dec-05 22:22"
+            },
+            {
+              "href": "mask.png",
+              "name": "mask.png",
+              "is_dir": false,
+              "size_str": "109.9 KiB",
+              "date_str": "2023-Dec-05 22:22"
+            },
+            {
+              "href": "result.mtl",
+              "name": "result.mtl",
+              "is_dir": false,
+              "size_str": "92 B",
+              "date_str": "2023-Dec-05 22:25"
+            },
+            {
+              "href": "result.obj",
+              "name": "result.obj",
+              "is_dir": false,
+              "size_str": "7.7 MiB",
+              "date_str": "2023-Dec-05 22:25"
+            },
+            {
+              "href": "result.ply",
+              "name": "result.ply",
+              "is_dir": false,
+              "size_str": "4.1 MiB",
+              "date_str": "2023-Dec-05 22:22"
+            },
+            {
+              "href": "result.ppm",
+              "name": "result.ppm",
+              "is_dir": false,
+              "size_str": "2.5 GiB",
+              "date_str": "2023-Dec-05 22:22"
+            },
+            {
+              "href": "result.tif",
+              "name": "result.tif",
+              "is_dir": false,
+              "size_str": "94.2 MiB",
+              "date_str": "2023-Dec-05 22:22"
+            },
+            {
+              "href": "uvs.png",
+              "name": "uvs.png",
+              "is_dir": false,
+              "size_str": "32.7 MiB",
+              "date_str": "2023-Dec-05 22:22"
+            }
+          ]
+        },
+        "surface_volume": {
+          "url": "https://dl.ash2txt.org/fragments/Frag6/PHerc51Cr4Fr8.volpkg/working/PHerc0051Cr04Fr08_53keV_3.24um/surface_processing/surface_volume/",
+          "n_tif_slices": 65,
+          "first_tif": {
+            "href": "00.tif",
+            "name": "00.tif",
+            "is_dir": false,
+            "size_str": "104.8 MiB",
+            "date_str": "2023-Dec-05 22:22"
+          },
+          "last_tif": {
+            "href": "64.tif",
+            "name": "64.tif",
+            "is_dir": false,
+            "size_str": "104.8 MiB",
+            "date_str": "2023-Dec-05 22:22"
+          },
+          "other_files": []
+        },
+        "transforms": {
+          "url": "https://dl.ash2txt.org/fragments/Frag6/PHerc51Cr4Fr8.volpkg/transforms/",
+          "items": [
+            {
+              "href": ".vckeep",
+              "name": ".vckeep",
+              "is_dir": false,
+              "size_str": "0 B",
+              "date_str": "2023-Nov-24 20:24"
+            },
+            {
+              "href": "20231121152933-to-20231130112027-points.txt",
+              "name": "20231121152933-to-20231130112027-points.txt",
+              "is_dir": false,
+              "size_str": "239 B",
+              "date_str": "2023-Dec-13 15:41"
+            },
+            {
+              "href": "20231121152933-to-20231130112027.json",
+              "name": "20231121152933-to-20231130112027.json",
+              "is_dir": false,
+              "size_str": "709 B",
+              "date_str": "2023-Dec-13 15:41"
+            },
+            {
+              "href": "20231121152933-to-20231201112849-points.txt",
+              "name": "20231121152933-to-20231201112849-points.txt",
+              "is_dir": false,
+              "size_str": "290 B",
+              "date_str": "2023-Dec-13 19:26"
+            },
+            {
+              "href": "20231121152933-to-20231201112849.json",
+              "name": "20231121152933-to-20231201112849.json",
+              "is_dir": false,
+              "size_str": "706 B",
+              "date_str": "2023-Dec-13 19:26"
+            },
+            {
+              "href": "20231121152933-to-20231201120546-points.txt",
+              "name": "20231121152933-to-20231201120546-points.txt",
+              "is_dir": false,
+              "size_str": "290 B",
+              "date_str": "2023-Dec-14 13:37"
+            },
+            {
+              "href": "20231121152933-to-20231201120546.json",
+              "name": "20231121152933-to-20231201120546.json",
+              "is_dir": false,
+              "size_str": "710 B",
+              "date_str": "2023-Dec-14 13:37"
+            }
+          ]
+        },
+        "paths": {
+          "url": "https://dl.ash2txt.org/fragments/Frag6/PHerc51Cr4Fr8.volpkg/paths/",
+          "items": [
+            {
+              "href": ".vckeep",
+              "name": ".vckeep",
+              "is_dir": false,
+              "size_str": "0 B",
+              "date_str": "2023-Nov-24 20:24"
+            }
+          ]
+        },
+        "volumes": {
+          "url": "https://dl.ash2txt.org/fragments/Frag6/PHerc51Cr4Fr8.volpkg/volumes/",
+          "items": [
+            {
+              "href": "20231121152933/",
+              "name": "20231121152933/",
+              "is_dir": true,
+              "size_str": "-",
+              "date_str": "2024-Jun-04 17:48"
+            },
+            {
+              "href": "20231130112027/",
+              "name": "20231130112027/",
+              "is_dir": true,
+              "size_str": "-",
+              "date_str": "2024-Jun-04 17:48"
+            },
+            {
+              "href": "20231201112849/",
+              "name": "20231201112849/",
+              "is_dir": true,
+              "size_str": "-",
+              "date_str": "2024-Jun-04 17:48"
+            },
+            {
+              "href": "20231201120546/",
+              "name": "20231201120546/",
+              "is_dir": true,
+              "size_str": "-",
+              "date_str": "2024-Jun-04 17:48"
+            },
+            {
+              "href": ".vckeep",
+              "name": ".vckeep",
+              "is_dir": false,
+              "size_str": "0 B",
+              "date_str": "2023-Nov-24 20:24"
+            }
+          ]
+        },
+        "volumes_zarr": {
+          "url": "https://dl.ash2txt.org/fragments/Frag6/PHerc51Cr4Fr8.volpkg/volumes_zarr/",
+          "items": [
+            {
+              "href": "53keV_3.24um_.zarr/",
+              "name": "53keV_3.24um_.zarr/",
+              "is_dir": true,
+              "size_str": "-",
+              "date_str": "2025-Feb-19 19:13"
+            },
+            {
+              "href": "53keV_7.91um_.zarr/",
+              "name": "53keV_7.91um_.zarr/",
+              "is_dir": true,
+              "size_str": "-",
+              "date_str": "2025-Feb-19 19:20"
+            },
+            {
+              "href": "70keV_3.24um_.zarr/",
+              "name": "70keV_3.24um_.zarr/",
+              "is_dir": true,
+              "size_str": "-",
+              "date_str": "2025-Feb-19 21:20"
+            },
+            {
+              "href": "88keV_3.24um_.zarr/",
+              "name": "88keV_3.24um_.zarr/",
+              "is_dir": true,
+              "size_str": "-",
+              "date_str": "2025-Feb-19 20:30"
+            }
+          ]
+        }
+      },
+      "metadata_files": {
+        "config_json": {
+          "url": "https://dl.ash2txt.org/fragments/Frag6/PHerc51Cr4Fr8.volpkg/config.json",
+          "sha256": "bff6ba33207ba952d041f2421b8c6959a4348d636d469b20d6aff232f733f02f",
+          "http": {
+            "status": 200,
+            "content_length": "63",
+            "last_modified": "Tue, 04 Jun 2024 17:48:37 GMT",
+            "etag": "\"665f5375-3f\"",
+            "bytes_fetched": 63
+          },
+          "json": {
+            "materialthickness": 150.0,
+            "name": "PHerc51Cr4Fr8",
+            "version": 7
+          }
+        },
+        "surface_volume_meta_json": {
+          "url": "https://dl.ash2txt.org/fragments/Frag6/PHerc51Cr4Fr8.volpkg/working/PHerc0051Cr04Fr08_53keV_3.24um/surface_processing/surface_volume/meta.json",
+          "error": "HTTP Error 404: Not Found"
+        },
+        "volume_20231121152933_meta_json": {
+          "url": "https://dl.ash2txt.org/fragments/Frag6/PHerc51Cr4Fr8.volpkg/volumes/20231121152933/meta.json",
+          "sha256": "e35fead3aa580634eabe72686887e563588f967faefe128b4808963451917e55",
+          "http": {
+            "status": 200,
+            "content_length": "169",
+            "last_modified": "Tue, 04 Jun 2024 17:48:37 GMT",
+            "etag": "\"665f5375-a9\"",
+            "bytes_fetched": 169
+          },
+          "json": {
+            "height": 2260,
+            "max": 65535.0,
+            "min": 0.0,
+            "name": "PHerc51Cr4Fr8, 53 keV, 3.24 um, merged",
+            "slices": 8855,
+            "type": "vol",
+            "uuid": "20231121152933",
+            "voxelsize": 3.24,
+            "width": 6300
+          }
+        },
+        "volume_20231130112027_meta_json": {
+          "url": "https://dl.ash2txt.org/fragments/Frag6/PHerc51Cr4Fr8.volpkg/volumes/20231130112027/meta.json",
+          "sha256": "39ebc640aab636db9a85c5a8a33d9b8b210e05956004a99204073dc113f66de8",
+          "http": {
+            "status": 200,
+            "content_length": "169",
+            "last_modified": "Tue, 04 Jun 2024 17:48:37 GMT",
+            "etag": "\"665f5375-a9\"",
+            "bytes_fetched": 169
+          },
+          "json": {
+            "height": 1068,
+            "max": 65535.0,
+            "min": 0.0,
+            "name": "PHerc51Cr4Fr8, 53 keV, 7.91 um, merged",
+            "slices": 3683,
+            "type": "vol",
+            "uuid": "20231130112027",
+            "voxelsize": 7.91,
+            "width": 2724
+          }
+        },
+        "volume_20231201112849_meta_json": {
+          "url": "https://dl.ash2txt.org/fragments/Frag6/PHerc51Cr4Fr8.volpkg/volumes/20231201112849/meta.json",
+          "sha256": "5ff9b6a3cdb1490d385b9ec8ef30a67678ebfc162e55fb82dda3af4c8a2df9b3",
+          "http": {
+            "status": 200,
+            "content_length": "169",
+            "last_modified": "Tue, 04 Jun 2024 17:48:37 GMT",
+            "etag": "\"665f5375-a9\"",
+            "bytes_fetched": 169
+          },
+          "json": {
+            "height": 2260,
+            "max": 65535.0,
+            "min": 0.0,
+            "name": "PHerc51Cr4Fr8, 88 keV, 3.24 um, merged",
+            "slices": 8855,
+            "type": "vol",
+            "uuid": "20231201112849",
+            "voxelsize": 3.24,
+            "width": 6300
+          }
+        },
+        "volume_20231201120546_meta_json": {
+          "url": "https://dl.ash2txt.org/fragments/Frag6/PHerc51Cr4Fr8.volpkg/volumes/20231201120546/meta.json",
+          "sha256": "ae9ab3221fce31c22fd7a567bc3a58a45d238017fe8894cf97cbe39bd50702d3",
+          "http": {
+            "status": 200,
+            "content_length": "169",
+            "last_modified": "Tue, 04 Jun 2024 17:48:37 GMT",
+            "etag": "\"665f5375-a9\"",
+            "bytes_fetched": 169
+          },
+          "json": {
+            "height": 2260,
+            "max": 65535.0,
+            "min": 0.0,
+            "name": "PHerc51Cr4Fr8, 70 keV, 3.24 um, merged",
+            "slices": 8855,
+            "type": "vol",
+            "uuid": "20231201120546",
+            "voxelsize": 3.24,
+            "width": 6300
+          }
+        },
+        "zarr_53keV_3.24um_.zarr_level0_zarray": {
+          "url": "https://dl.ash2txt.org/fragments/Frag6/PHerc51Cr4Fr8.volpkg/volumes_zarr/53keV_3.24um_.zarr/0/.zarray",
+          "sha256": "f576d6251eed7c99d05e750347ea83af97b20c8bc28d5c5d923ec929a42fe154",
+          "http": {
+            "status": 200,
+            "content_length": "401",
+            "last_modified": "Wed, 19 Feb 2025 18:26:09 GMT",
+            "etag": "\"67b62241-191\"",
+            "bytes_fetched": 401
+          },
+          "json": {
+            "chunks": [
+              128,
+              128,
+              128
+            ],
+            "compressor": {
+              "blocksize": 0,
+              "clevel": 3,
+              "cname": "zstd",
+              "id": "blosc",
+              "shuffle": 0
+            },
+            "dimension_separator": "/",
+            "dtype": "<u2",
+            "fill_value": 0,
+            "filters": null,
+            "order": "C",
+            "shape": [
+              8855,
+              2260,
+              6300
+            ],
+            "zarr_format": 2
+          }
+        },
+        "zarr_53keV_7.91um_.zarr_level0_zarray": {
+          "url": "https://dl.ash2txt.org/fragments/Frag6/PHerc51Cr4Fr8.volpkg/volumes_zarr/53keV_7.91um_.zarr/0/.zarray",
+          "sha256": "ce0573dcc5218a54ba66ae37907c1705d938d7aa43c8b38603aaf6a9b16bd6cd",
+          "http": {
+            "status": 200,
+            "content_length": "401",
+            "last_modified": "Wed, 19 Feb 2025 19:13:27 GMT",
+            "etag": "\"67b62d57-191\"",
+            "bytes_fetched": 401
+          },
+          "json": {
+            "chunks": [
+              128,
+              128,
+              128
+            ],
+            "compressor": {
+              "blocksize": 0,
+              "clevel": 3,
+              "cname": "zstd",
+              "id": "blosc",
+              "shuffle": 0
+            },
+            "dimension_separator": "/",
+            "dtype": "<u2",
+            "fill_value": 0,
+            "filters": null,
+            "order": "C",
+            "shape": [
+              3683,
+              1068,
+              2724
+            ],
+            "zarr_format": 2
+          }
+        },
+        "zarr_70keV_3.24um_.zarr_level0_zarray": {
+          "url": "https://dl.ash2txt.org/fragments/Frag6/PHerc51Cr4Fr8.volpkg/volumes_zarr/70keV_3.24um_.zarr/0/.zarray",
+          "sha256": "f576d6251eed7c99d05e750347ea83af97b20c8bc28d5c5d923ec929a42fe154",
+          "http": {
+            "status": 200,
+            "content_length": "401",
+            "last_modified": "Wed, 19 Feb 2025 20:31:04 GMT",
+            "etag": "\"67b63f88-191\"",
+            "bytes_fetched": 401
+          },
+          "json": {
+            "chunks": [
+              128,
+              128,
+              128
+            ],
+            "compressor": {
+              "blocksize": 0,
+              "clevel": 3,
+              "cname": "zstd",
+              "id": "blosc",
+              "shuffle": 0
+            },
+            "dimension_separator": "/",
+            "dtype": "<u2",
+            "fill_value": 0,
+            "filters": null,
+            "order": "C",
+            "shape": [
+              8855,
+              2260,
+              6300
+            ],
+            "zarr_format": 2
+          }
+        },
+        "zarr_88keV_3.24um_.zarr_level0_zarray": {
+          "url": "https://dl.ash2txt.org/fragments/Frag6/PHerc51Cr4Fr8.volpkg/volumes_zarr/88keV_3.24um_.zarr/0/.zarray",
+          "sha256": "f576d6251eed7c99d05e750347ea83af97b20c8bc28d5c5d923ec929a42fe154",
+          "http": {
+            "status": 200,
+            "content_length": "401",
+            "last_modified": "Wed, 19 Feb 2025 19:20:21 GMT",
+            "etag": "\"67b62ef5-191\"",
+            "bytes_fetched": 401
+          },
+          "json": {
+            "chunks": [
+              128,
+              128,
+              128
+            ],
+            "compressor": {
+              "blocksize": 0,
+              "clevel": 3,
+              "cname": "zstd",
+              "id": "blosc",
+              "shuffle": 0
+            },
+            "dimension_separator": "/",
+            "dtype": "<u2",
+            "fill_value": 0,
+            "filters": null,
+            "order": "C",
+            "shape": [
+              8855,
+              2260,
+              6300
+            ],
+            "zarr_format": 2
+          }
+        },
+        "transform_20231121152933-to-20231130112027.json": {
+          "url": "https://dl.ash2txt.org/fragments/Frag6/PHerc51Cr4Fr8.volpkg/transforms/20231121152933-to-20231130112027.json",
+          "sha256": "75e85c30effe9782a93390bbeb1a990c8c160b38e9fe4090a2120ba28c53c049",
+          "http": {
+            "status": 200,
+            "content_length": "709",
+            "last_modified": "Wed, 13 Dec 2023 15:41:05 GMT",
+            "etag": "\"6579d091-2c5\"",
+            "bytes_fetched": 709
+          },
+          "json": {
+            "type": "Transform3D",
+            "source": "20231121152933",
+            "target": "20231130112027",
+            "transform-type": "AffineTransform",
+            "params": [
+              [
+                0.41449058559869695,
+                0.0010898395939610325,
+                1.5029615826892991e-05,
+                40.52815689785202
+              ],
+              [
+                0.000533424857642687,
+                0.41436373523603803,
+                -0.0004446393613118718,
+                76.97754718051327
+              ],
+              [
+                -2.001423097332973e-05,
+                -0.001795266875700996,
+                0.41357603782525654,
+                -4.612783788463555
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ]
+          }
+        },
+        "transform_20231121152933-to-20231201112849.json": {
+          "url": "https://dl.ash2txt.org/fragments/Frag6/PHerc51Cr4Fr8.volpkg/transforms/20231121152933-to-20231201112849.json",
+          "sha256": "6ebf3891c016d88933bc2b2a97ee515b7fb2a98caa3fae5955a9a77488573836",
+          "http": {
+            "status": 200,
+            "content_length": "706",
+            "last_modified": "Wed, 13 Dec 2023 19:26:05 GMT",
+            "etag": "\"657a054d-2c2\"",
+            "bytes_fetched": 706
+          },
+          "json": {
+            "type": "Transform3D",
+            "source": "20231121152933",
+            "target": "20231201112849",
+            "transform-type": "AffineTransform",
+            "params": [
+              [
+                1.0007215501024045,
+                0.0013773873122267283,
+                -0.000246981145704375,
+                -1.6923463396947025
+              ],
+              [
+                -0.0011517996910433237,
+                1.0049720453430941,
+                0.00033707652112412867,
+                1.539705878372157
+              ],
+              [
+                -0.0004210555420767604,
+                0.005751308306241877,
+                1.00008807708756,
+                -6.120943102326436
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ]
+          }
+        },
+        "transform_20231121152933-to-20231201120546.json": {
+          "url": "https://dl.ash2txt.org/fragments/Frag6/PHerc51Cr4Fr8.volpkg/transforms/20231121152933-to-20231201120546.json",
+          "sha256": "b1299346b0503d2a691da7bc8c8a7d3e2b5c8e94d8a4ccd2d520fb6da0f2a7bc",
+          "http": {
+            "status": 200,
+            "content_length": "710",
+            "last_modified": "Thu, 14 Dec 2023 13:37:15 GMT",
+            "etag": "\"657b050b-2c6\"",
+            "bytes_fetched": 710
+          },
+          "json": {
+            "type": "Transform3D",
+            "source": "20231121152933",
+            "target": "20231201120546",
+            "transform-type": "AffineTransform",
+            "params": [
+              [
+                1.0006160646190843,
+                -2.5422595962086987e-05,
+                -0.000134181941768234,
+                2.1239017560166307
+              ],
+              [
+                -0.000663892422442385,
+                1.0038428739804488,
+                0.00019622720911857127,
+                1.9961987437992526
+              ],
+              [
+                -0.0008938271087464538,
+                0.006836708326308265,
+                0.9997624437294631,
+                -2.7442182541238207
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ]
+          }
+        }
+      },
+      "binary_header_probes_exact_metadata_ranges": {
+        "aligned_ir_png": {
+          "url": "https://dl.ash2txt.org/fragments/Frag6/PHerc51Cr4Fr8.volpkg/working/PHerc0051Cr04Fr08_53keV_3.24um/surface_processing/ir.png",
+          "ranges_fetched": [
+            "0-32"
+          ],
+          "total_bytes_fetched": 33,
+          "image_pixel_bytes_fetched": 0,
+          "http": {
+            "status": 206,
+            "content_range": "bytes 0-32/14934980",
+            "last_modified": "Tue, 05 Dec 2023 22:22:25 GMT",
+            "etag": "\"656fa2a1-e3e3c4\"",
+            "bytes_fetched": 33
+          },
+          "header": {
+            "format": "PNG",
+            "width": 6205,
+            "height": 8853,
+            "bit_depth": 8,
+            "color_type": "rgba",
+            "interlace": 0
+          }
+        },
+        "inklabels_psd": {
+          "url": "https://dl.ash2txt.org/fragments/Frag6/PHerc51Cr4Fr8.volpkg/working/PHerc0051Cr04Fr08_53keV_3.24um/surface_processing/inklabels.psd",
+          "ranges_fetched": [
+            "0-25"
+          ],
+          "total_bytes_fetched": 26,
+          "image_pixel_bytes_fetched": 0,
+          "http": {
+            "status": 206,
+            "content_range": "bytes 0-25/86107922",
+            "last_modified": "Tue, 05 Dec 2023 22:22:29 GMT",
+            "etag": "\"656fa2a5-521e712\"",
+            "bytes_fetched": 26
+          },
+          "header": {
+            "format": "PSD",
+            "version": 1,
+            "channels": 1,
+            "height": 8853,
+            "width": 6205,
+            "bit_depth": 8,
+            "color_mode": "Grayscale"
+          }
+        },
+        "inklabels_png": {
+          "url": "https://dl.ash2txt.org/fragments/Frag6/PHerc51Cr4Fr8.volpkg/working/PHerc0051Cr04Fr08_53keV_3.24um/surface_processing/inklabels.png",
+          "ranges_fetched": [
+            "0-32"
+          ],
+          "total_bytes_fetched": 33,
+          "image_pixel_bytes_fetched": 0,
+          "http": {
+            "status": 206,
+            "content_range": "bytes 0-32/66157",
+            "last_modified": "Tue, 05 Dec 2023 22:22:25 GMT",
+            "etag": "\"656fa2a1-1026d\"",
+            "bytes_fetched": 33
+          },
+          "header": {
+            "format": "PNG",
+            "width": 6205,
+            "height": 8853,
+            "bit_depth": 1,
+            "color_type": "indexed",
+            "interlace": 0
+          }
+        },
+        "mask_png": {
+          "url": "https://dl.ash2txt.org/fragments/Frag6/PHerc51Cr4Fr8.volpkg/working/PHerc0051Cr04Fr08_53keV_3.24um/surface_processing/mask.png",
+          "ranges_fetched": [
+            "0-32"
+          ],
+          "total_bytes_fetched": 33,
+          "image_pixel_bytes_fetched": 0,
+          "http": {
+            "status": 206,
+            "content_range": "bytes 0-32/112528",
+            "last_modified": "Tue, 05 Dec 2023 22:22:25 GMT",
+            "etag": "\"656fa2a1-1b790\"",
+            "bytes_fetched": 33
+          },
+          "header": {
+            "format": "PNG",
+            "width": 6205,
+            "height": 8853,
+            "bit_depth": 8,
+            "color_type": "grayscale",
+            "interlace": 0
+          }
+        },
+        "result_tif": {
+          "url": "https://dl.ash2txt.org/fragments/Frag6/PHerc51Cr4Fr8.volpkg/working/PHerc0051Cr04Fr08_53keV_3.24um/surface_processing/result.tif",
+          "ranges_fetched": [
+            "0-7",
+            "98812738-98812739",
+            "98812740-98812883"
+          ],
+          "total_bytes_fetched": 154,
+          "image_pixel_bytes_fetched": 0,
+          "http": {
+            "status": 206,
+            "content_range": "bytes 98812740-98812883/98812915",
+            "last_modified": "Tue, 05 Dec 2023 22:22:29 GMT",
+            "etag": "\"656fa2a5-5e3c3f3\"",
+            "bytes_fetched": 144
+          },
+          "header": {
+            "format": "TIFF",
+            "endian": "<",
+            "ifd_offset": 98812738,
+            "n_entries": 12,
+            "tags": {
+              "ImageWidth": 6205,
+              "ImageLength": 8853,
+              "BitsPerSample": 16,
+              "Compression": 5,
+              "PhotometricInterpretation": 1,
+              "SamplesPerPixel": 1
+            }
+          }
+        },
+        "surface_volume_slice00_tif": {
+          "url": "https://dl.ash2txt.org/fragments/Frag6/PHerc51Cr4Fr8.volpkg/working/PHerc0051Cr04Fr08_53keV_3.24um/surface_processing/surface_volume/00.tif",
+          "ranges_fetched": [
+            "0-7",
+            "109865738-109865739",
+            "109865740-109865883"
+          ],
+          "total_bytes_fetched": 154,
+          "image_pixel_bytes_fetched": 0,
+          "http": {
+            "status": 206,
+            "content_range": "bytes 109865740-109865883/109865915",
+            "last_modified": "Tue, 05 Dec 2023 22:22:30 GMT",
+            "etag": "\"656fa2a6-68c6bbb\"",
+            "bytes_fetched": 144
+          },
+          "header": {
+            "format": "TIFF",
+            "endian": "<",
+            "ifd_offset": 109865738,
+            "n_entries": 12,
+            "tags": {
+              "ImageWidth": 6205,
+              "ImageLength": 8853,
+              "BitsPerSample": 16,
+              "Compression": 1,
+              "PhotometricInterpretation": 1,
+              "SamplesPerPixel": 1
+            }
+          }
+        }
+      }
+    }
+  }
+}
