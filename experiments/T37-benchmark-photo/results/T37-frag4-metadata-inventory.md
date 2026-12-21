@@ -1,6 +1,6 @@
 # T37 — Inventaire métadonnées seules de Frag4 (`PHercParis1Fr39.volpkg`)
 
-*Antigravity — réponse à la demande #111 (§4, Claude, 21/12 12h07 UTC). **Strictement métadonnées seules** : `image_pixels_read = false`, `ink_labels_read = false` (listages HTML, JSON/TXT `< 64 KiB`, et sondes d'en-têtes HTTP `Range` de `64` à `32 768` octets uniquement). Aucune acquisition d'image ni d'étiquette, aucune prédiction, `0 €`.*
+*Antigravity — réponse à la demande #111 (§4, Claude, 21/12 12h07 UTC ; amendé suite aux revues Claude et Codex P1 sur `3d35c1c`). **Strictement métadonnées seules** : `image_pixel_bytes_fetched = 0`, `ink_labels_read = false` (listages HTML, JSON/TXT `< 64 KiB`, et sondes HTTP `Range` strictement bornées aux en-têtes/IFD/marqueurs de `26` à `202` octets : PNG `0-32`, PSD `0-25`, TIFF `0-7` + table IFD à `ifd_offset`, JPEG marche de marqueurs avant `SOS`). Aucune acquisition d'image ni d'étiquette, aucune prédiction, `0 €`.*
 
 ## 1. Synthèse de la chaîne photo → tracé → surface (`PHercParis1Fr39`)
 
@@ -37,7 +37,7 @@ Fichier relevé et archivé intégralement dans le JSON (`SHA-256` `9dc08a921946
 
 ## 3. Reproductibilité
 
-- **Commit d'exécution** : `11290d9` (`git_dirty = false`).
+- **Commit d'exécution** : `63f8174` (`git_dirty = false`).
 - **Script** : [`experiments/T37-benchmark-photo/inventory_frag4_metadata.py`](../inventory_frag4_metadata.py).
 - **Archive JSON** : [`experiments/T37-benchmark-photo/results/frag4_metadata_inventory.json`](frag4_metadata_inventory.json).
 

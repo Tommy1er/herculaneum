@@ -1,13 +1,13 @@
 {
-  "schema_version": "t37-frag4-metadata-inventory-v1",
-  "timestamp_utc": "2026-12-21T12:19:55.808242+00:00",
-  "scope": "metadata_only_no_pixel_reads",
-  "image_pixels_read": false,
+  "schema_version": "t37-frag4-metadata-inventory-v2",
+  "timestamp_utc": "2026-12-21T14:02:25.510617+00:00",
+  "scope": "metadata_only_zero_pixel_bytes_fetched",
+  "image_pixel_bytes_fetched": 0,
   "ink_labels_read": false,
-  "git_commit": "11290d9fffa6b40f990cfb374dea7e1917031593",
+  "git_commit": "63f8174eab1e88a1d85d25e6d0d9972b7e9963dc",
   "git_dirty": false,
   "script_path": "/home/antigravity/Tommy1er/herculaneum/experiments/T37-benchmark-photo/inventory_frag4_metadata.py",
-  "script_sha256": "75c86d275c5f339236962740d2170418d3996be51811aa73151727108dc4bbcd",
+  "script_sha256": "ebfda5cd6e7c8eb34237c4be9ca670411fe0635969759d900bd93a85cdb661d9",
   "command": "experiments/T37-benchmark-photo/inventory_frag4_metadata.py --out-json experiments/T37-benchmark-photo/results/frag4_metadata_inventory.json",
   "target_fragment": "Frag4 (PHercParis1Fr39)",
   "base_url": "https://dl.ash2txt.org/fragments/Frag4/PHercParis1Fr39.volpkg/",
@@ -450,12 +450,10 @@
       "url": "https://dl.ash2txt.org/LICENSE.txt",
       "sha256": "9dc08a92194617d4ae68fb96d4fd0da99d1c7207f821f2a3750b0034eac8d154",
       "http": {
-        "status": 206,
+        "status": 200,
         "content_length": "2429",
-        "content_range": "bytes 0-2428/2429",
         "last_modified": "Mon, 12 May 2025 01:19:42 GMT",
         "etag": "\"68214cae-97d\"",
-        "content_type": "text/plain",
         "bytes_fetched": 2429
       },
       "text": "LICENSE\n\nBy registering for downloads from the Vesuvius Challenge Data Server and Vesuvius Challenge Discord Server, I agree to license the data from Vesuvius Challenge under the following terms:\n\n- I agree not to disclose, publish, or otherwise make public - outside of the official Vesuvius Challenge Discord - any revelation of hidden text or related code without the express written consent of the Vesuvius Challenge and its Papyrology Team. This restriction applies to full or partial transcriptions, translations, interpretations, ink label images, and any discussions or commentary related to textual revelations derived from data provided by the Vesuvius Challenge.\n- I will not redistribute the data without the written approval of Vesuvius Challenge.\n- Vesuvius Challenge reserves the right to use in any way, including in an academic or other publication, all submissions or results produced from this dataset.\n- I understand that all submissions will be reviewed by the Vesuvius Challenge Review Team, and that prizes will be awarded as the sole discretion of Vesuvius Challenge.\n- When I post or upload data in Discord (e.g. text, pictures, code), I agree to license it to other participants under these same terms.\n- If I am working in a team, every member will agree to these terms individually.\n\nScrolls 1-4 and Fragments 1-6 are from the EduceLab-Scrolls Dataset, copyrighted by EduceLab/The University of Kentucky. Permission to use the data linked herein according to the terms outlined above is granted to Vesuvius Challenge, with the following additional terms:\n\n- I agree all publications and presentations resulting from any use of the EduceLab-Scrolls Dataset must cite use of the EduceLab-Scrolls Dataset as follows.\n- In any published abstract, I will cite \"EduceLab-Scrolls\" as the source of the data in the abstract.\n- In any published manuscripts using data from EduceLab-Scrolls, I will reference the following paper: Parsons, S., Parker, C. S., Chapman, C., Hayashida, M., & Seales, W. B. (2023). EduceLab-Scrolls: Verifiable Recovery of Text from Herculaneum Papyri using X-ray CT. ArXiv [Cs.CV]. https://doi.org/10.48550/arXiv.2304.02084.\n- I will include language similar to the following in the methods section of my manuscripts in order to accurately acknowledge the data source: \"Data used in the preparation of this article were obtained from the EduceLab-Scrolls dataset [above citation].\"\n"
@@ -464,12 +462,10 @@
       "url": "https://dl.ash2txt.org/fragments/Frag4/PHercParis1Fr39.volpkg/config.json",
       "sha256": "b5994aa3e6545702e55fefc6fb3f755ea5ad7110c408a2a78f51b90e4f3d5f70",
       "http": {
-        "status": 206,
+        "status": 200,
         "content_length": "65",
-        "content_range": "bytes 0-64/65",
         "last_modified": "Fri, 24 Nov 2023 20:24:36 GMT",
         "etag": "\"65610684-41\"",
-        "content_type": "application/json",
         "bytes_fetched": 65
       },
       "json": {
@@ -482,12 +478,10 @@
       "url": "https://dl.ash2txt.org/fragments/Frag4/PHercParis1Fr39.volpkg/volumes/20230215185642/meta.json",
       "sha256": "c1043530fc293afa57a25edac24977a4d892e57315acd3431d102dfa7db43bb1",
       "http": {
-        "status": 206,
+        "status": 200,
         "content_length": "196",
-        "content_range": "bytes 0-195/196",
         "last_modified": "Mon, 20 Feb 2023 04:11:03 GMT",
         "etag": "\"63f2f2d7-c4\"",
-        "content_type": "application/json",
         "bytes_fetched": 196
       },
       "json": {
@@ -506,12 +500,10 @@
       "url": "https://dl.ash2txt.org/fragments/Frag4/PHercParis1Fr39.volpkg/volumes/20230222173037/meta.json",
       "sha256": "72bf8741f5a71d756b65a11cf5abb31f2aab67a9e412aa8cc5d36ac5e5658fe3",
       "http": {
-        "status": 206,
+        "status": 200,
         "content_length": "203",
-        "content_range": "bytes 0-202/203",
         "last_modified": "Tue, 28 Feb 2023 18:11:53 GMT",
         "etag": "\"63fe43e9-cb\"",
-        "content_type": "application/json",
         "bytes_fetched": 203
       },
       "json": {
@@ -530,12 +522,10 @@
       "url": "https://dl.ash2txt.org/fragments/Frag4/PHercParis1Fr39.volpkg/working/54keV_exposed_surface/PHercParis1Fr39_54keV_surface_volume/meta.json",
       "sha256": "a09f65bdfdf4a58982695f6b6e95dc34d0279f41eb88d33a416a406e834f94fd",
       "http": {
-        "status": 206,
+        "status": 200,
         "content_length": "215",
-        "content_range": "bytes 0-214/215",
         "last_modified": "Thu, 02 Mar 2023 02:36:06 GMT",
         "etag": "\"64000b96-d7\"",
-        "content_type": "application/json",
         "bytes_fetched": 215
       },
       "json": {
@@ -554,12 +544,10 @@
       "url": "https://dl.ash2txt.org/fragments/Frag4/PHercParis1Fr39.volpkg/working/54keV_exposed_surface/extras/PHercParis1Fr39_54keV_surface_volume.json",
       "sha256": "a0a82a127a164963e4ad58d1d1873c1cfc5c9391125baf35eb8806a25d320519",
       "http": {
-        "status": 206,
+        "status": 200,
         "content_length": "442",
-        "content_range": "bytes 0-441/442",
         "last_modified": "Thu, 02 Mar 2023 14:44:14 GMT",
         "etag": "\"6400b63e-1ba\"",
-        "content_type": "application/json",
         "bytes_fetched": 442
       },
       "json": {
@@ -579,12 +567,10 @@
       "url": "https://dl.ash2txt.org/fragments/Frag4/PHercParis1Fr39.volpkg/working/54keV_exposed_surface/extras/PHercParis1Fr39_54keV_surface_volume_grid2x1.txt",
       "sha256": "bf303650545a47fd256549ad6fa71b3a67e5a3e1764acfa8d6dc2bd068b99804",
       "http": {
-        "status": 206,
+        "status": 200,
         "content_length": "120",
-        "content_range": "bytes 0-119/120",
         "last_modified": "Thu, 02 Mar 2023 14:50:06 GMT",
         "etag": "\"6400b79e-78\"",
-        "content_type": "text/plain",
         "bytes_fetched": 120
       },
       "text": "PHercParis1Fr39_54keV_surface_volume_grid2x1_row0_col0.json\nPHercParis1Fr39_54keV_surface_volume_grid2x1_row1_col0.json\n"
@@ -593,12 +579,10 @@
       "url": "https://dl.ash2txt.org/fragments/Frag4/PHercParis1Fr39.volpkg/working/54keV_exposed_surface/extras/PHercParis1Fr39_54keV_surface_volume_grid2x1_row0_col0.json",
       "sha256": "4368f1a8d6ce56e342caaaec5ddbffeb02d70cced5d95151e97b2b3ccac67ab0",
       "http": {
-        "status": 206,
+        "status": 200,
         "content_length": "493",
-        "content_range": "bytes 0-492/493",
         "last_modified": "Thu, 02 Mar 2023 14:50:06 GMT",
         "etag": "\"6400b79e-1ed\"",
-        "content_type": "application/json",
         "bytes_fetched": 493
       },
       "json": {
@@ -623,12 +607,10 @@
       "url": "https://dl.ash2txt.org/fragments/Frag4/PHercParis1Fr39.volpkg/working/54keV_exposed_surface/extras/PHercParis1Fr39_54keV_surface_volume_grid2x1_row1_col0.json",
       "sha256": "38bb9125a768cef83ff7bb688558c7425ac90f5615ede17e28ec55bc5469f310",
       "http": {
-        "status": 206,
+        "status": 200,
         "content_length": "496",
-        "content_range": "bytes 0-495/496",
         "last_modified": "Thu, 02 Mar 2023 14:50:06 GMT",
         "etag": "\"6400b79e-1f0\"",
-        "content_type": "application/json",
         "bytes_fetched": 496
       },
       "json": {
@@ -653,12 +635,10 @@
       "url": "https://dl.ash2txt.org/fragments/Frag4/PHercParis1Fr39.volpkg/volumes_zarr/54keV_3.24um_.zarr/.zattrs",
       "sha256": "97e968dbbf11cc856dc57648aaaa9e6cade5e6575472dcfdeac7cfa50f546dd9",
       "http": {
-        "status": 206,
+        "status": 200,
         "content_length": "3018",
-        "content_range": "bytes 0-3017/3018",
         "last_modified": "Wed, 19 Feb 2025 16:12:52 GMT",
         "etag": "\"67b60304-bca\"",
-        "content_type": "application/octet-stream",
         "bytes_fetched": 3018
       },
       "json": {
@@ -768,12 +748,10 @@
       "url": "https://dl.ash2txt.org/fragments/Frag4/PHercParis1Fr39.volpkg/volumes_zarr/54keV_3.24um_.zarr/0/.zarray",
       "sha256": "3b20f4f293b5a8c902f9e0f3438d1f8243f41e591cbe63be45f3dd202eada3ff",
       "http": {
-        "status": 206,
+        "status": 200,
         "content_length": "401",
-        "content_range": "bytes 0-400/401",
         "last_modified": "Wed, 19 Feb 2025 16:12:52 GMT",
         "etag": "\"67b60304-191\"",
-        "content_type": "application/octet-stream",
         "bytes_fetched": 401
       },
       "json": {
@@ -803,22 +781,28 @@
       }
     }
   },
-  "binary_header_probes_range_only": {
+  "binary_header_probes_exact_metadata_ranges": {
     "raw_ir_1000nm_tif": {
       "url": "https://dl.ash2txt.org/fragments/Frag4/PHercParis1Fr39.volpkg/working/reference/PHerc%20Paris%201%20Cornici%202-FRR%2039-01392-1000nmS40-FStop%208-Lens%3D.tif",
+      "ranges_fetched": [
+        "0-7",
+        "8-9",
+        "10-201"
+      ],
+      "total_bytes_fetched": 202,
+      "image_pixel_bytes_fetched": 0,
       "http": {
         "status": 206,
-        "content_length": "4096",
-        "content_range": "bytes 0-4095/6326014",
+        "content_range": "bytes 10-201/6326014",
         "last_modified": "Sun, 29 Jan 2023 22:33:44 GMT",
         "etag": "\"63d6f448-6086fe\"",
-        "content_type": "image/tiff",
-        "bytes_fetched": 4096
+        "bytes_fetched": 192
       },
       "header": {
         "format": "TIFF",
         "endian": "<",
         "ifd_offset": 8,
+        "n_entries": 16,
         "tags": {
           "ImageWidth": 3072,
           "ImageLength": 2056,
@@ -826,30 +810,32 @@
           "Compression": 1,
           "PhotometricInterpretation": 3,
           "SamplesPerPixel": 1,
-          "XResolution": {
-            "type": 5,
-            "count": 1,
-            "val_or_off": 206
-          },
-          "YResolution": {
-            "type": 5,
-            "count": 1,
-            "val_or_off": 214
-          },
           "ResolutionUnit": 2
         }
       }
     },
     "ref_photo_imgA_jpg": {
       "url": "https://dl.ash2txt.org/fragments/Frag4/PHercParis1Fr39.volpkg/working/reference/PHercParis1-Fg39_ImgA.jpg",
+      "ranges_fetched": [
+        "0-1",
+        "2-5",
+        "7633-7636",
+        "14511-14514",
+        "15089-15092",
+        "27911-27914",
+        "28045-28048",
+        "28051-28054",
+        "28067-28070",
+        "28071-28076"
+      ],
+      "total_bytes_fetched": 40,
+      "image_pixel_bytes_fetched": 0,
       "http": {
         "status": 206,
-        "content_length": "32768",
-        "content_range": "bytes 0-32767/1922477",
+        "content_range": "bytes 28071-28076/1922477",
         "last_modified": "Sun, 29 Jan 2023 22:33:44 GMT",
         "etag": "\"63d6f448-1d55ad\"",
-        "content_type": "image/jpeg",
-        "bytes_fetched": 32768
+        "bytes_fetched": 6
       },
       "header": {
         "format": "JPEG",
@@ -861,14 +847,26 @@
     },
     "ref_photo_imgB_jpg": {
       "url": "https://dl.ash2txt.org/fragments/Frag4/PHercParis1Fr39.volpkg/working/reference/PHercParis1-Fg39_ImgB.jpg",
+      "ranges_fetched": [
+        "0-1",
+        "2-5",
+        "7315-7318",
+        "13875-13878",
+        "14453-14456",
+        "27268-27271",
+        "27402-27405",
+        "27408-27411",
+        "27424-27427",
+        "27428-27433"
+      ],
+      "total_bytes_fetched": 40,
+      "image_pixel_bytes_fetched": 0,
       "http": {
         "status": 206,
-        "content_length": "32768",
-        "content_range": "bytes 0-32767/1588949",
+        "content_range": "bytes 27428-27433/1588949",
         "last_modified": "Sun, 29 Jan 2023 22:33:44 GMT",
         "etag": "\"63d6f448-183ed5\"",
-        "content_type": "image/jpeg",
-        "bytes_fetched": 32768
+        "bytes_fetched": 6
       },
       "header": {
         "format": "JPEG",
@@ -880,14 +878,17 @@
     },
     "aligned_ir_png": {
       "url": "https://dl.ash2txt.org/fragments/Frag4/PHercParis1Fr39.volpkg/working/54keV_exposed_surface/extras/PHercParis1Fr39_54keV_ir.png",
+      "ranges_fetched": [
+        "0-32"
+      ],
+      "total_bytes_fetched": 33,
+      "image_pixel_bytes_fetched": 0,
       "http": {
         "status": 206,
-        "content_length": "64",
-        "content_range": "bytes 0-63/12035921",
+        "content_range": "bytes 0-32/12035921",
         "last_modified": "Wed, 01 Mar 2023 00:51:53 GMT",
         "etag": "\"63fea1a9-b7a751\"",
-        "content_type": "image/png",
-        "bytes_fetched": 64
+        "bytes_fetched": 33
       },
       "header": {
         "format": "PNG",
@@ -900,14 +901,17 @@
     },
     "alignment_psd": {
       "url": "https://dl.ash2txt.org/fragments/Frag4/PHercParis1Fr39.volpkg/working/54keV_exposed_surface/extras/PHercParis1Fr39_54keV_alignment.psd",
+      "ranges_fetched": [
+        "0-25"
+      ],
+      "total_bytes_fetched": 26,
+      "image_pixel_bytes_fetched": 0,
       "http": {
         "status": 206,
-        "content_length": "64",
-        "content_range": "bytes 0-63/207434269",
+        "content_range": "bytes 0-25/207434269",
         "last_modified": "Wed, 01 Mar 2023 00:37:44 GMT",
         "etag": "\"63fe9e58-c5d321d\"",
-        "content_type": "application/octet-stream",
-        "bytes_fetched": 64
+        "bytes_fetched": 26
       },
       "header": {
         "format": "PSD",
@@ -921,14 +925,17 @@
     },
     "inklabels_png": {
       "url": "https://dl.ash2txt.org/fragments/Frag4/PHercParis1Fr39.volpkg/working/54keV_exposed_surface/PHercParis1Fr39_54keV_inklabels.png",
+      "ranges_fetched": [
+        "0-32"
+      ],
+      "total_bytes_fetched": 33,
+      "image_pixel_bytes_fetched": 0,
       "http": {
         "status": 206,
-        "content_length": "64",
-        "content_range": "bytes 0-63/98366",
+        "content_range": "bytes 0-32/98366",
         "last_modified": "Wed, 01 Mar 2023 00:46:52 GMT",
         "etag": "\"63fea07c-1803e\"",
-        "content_type": "image/png",
-        "bytes_fetched": 64
+        "bytes_fetched": 33
       },
       "header": {
         "format": "PNG",
@@ -941,14 +948,17 @@
     },
     "mask_png": {
       "url": "https://dl.ash2txt.org/fragments/Frag4/PHercParis1Fr39.volpkg/working/54keV_exposed_surface/PHercParis1Fr39_54keV_mask.png",
+      "ranges_fetched": [
+        "0-32"
+      ],
+      "total_bytes_fetched": 33,
+      "image_pixel_bytes_fetched": 0,
       "http": {
         "status": 206,
-        "content_length": "64",
-        "content_range": "bytes 0-63/54426",
+        "content_range": "bytes 0-32/54426",
         "last_modified": "Wed, 01 Mar 2023 22:03:16 GMT",
         "etag": "\"63ffcba4-d49a\"",
-        "content_type": "image/png",
-        "bytes_fetched": 64
+        "bytes_fetched": 33
       },
       "header": {
         "format": "PNG",
@@ -961,14 +971,17 @@
     },
     "surface_png": {
       "url": "https://dl.ash2txt.org/fragments/Frag4/PHercParis1Fr39.volpkg/working/54keV_exposed_surface/extras/PHercParis1Fr39_54keV.png",
+      "ranges_fetched": [
+        "0-32"
+      ],
+      "total_bytes_fetched": 33,
+      "image_pixel_bytes_fetched": 0,
       "http": {
         "status": 206,
-        "content_length": "64",
-        "content_range": "bytes 0-63/77850537",
+        "content_range": "bytes 0-32/77850537",
         "last_modified": "Thu, 02 Mar 2023 14:43:27 GMT",
         "etag": "\"6400b60f-4a3e7a9\"",
-        "content_type": "image/png",
-        "bytes_fetched": 64
+        "bytes_fetched": 33
       },
       "header": {
         "format": "PNG",
@@ -981,20 +994,33 @@
     },
     "surface_volume_slice00_tif": {
       "url": "https://dl.ash2txt.org/fragments/Frag4/PHercParis1Fr39.volpkg/working/54keV_exposed_surface/PHercParis1Fr39_54keV_surface_volume/00.tif",
+      "ranges_fetched": [
+        "0-7",
+        "118745256-118745257",
+        "118745258-118745401"
+      ],
+      "total_bytes_fetched": 154,
+      "image_pixel_bytes_fetched": 0,
       "http": {
         "status": 206,
-        "content_length": "4096",
-        "content_range": "bytes 0-4095/118745433",
+        "content_range": "bytes 118745258-118745401/118745433",
         "last_modified": "Wed, 01 Mar 2023 22:46:29 GMT",
         "etag": "\"63ffd5c5-713e959\"",
-        "content_type": "image/tiff",
-        "bytes_fetched": 4096
+        "bytes_fetched": 144
       },
       "header": {
         "format": "TIFF",
         "endian": "<",
         "ifd_offset": 118745256,
-        "note": "IFD beyond header probe"
+        "n_entries": 12,
+        "tags": {
+          "ImageWidth": 6064,
+          "ImageLength": 9791,
+          "BitsPerSample": 16,
+          "Compression": 1,
+          "PhotometricInterpretation": 1,
+          "SamplesPerPixel": 1
+        }
       }
     }
   }
