@@ -63,6 +63,10 @@ Cette étape vient après le recalage et seulement s'il est admis.
 - Tirage d'une fenêtre de réglage et d'une fenêtre d'évaluation, séparées d'au moins 512 px, par une graine publiée avant le tirage. Aucun critère d'encre ni de prédiction.
 - Coût estimé : environ 68 Mo par fenêtre (1024² × 65 couches en uint8), contre environ 47 Go pour le segment entier. La lecture par morceaux suffit, sans dépense.
 
+## 5 bis. Ce que mesurerait le benchmark
+
+Le protocole statistique de Homère (#105, commentaire 7909138960) est repris ici sur un point. Une photo montre l'encre de surface visible, pas l'encre sous la surface que lit le CT d'un rouleau enroulé. L'estimand serait donc la détection de l'encre de surface photographiée sur MAN5. Un chiffre obtenu là ne s'étend ni à la lecture sous la surface ni aux trois rouleaux du cycle 2. L'erreur de recalage du §4 agit comme un bruit d'étiquette : la vérité photo est dilatée puis érodée de cette erreur, et si le verdict change, il n'est pas robuste. Une réserve s'applique au protocole : il pose M3 comme non entraîné sur ces photos. Pour MAN5, c'est un indice de date ; pour les fragments, ce n'est pas établi (§2).
+
 ## 6. Ce qui n'est pas proposé
 
 - Aucun benchmark de performance sur MAN5 avant l'admission du recalage.
