@@ -125,9 +125,19 @@ def register(fit_src, fit_dst, check_src, check_dst, *, um_per_px: float | None 
     check_src, check_dst = _as_points(check_src), _as_points(check_dst)
     if check_src.shape != check_dst.shape:
         raise ValueError("check landmarks must pair one to one")
-    shared = {tuple(p) for p in fit_src} & {tuple(p) for p in check_src}
-    if shared:
-        raise ValueError(f"{len(shared)} landmark(s) are both fitting and check points; the sets must be disjoint")
+    if fit_src.shape != fit_dst.shape:
+        raise ValueError("fitting landmarks must pair one to one")
+    if len(check_src) == 0:
+        raise ValueError("at least one check landmark is required")
+    # Coordinates identify a point only within their own frame.
+    for frame, fitting, checking in (("source", fit_src, check_src),
+                                     ("destination", fit_dst, check_dst)):
+        fit_points = set(map(tuple, fitting))
+        check_points = set(map(tuple, checking))
+        if len(fit_points) != len(fitting) or len(check_points) != len(checking):
+            raise ValueError(f"duplicate landmark in {frame} coordinates")
+        if fit_points & check_points:
+            raise ValueError(f"fitting and check landmarks must be disjoint in the {frame} frame")
     if um_per_px is not None and not (np.isfinite(um_per_px) and um_per_px > 0):
         raise ValueError("um_per_px must be a positive local surface scale")
     family, selection = select_family(fit_src, fit_dst, tie_px)
