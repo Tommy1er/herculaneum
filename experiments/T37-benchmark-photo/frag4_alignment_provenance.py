@@ -21,6 +21,7 @@ import hashlib
 import json
 import re
 import struct
+import subprocess
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -322,6 +323,30 @@ def png_time(read) -> str | None:
         pos += 12 + length
 
 
+def ppm_header(read) -> list[str]:
+    """Text header of a volume-cartographer .ppm, stopping exactly at its '<>' terminator."""
+    head = read(0, 48)
+    if b"<>" in head:
+        raise PsdError("PPM header shorter than expected")
+    while not head.endswith(b"<>\n"):
+        if len(head) >= 256:
+            raise PsdError("PPM header terminator not found")
+        head += read(len(head), 1)
+    return head.decode("ascii").split("\n")[:-2]
+
+
+def min_upsampling_if_filled(raw: tuple[int, int], embedded: tuple[int, int]) -> float:
+    """Lower bound on a similarity's scale, for any rotation and crop, if photo content fills
+    the embedded rectangle: that rectangle's diagonal cannot exceed the scaled raw diagonal."""
+    return float(np.hypot(*embedded) / np.hypot(*raw))
+
+
+def git_state() -> dict:
+    def git(*a):
+        return subprocess.check_output(["git", "-C", str(REPO), *a], text=True).strip()
+    return {"git_commit": git("rev-parse", "HEAD"), "git_dirty": bool(git("status", "--porcelain"))}
+
+
 def outside_repo(path: Path) -> Path:
     path = path.resolve()
     if path.is_relative_to(REPO):
@@ -335,6 +360,7 @@ def main() -> None:
     ap.add_argument("--private-npz", type=Path, help="write pins and mesh here, outside the repository")
     args = ap.parse_args()
     private = outside_repo(args.private_npz) if args.private_npz else None
+    state = git_state()
 
     read = HttpReader(EXTRAS + "_alignment.psd")
     psd = read_psd(read)
@@ -349,10 +375,10 @@ def main() -> None:
     for key, url in {"ct_texture_tif": EXTRAS + ".tif", "ppm": EXTRAS + ".ppm",
                      "surface_volume_ppm": EXTRAS + "_surface_volume.ppm"}.items():
         r = HttpReader(url)
-        head = r(0, 128)
-        files[key] = {"last_modified": r.last_modified}
-        if url.endswith(".ppm"):
-            files[key]["header"] = head[:head.index(b"<>")].decode().split("\n")[:-1]
+        header = ppm_header(r) if url.endswith(".ppm") else None
+        if header is None:
+            r(0, 8)
+        files[key] = {"last_modified": r.last_modified, **({"header": header} if header else {})}
     for key, url in {"inklabels_png": SURFACE + "PHercParis1Fr39_54keV_inklabels.png",
                      "aligned_ir_png": EXTRAS + "_ir.png"}.items():
         r = HttpReader(url)
@@ -362,6 +388,7 @@ def main() -> None:
     result = {
         "schema_version": "t37-frag4-alignment-provenance-v1",
         "timestamp_utc": datetime.now(timezone.utc).isoformat(),
+        **state,
         "script_sha256": sha256_file(Path(__file__)),
         "scope": "headers, XMP and layer records only; no channel data, thumbnail, filter cache or label pixel requested",
         "psd_bytes_requested": psd_read,
@@ -372,7 +399,7 @@ def main() -> None:
         "embedded_photo": {
             "name": name, "size_wh": [w, h], "xmp": xmp_summary(inner["xmp"]),
             "raw_to_embedded": "not recorded",
-            "min_upsampling_if_similarity": round(max(w, h) / max(RAW_IR_SIZE), 3),
+            "min_upsampling_if_similarity_and_filled": round(min_upsampling_if_filled(RAW_IR_SIZE, (w, h)), 3),
         },
         "warp_embedded_to_aligned": warp_summary(warp, photo),
         "files": files,

@@ -177,3 +177,20 @@ def test_private_output_is_refused_inside_the_repository(tmp_path):
     with pytest.raises(ValueError, match="public repository"):
         fp.outside_repo(ROOT / "experiments" / "pins.npz")
     assert fp.outside_repo(tmp_path / "pins.npz")
+
+
+def test_ppm_header_stops_at_its_terminator():
+    header = b"width: 6064\nheight: 9791\ndim: 6\nordered: true\ntype: double\nversion: 1\n<>\n"
+    read = Mem(header + FORBIDDEN * 20)
+    assert fp.ppm_header(read)[-1] == "version: 1"
+    assert max(s + n for s, n in read.ranges) == len(header)
+    with pytest.raises(fp.PsdError, match="terminator"):
+        fp.ppm_header(Mem(b"x" * 400))
+
+
+def test_upsampling_bound_holds_for_a_rotated_crop():
+    # A crop rotated by the angle between the two diagonals is longer than the raw long side.
+    raw, scale = (3072, 2056), 3.0
+    crop = (scale * np.hypot(*raw) * 0.999, 1.0)
+    assert crop[0] / raw[0] > scale
+    assert fp.min_upsampling_if_filled(raw, crop) <= scale

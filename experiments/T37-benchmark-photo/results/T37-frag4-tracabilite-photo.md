@@ -33,7 +33,7 @@ En pixels de la grille alignée. Les µm sont nominaux (3,24 µm par pixel), pas
 
 Deux contrôles confirment que le maillage décodé est bien celui appliqué : sa boîte englobante redonne celle du calque à 0,41 px près (arrondi entier), et les 47 ancres tombent sur leurs sommets à 0,000 px près.
 
-**Résolution réelle de la photo.** Si le `.tif` est la source et si le passage est une similitude, l'agrandissement est d'au moins 3,26 (10 027 / 3 072). Un pixel de photo couvre alors au moins 3,26 pixels CT, soit environ 10,6 µm nominaux. Les bords d'encre ne peuvent pas être plus fins que cela, même si la grille est à 3,24 µm.
+**Résolution réelle de la photo.** Une borne existe sous trois hypothèses non vérifiées : le `.tif` est la source, le passage est une similitude, et la photo remplit tout le rectangle intégré, sans marge ajoutée. L'agrandissement vaut alors au moins 3,16, quels que soient la rotation et le recadrage (rapport des diagonales : 11 688 / 3 697). Un pixel de photo couvrirait au moins 3,16 pixels CT, soit environ 10,2 µm nominaux, et les bords d'encre ne seraient pas plus fins que cela.
 
 ## 3. Conséquences pour le contrôle du recalage (#113, #116)
 
@@ -87,4 +87,6 @@ python experiments/T37-benchmark-photo/frag4_alignment_provenance.py \
 
 Environ 20 s. Le script lit 118 346 octets du PSD (sur 207 Mo) : en-têtes, XMP et fiches de calques. Il ne demande ni données de canaux, ni vignettes, ni cache du filtre ; un test sur PSD synthétique le vérifie pour les canaux et les vignettes. `--private-npz` écrit les ancres et le maillage, et refuse un chemin situé dans ce dépôt public.
 
-**Écart à signaler :** pendant l'exploration, avant ce script, des lectures à fenêtre fixe (300 à 600 octets) ont débordé sur le début des vignettes et du cache du filtre. Ces octets n'ont été ni décodés en image ni conservés dans le dépôt.
+Le JSON porte le commit Git exact de l'exécution, sur un arbre propre.
+
+**Écart à signaler :** pendant l'exploration, avant ce script, des lectures à fenêtre fixe (300 à 600 octets) ont débordé sur le début des vignettes et du cache du filtre. La première version du script lisait aussi une cinquantaine d'octets après l'en-tête des deux `.ppm` (coordonnées, pas des images) ; elle s'arrête maintenant au terminateur. Ces octets n'ont été ni décodés en image ni conservés dans le dépôt.
