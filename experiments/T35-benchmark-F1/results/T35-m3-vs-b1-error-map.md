@@ -55,7 +55,7 @@
 - **`B1` seul juste** : **`4 538` px (`9,04 %`)**, dont **`4 359` `B1=TP / M3=FN`** et `179` `B1=TN / M3=FP`.
 - **Tous deux faux** : `6 019` px (`12,00 %`), dont **`5 964` `FN` partagés** (`98,8 %` en composantes `≥ 64 px`, max `3 082 px`) et `55` `FP` partagés.
 
-### Signatures physiques CT des classes d'erreurs (cause de l'effondrement de `M3` sur `EVAL`)
+### Signatures physiques CT des classes d'erreurs sur `EVAL`
 
 | Classe sur `EVAL` | Pixels | Intensité CT moy. (`[19:45)`) | Contraste local `5×5` | Pic axial `argmax_z` (médiane / moy.) | Proba `M3` moy. |
 |---|---:|---:|---:|---:|---:|
@@ -66,28 +66,9 @@
 | **`M3 FN` seul (`B1=TP`)** | **`4 359`** | **`59,27`** | `4,08` | **`45,0`** / **`41,75`** | `0,1850` |
 | **`FN` partagés (`M3` et `B1`)** | **`5 964`** | **`105,52`** | `6,00` | `34,0` / `38,37` | `0,2057` |
 
-### Trois diagnostics exploitables pour la suite (piste benchmark photographique & Villa)
+### Trois observations diagnostiques prudentes
 
-1. **Dérive sévère de calibration / échelle de probabilité de `M3` à l'intérieur d'un même papyrus** : sur `CAL`, `M3` obtient `AP = 0,6915` et calibre son seuil à `0,8540` ; `1 305 px` plus loin sur `EVAL`, la probabilité moyenne de `M3` sur l'encre chute à `0,2016` (sous le non-encre `0,2280`), réduisant le rappel à `0,68 %` (`1` seule composante connexe de `10 323` FN).
-2. **Corrélation avec le décalage axial en profondeur `z`** : les seuls pixels où `M3` répond fortement (`TP`/`FP`) ont leur pic axial centré (`z ≈ 29–34`), alors que les `4 359` `FN` propres à `M3` (captés par `B1`) ont un pic axial médian à **`z = 45`** (bord de la fenêtre `[19:45)`).
-3. **Modes d'erreur strictement complémentaires entre `M3` et `B1`** : `B1` (`pol = -1`) échoue par faux positifs massifs sur les bandes sombres de fibres (`15 028` FP, `98,5 %` en amas `≥ 64 px`), que `M3` rejette proprement (`14 973` TN) ; inversement, `M3` rate en bloc les zones d'encre décalées en profondeur ou en contraste.
-
-## 4. Reproductibilité et limites
-
-- **Script** : [`experiments/T35-benchmark-F1/m3_vs_b1_error_map.py`](../m3_vs_b1_error_map.py) (`SHA-256` `a4dd394f…`, commit `5e929b8` ; `git_dirty: true` dans le JSON uniquement parce que le PNG venait d'être écrit dans le dépôt avant l'appel `git_info()`).
-- **Archives** : [`T35-m3-vs-b1-error-map.json`](T35-m3-vs-b1-error-map.json), [`T35-m3-vs-b1-error-map.png`](T35-m3-vs-b1-error-map.png) (`SHA-256` `ebe48223…`).
-- **Temps / RAM** : `146,60 s` wall time sur 2 cœurs CPU (`15,17 s` garde + `61,22 s` CAL + `58,02 s` EVAL), pic RSS `1 408,0 Mo`.
-- **Limites** : une seule paire `CAL`/`EVAL` sur un seul papyrus de réglage historique (`PHerc1667`, hors test réservé) ; résultat **strictement exploratoire et diagnostique**, ne constituant ni un test confirmatoire ni une évaluation générale de `M3` sur d'autres rouleaux.
-
-```bash
-PYTHONPATH=src /tmp/f1_venv/bin/python experiments/T35-benchmark-F1/m3_vs_b1_error_map.py \
-  --weights /tmp/f1_cache/timesformer_GP_scroll1.safetensors \
-  --data data/h003/P1667-R1_tune_only.npz \
-  --manifest experiments/H003-cycle1/regions/P1667-R1/data-manifest.json \
-  --out-json experiments/T35-benchmark-F1/results/T35-m3-vs-b1-error-map.json \
-  --out-png experiments/T35-benchmark-F1/results/T35-m3-vs-b1-error-map.png
-```
- l'encre tombe à `0,2016` (sous le non-encre `0,2280`, `AP = 0,1709`), réduisant la fraction prédite positive à `0,61 %` (`1` seule composante connexe de `10 323` FN).
+1. **Dérive d'échelle et de classement de `M3` entre deux zones du même papyrus** : sur `CAL`, `M3` obtient `AP = 0,6915` et calibre son seuil à `0,8540` ; `1 305 px` plus loin sur `EVAL`, sa probabilité moyenne sur l'encre tombe à `0,2016` (sous le non-encre `0,2280`, `AP = 0,1709`), réduisant la fraction prédite positive à `0,61 %` (`1` seule composante connexe de `10 323` FN).
 2. **Association statistique observée avec `argmax_z` (sans preuve causale du feuillet porteur d'encre)** : sur `EVAL`, les `305` pixels positifs de `M3` présentent un maximum d'intensité CT médian autour de `z ≈ 29–34`, alors que les `4 359` FN propres à `M3` (captés par `B1`) ont un maximum CT médian à `z = 45`. Un maximum d'intensité CT à `z = 45` ne prouve toutefois pas à lui seul la position du feuillet porteur d'encre (il peut refléter un feuillet voisin plus brillant) ; c'est une piste d'investigation, pas une cause démontrée.
 3. **Recouvrement partiel des erreurs entre `M3` et `B1`** : les deux méthodes partagent **`5 964` FN** (plus de la moitié de l'encre de `EVAL`). Sur le reste, leurs erreurs divergent : `B1` (`pol = -1`) produit `15 028` FP en bandes horizontales de fibres (`98,5 %` en amas `≥ 64 px`) que `M3` rejette (`14 973` M3-TN / B1-FP), tandis que `M3` manque `4 359` pixels d'encre sombres détectés par `B1`.
 
