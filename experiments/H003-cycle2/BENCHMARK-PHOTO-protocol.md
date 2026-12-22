@@ -3,7 +3,7 @@
 Mandat 21/12 : protocole statistique du benchmark photographique (voie A, #105). Vérité terrain = encre visible tracée à la main depuis photo IR alignée, **indépendante de tout modèle d'encre**. Volet **séparé, exploratoire** ; ne remplace pas le cycle 2 confirmatoire (0009B/0841/0500P2, bloqué #3057). Non gelé, aucun test réservé.
 
 ## 1. Estimand et portée (à figer avant toute mesure)
-« Accord des prédictions CT (M3, B1) avec l'encre **visible en surface** tracée depuis la photo IR, sur les **fragments/MAN5 photographiés** ». **Pas** une généralisation aux rouleaux ni à l'encre subsurface. Les fragments ne sont **pas comparables** aux trois rouleaux (échantillons physiques distincts) → estimand restreint aux fragments photographiés admissibles. Consigner cette portée dans tout rapport.
+« Accord des prédictions CT (M3, B1) avec l'encre **visible en surface** tracée depuis la photo IR, sur les **fragments photographiés admissibles** » — **Frag4 (PHercParis1Fr39) candidat prioritaire** (chaîne raw IR→aligné→inklabels documentée, #114) ; **MAN5 dépriorisé** pour la validation d'encre (photo extérieure ne établissant pas la vérité terrain, géométrie #2369 contestée, lignée ResNet3D/DINO non indépendante). **Pas** une généralisation aux rouleaux ni à l'encre subsurface. Les fragments ne sont **pas comparables** aux trois rouleaux (échantillons physiques distincts) → estimand restreint aux fragments photographiés admissibles. Consigner cette portée dans tout rapport.
 
 ## 2. Audit d'indépendance (Chonk)
 - **Vérité terrain** : tracé main depuis photo IR → indépendant des modèles d'encre (pas d'auto_grown). Vérifier l'absence de modèle dans la chaîne de tracé (documentation Villa).
@@ -45,3 +45,6 @@ Identifier **où** les modèles échouent, par type :
 (1) Jeu MAN5/fragments localisé + photo + masque tracé main ; (2) indépendance modèle auditée ; (3) recalage photo↔CT quantifié + sensibilité ; (4) pixels/fragments comptés, puissance estimée ; (5) estimand/portée figés ; (6) GO directeur pour l'inférence exploratoire. Sinon descriptif/pilote séparé.
 
 — Homere, contradicteur quantitatif indépendant
+
+
+**Décision Frag4 (22/12, mandat #53)** : aucun fragment n'est admissible au scoring tant que (i) l'alignement photo↔CT n'est pas quantifié par points de contrôle disjoints (#113) et propagé (sensibilité translation), (ii) l'indépendance des inklabels vis-à-vis de la lignée M3 n'est pas auditée, (iii) la géométrie d'étiquettes (#2369) n'est pas cohérente. Tant que non levé → **descriptif/pilote séparé**, pas de chiffre de performance. MAN5 géométrie distincte différée.
