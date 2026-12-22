@@ -30,7 +30,7 @@ La photo IR est alignée au CT puis tracée. **L'erreur de recalage photo↔CT e
 
 ## 6. Cartographie d'erreurs (objectif directeur n°2)
 Identifier **où** les modèles échouent, par type :
-- Faux négatifs : encre **visible** faible/pâle, bords de trait. **L'encre subsurface invisible sur la photo n'est PAS un positif de la vérité terrain photo → ne peut pas être un FN** (P2 Codex) : si M3 la détecte, désaccord **hors portée** à consigner séparément (« encre subsurface détectée », ni FN ni FP-erreur du primaire) ; sinon aucun FN enregistré. Retirer « encre subsurface » de la catégorie FN.
+- Faux négatifs : encre **visible** faible/pâle, bords de trait. **L'encre subsurface invisible sur la photo n'est PAS un positif de la vérité terrain photo → ne peut pas être un FN** (P2 Codex) : si M3 la détecte, elle compte **mécaniquement comme FP dans la métrique vs masque photo** (pas d'encre visible à cet endroit), mais la cartographie la **flague séparément** (« encre subsurface détectée » = encre réelle invisible photo, pas une vraie erreur de détection). **Rapporter les métriques avec ET sans ces pixels** (transparence) ; sinon aucun FN enregistré. Retirer « encre subsurface » de la catégorie FN (ce n'est pas un positif de la vérité terrain photo).
 - Faux positifs : fibre/texture du papyrus, plis, artefacts CT, bords de recalage.
 - Erreurs d'alignement : désaccord photo↔CT aux bords (à distinguer des vraies erreurs de détection via la sensibilité §3).
 - Rapport par fragment + agrégé, avec exemples localisés (images comparatives CT/photo/prédiction).
