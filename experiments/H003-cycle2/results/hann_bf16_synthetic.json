@@ -1,0 +1,72 @@
+{
+  "task": "HANN-bf16-before-after-synthetic",
+  "author": "Homere",
+  "volume": "synthetic_volume 26x128x128, pooled_logits out=4",
+  "labels": "bande synthetique (x40-70,y20-110)",
+  "threshold_operating": 181,
+  "hann_pixels_changed": 111,
+  "hann_amp_max": 174,
+  "bf16_pixels_changed": 2489,
+  "bf16_amp_max": 1,
+  "hann_affected_median_prob": 173,
+  "sweep": [
+    {
+      "thr": 20,
+      "f05_villa": 0.2143,
+      "f05_fixed": 0.214,
+      "f05_bf16": 0.214
+    },
+    {
+      "thr": 40,
+      "f05_villa": 0.2146,
+      "f05_fixed": 0.214,
+      "f05_bf16": 0.214
+    },
+    {
+      "thr": 60,
+      "f05_villa": 0.2148,
+      "f05_fixed": 0.2141,
+      "f05_bf16": 0.2141
+    },
+    {
+      "thr": 80,
+      "f05_villa": 0.2127,
+      "f05_fixed": 0.2118,
+      "f05_bf16": 0.2119
+    },
+    {
+      "thr": 100,
+      "f05_villa": 0.1974,
+      "f05_fixed": 0.1964,
+      "f05_bf16": 0.1964
+    },
+    {
+      "thr": 120,
+      "f05_villa": 0.1836,
+      "f05_fixed": 0.1825,
+      "f05_bf16": 0.1826
+    },
+    {
+      "thr": 140,
+      "f05_villa": 0.1718,
+      "f05_fixed": 0.1706,
+      "f05_bf16": 0.1704
+    },
+    {
+      "thr": 160,
+      "f05_villa": 0.1566,
+      "f05_fixed": 0.1551,
+      "f05_bf16": 0.1552
+    },
+    {
+      "thr": 180,
+      "f05_villa": 0.2137,
+      "f05_fixed": 0.2136,
+      "f05_bf16": 0.2132
+    }
+  ],
+  "max_abs_dHann": 0.0015,
+  "max_abs_dbf16": 0.0003,
+  "note": "bf16 simule par arrondi de sortie (sous-estime le bf16 interne M3 reel 38.6%/+-2); impact reel a mesurer sur carte M3. Hann affecte le bord (prob mediane 173 ~ seuil 181), impact detection negligeable au seuil operatoire.",
+  "conclusion": "Materielite detection Hann FAIBLE au seuil operatoire (<=0.0015 F0.5, ~0 a 181). Correctif correct mais gain detection probablement negligeable. Confirmer sur carte M3 reelle."
+}
