@@ -142,3 +142,40 @@ def test_collinear_fitting_landmarks_never_select_affine():
     family, sel = lr.select_family(src, dst)
     assert family == "translation"
     assert sel["loo_median_px"]["affine"] == float("inf")
+
+
+def test_reused_destination_landmark_is_refused_even_with_distinct_sources():
+    fs, cs = split(grid_points())
+    fd, cd = fs + 10, cs + 10
+    cd[0] = fd[0]
+    with pytest.raises(ValueError, match="disjoint"):
+        lr.register(fs, fd, cs, cd)
+
+
+@pytest.mark.parametrize("index", range(4))
+def test_duplicate_within_either_set_or_frame_is_refused(index):
+    fs, cs = split(grid_points())
+    points = [fs, fs + 10, cs, cs + 10]
+    points[index][1] = points[index][0]
+    with pytest.raises(ValueError, match="duplicate"):
+        lr.register(*points)
+
+
+def test_repeated_check_pair_cannot_inflate_sample_size():
+    fs, cs = split(grid_points())
+    repeated = np.repeat(cs[:1], 64, axis=0)
+    with pytest.raises(ValueError, match="duplicate"):
+        lr.register(fs, fs, repeated, repeated)
+
+
+def test_empty_check_set_is_refused_before_statistics():
+    fs, cs = split(grid_points())
+    with pytest.raises(ValueError, match="at least one check"):
+        lr.register(fs, fs, cs[:0], cs[:0])
+
+
+def test_matching_coordinates_across_different_frames_are_allowed():
+    fs, cs = split(grid_points())
+    offset = cs[0] - fs[0]
+    report = lr.register(fs, fs + offset, cs, cs + offset)
+    assert report.summary["max_px"] < 1e-6
