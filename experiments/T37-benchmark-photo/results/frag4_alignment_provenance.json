@@ -1,0 +1,206 @@
+{
+  "schema_version": "t37-frag4-alignment-provenance-v1",
+  "timestamp_utc": "2026-12-22T10:10:33.532264+00:00",
+  "git_commit": "927d850218a9005ca26549bd4e81d9b4ba6593bd",
+  "git_dirty": false,
+  "script_sha256": "6f70151ca8a585ea9b0283b3f0f86193865234b33931e21621e77ded9b5d8457",
+  "scope": "headers, XMP and layer records only; no channel data, thumbnail, filter cache or label pixel requested",
+  "psd_bytes_requested": 118346,
+  "psd": {
+    "size_wh": [
+      6064,
+      9791
+    ],
+    "last_modified": "Wed, 01 Mar 2023 00:37:44 GMT",
+    "xmp": {
+      "creator_tool": "Adobe Photoshop 24.2 (Macintosh)",
+      "created_utc": "2023-02-26T18:02:09+00:00",
+      "modified_utc": "2023-03-01T00:37:43+00:00",
+      "history": [
+        {
+          "action": "created",
+          "when_utc": "2023-02-26T18:02:09+00:00",
+          "parameters": null
+        },
+        {
+          "action": "converted",
+          "when_utc": null,
+          "parameters": "from image/tiff to application/vnd.adobe.photoshop"
+        },
+        {
+          "action": "saved",
+          "when_utc": "2023-02-28T22:42:53+00:00",
+          "parameters": null
+        },
+        {
+          "action": "saved",
+          "when_utc": "2023-03-01T00:37:43+00:00",
+          "parameters": null
+        }
+      ]
+    },
+    "layers": [
+      {
+        "name": "texture",
+        "left": 0,
+        "top": 0,
+        "right": 6064,
+        "bottom": 9791
+      },
+      {
+        "name": "Color Fill 1",
+        "left": 0,
+        "top": 0,
+        "right": 6064,
+        "bottom": 9791
+      },
+      {
+        "name": "photo",
+        "left": 5,
+        "top": -43,
+        "right": 6052,
+        "bottom": 9972
+      }
+    ],
+    "sold_sha256": "6749560116dc00a0bcf04677930a6d8c651db8111197d36079d073d23dceba60"
+  },
+  "embedded_photo": {
+    "name": "photo.psb",
+    "size_wh": [
+      6005,
+      10027
+    ],
+    "xmp": {
+      "creator_tool": "Adobe Photoshop 24.2 (Macintosh)",
+      "created_utc": "2023-02-26T18:02:09+00:00",
+      "modified_utc": "2023-03-01T00:37:40+00:00",
+      "history": [
+        {
+          "action": "created",
+          "when_utc": "2023-02-26T18:02:09+00:00",
+          "parameters": null
+        },
+        {
+          "action": "converted",
+          "when_utc": null,
+          "parameters": "from image/tiff to application/vnd.adobe.photoshop"
+        },
+        {
+          "action": "saved",
+          "when_utc": "2023-02-28T22:42:53+00:00",
+          "parameters": null
+        },
+        {
+          "action": "saved",
+          "when_utc": "2023-03-01T00:37:40+00:00",
+          "parameters": null
+        }
+      ]
+    },
+    "raw_to_embedded": "not recorded",
+    "min_upsampling_if_similarity_and_filled": 3.162
+  },
+  "warp_embedded_to_aligned": {
+    "smart_object_size_wh": [
+      6005,
+      10027
+    ],
+    "placement_is_identity": true,
+    "n_pins": 47,
+    "n_vertices": 2016,
+    "n_triangles": 3656,
+    "checks": {
+      "layer_box_vs_mesh_box_max_px": 0.414,
+      "pin_target_vs_mesh_max_px": 0.0,
+      "folded_triangles": 0
+    },
+    "displacement": {
+      "median": {
+        "px": 62.05,
+        "um_nominal": 201.0
+      },
+      "p95": {
+        "px": 94.61,
+        "um_nominal": 306.5
+      },
+      "max": {
+        "px": 103.05,
+        "um_nominal": 333.9
+      }
+    },
+    "best_similarity": {
+      "scale": 0.99311,
+      "rotation_deg": -0.417,
+      "residual": {
+        "median": {
+          "px": 5.47,
+          "um_nominal": 17.7
+        },
+        "p95": {
+          "px": 13.94,
+          "um_nominal": 45.2
+        },
+        "max": {
+          "px": 42.69,
+          "um_nominal": 138.3
+        }
+      }
+    },
+    "best_affine_residual": {
+      "median": {
+        "px": 5.46,
+        "um_nominal": 17.7
+      },
+      "p95": {
+        "px": 13.75,
+        "um_nominal": 44.6
+      },
+      "max": {
+        "px": 42.91,
+        "um_nominal": 139.0
+      }
+    },
+    "local_area_ratio": {
+      "min": 0.885,
+      "p5": 0.975,
+      "median": 0.987,
+      "p95": 1.006,
+      "max": 1.095
+    }
+  },
+  "files": {
+    "ct_texture_tif": {
+      "last_modified": "Sun, 26 Feb 2023 18:02:09 GMT"
+    },
+    "ppm": {
+      "last_modified": "Sun, 26 Feb 2023 17:36:03 GMT",
+      "header": [
+        "width: 6064",
+        "height: 9791",
+        "dim: 6",
+        "ordered: true",
+        "type: double",
+        "version: 1"
+      ]
+    },
+    "surface_volume_ppm": {
+      "last_modified": "Thu, 02 Mar 2023 02:50:11 GMT",
+      "header": [
+        "width: 6064",
+        "height: 9791",
+        "dim: 6",
+        "ordered: true",
+        "type: double",
+        "version: 1.0"
+      ]
+    },
+    "inklabels_png": {
+      "png_time_utc": "2023-03-01T00:46:52+00:00",
+      "last_modified": "Wed, 01 Mar 2023 00:46:52 GMT"
+    },
+    "aligned_ir_png": {
+      "png_time_utc": "2023-03-01T00:50:54+00:00",
+      "last_modified": "Wed, 01 Mar 2023 00:51:53 GMT"
+    }
+  }
+}
