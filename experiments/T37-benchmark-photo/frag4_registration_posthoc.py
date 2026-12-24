@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import argparse
 import json
-import multiprocessing as mp
+from multiprocessing.pool import ThreadPool
 from pathlib import Path
 
 import numpy as np
@@ -45,7 +45,7 @@ def main() -> None:
     for key, a in (("photo", ph), ("ct", tx)):
         fr._F[key] = {s: fr._stack((a, s)) for s in fr.SCALES}
     rows = []
-    with mp.get_context("fork").Pool(3) as pool:
+    with ThreadPool(3) as pool:
         for scales in (fr.SCALES, *((s,) for s in fr.SCALES)):
             r = np.array(pool.map(fr._score, [("photo", x, y, 0, 0, scales, fr.RADIUS) for x, y in xy], 8))
             n = np.array(pool.map(fr._score, [("photo", *q, scales, fr.RADIUS) for q in null], 8))

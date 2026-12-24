@@ -12,9 +12,9 @@ from __future__ import annotations
 
 import argparse
 import json
-import multiprocessing as mp
 import struct
 import sys
+from multiprocessing.pool import ThreadPool
 from pathlib import Path
 
 import numpy as np
@@ -131,7 +131,7 @@ def subpixel(c: np.ndarray) -> tuple[float, float, float]:
     return float(c[i, j]), refine(c[i], j) - mid, refine(c[:, j], i) - mid
 
 
-_F: dict = {}               # feature stacks inherited by forked workers
+_F: dict = {}               # feature stacks shared by the worker threads
 
 
 def _score(job):
@@ -185,8 +185,7 @@ def photo_to_ct(photo: np.ndarray, ct: np.ndarray, anchors: np.ndarray, workers:
     null = [(x, y, ox, oy) for x, y in xy for ox, oy in NULL_OFFSETS
             if m <= y + oy < ph.shape[0] - m and m <= x + ox < ph.shape[1] - m
             and cover[y + oy, x + ox] >= MIN_VALID]
-    ctx = mp.get_context("fork")
-    with ctx.Pool(workers) as pool:
+    with ThreadPool(workers) as pool:
         stacks = pool.map(_stack, [(a, s) for a in (ph, moved, tx) for s in SCALES], chunksize=1)
     for i, key in enumerate(("photo", "moved", "ct")):
         _F[key] = dict(zip(SCALES, stacks[4 * i:4 * i + 4]))
@@ -196,7 +195,7 @@ def photo_to_ct(photo: np.ndarray, ct: np.ndarray, anchors: np.ndarray, workers:
             "fine": [("photo", x, y, 0, 0, SCALES[:2], RADIUS) for x, y in xy],
             "coarse": [("photo", x, y, 0, 0, SCALES[2:], RADIUS) for x, y in xy],
             "wide": [("photo", x, y, 0, 0, SCALES, 2 * RADIUS) for x, y in wide]}
-    with ctx.Pool(workers) as pool:
+    with ThreadPool(workers) as pool:
         r = {k: np.array(pool.map(_score, v, chunksize=8)) for k, v in jobs.items()}
     _F.clear()
     threshold = float(np.percentile(r["null"][::2, 0], 99))
