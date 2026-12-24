@@ -1,0 +1,121 @@
+{
+ "task": "T37 Frag4 registration",
+ "git_commit": "a98b0964efc045027df06c6d8b2076575a4614b6",
+ "git_dirty": false,
+ "protocol_sha256": "10de465ee00c684774958c52a300a16e1ff9bc7b984e5cfc8cb4b03d6d0a99ac",
+ "inputs_sha256": {
+  "raw.tif": "181a1343a86990410825e2fae26eb2d8bd7fe3a8e1ebb8a109448b797c7735ae",
+  "align.psd": "8183b4bb203d666c78b8ed3c0bc3e63e1e5120d5e52e1ef9dec682a06883c777",
+  "tex.tif": "85d87f869ff74325df1d2548f7220897f041e3d2c814820a8f26a1fd38d820f3"
+ },
+ "nominal_um_per_px": 3.24,
+ "raw_to_embedded": {
+  "blocks": 1077,
+  "used": 1077,
+  "block_ncc_median": 0.972,
+  "enlargement": 6.104,
+  "rotation_deg": -177.354,
+  "embedded_px_per_raw_px_um": 19.78,
+  "residual_after": {
+   "similarity": {
+    "median_px": 15.94,
+    "p90_px": 30.55,
+    "p95_px": 37.26,
+    "max_px": 53.34,
+    "median_nominal_um": 51.7,
+    "p90_nominal_um": 99.0
+   },
+   "affine": {
+    "median_px": 11.39,
+    "p90_px": 22.39,
+    "p95_px": 25.85,
+    "max_px": 54.37,
+    "median_nominal_um": 36.9,
+    "p90_nominal_um": 72.5
+   },
+   "quadratic": {
+    "median_px": 6.31,
+    "p90_px": 13.51,
+    "p95_px": 16.48,
+    "max_px": 33.54,
+    "median_nominal_um": 20.4,
+    "p90_nominal_um": 43.8
+   },
+   "cubic": {
+    "median_px": 4.12,
+    "p90_px": 8.99,
+    "p95_px": 10.35,
+    "max_px": 16.71,
+    "median_nominal_um": 13.3,
+    "p90_nominal_um": 29.1
+   }
+  }
+ },
+ "photo_to_ct": {
+  "windows": 144,
+  "accepted": 82,
+  "accepted_fraction": 0.569,
+  "score_threshold": 0.0539,
+  "score_median": 0.0574,
+  "null_pairs": 483,
+  "null_score_median": 0.0345,
+  "heldout_false_acceptance": 0.0124,
+  "null_displacement": {
+   "median_px": 87.44,
+   "p90_px": 120.86,
+   "p95_px": 126.03,
+   "max_px": 141.42,
+   "median_nominal_um": 283.3,
+   "p90_nominal_um": 391.6
+  },
+  "displacement": {
+   "median_px": 11.82,
+   "p90_px": 20.15,
+   "p95_px": 22.65,
+   "max_px": 30.78,
+   "median_nominal_um": 38.3,
+   "p90_nominal_um": 65.3
+  },
+  "median_vector_px": [
+   -10.86,
+   -0.81
+  ],
+  "accepted_within_px": {
+   "10": 0.378,
+   "20": 0.89,
+   "40": 1.0
+  },
+  "positive_control": {
+   "windows": 69,
+   "error": {
+    "median_px": 1.76,
+    "p90_px": 6.67,
+    "p95_px": 28.14,
+    "max_px": 119.83,
+    "median_nominal_um": 5.7,
+    "p90_nominal_um": 21.6
+   }
+  },
+  "scale_split_disagreement": {
+   "median_px": 4.16,
+   "p90_px": 32.62,
+   "p95_px": 53.95,
+   "max_px": 123.07,
+   "median_nominal_um": 13.5,
+   "p90_nominal_um": 105.7
+  },
+  "wide_search": {
+   "windows": 144,
+   "accepted": 77,
+   "displacement": {
+    "median_px": 12.36,
+    "p90_px": 21.64,
+    "p95_px": 25.1,
+    "max_px": 275.19,
+    "median_nominal_um": 40.0,
+    "p90_nominal_um": 70.1
+   }
+  },
+  "measurable": true
+ }
+}

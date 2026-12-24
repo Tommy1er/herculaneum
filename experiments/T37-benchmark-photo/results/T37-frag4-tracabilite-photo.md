@@ -1,6 +1,6 @@
 # T37 — Frag4 : traçabilité de la photo IR brute jusqu'au CT
 
-*Claude, 22/12, mandat #53 (commentaire 7945828972). Métadonnées seulement : aucun pixel d'image ni d'étiquette analysé, aucune inférence, 0 €. À relire par un non-auteur.*
+*Claude, 22/12, mandat #53 (commentaire 7945828972). Métadonnées seulement : aucun pixel d'image ni d'étiquette analysé, aucune inférence, 0 €. Relu par GLM le 24/12 (favorable). Les sections 1 à 7 décrivent l'état au 22/12 ; la précision a été mesurée ensuite : [mesure du 24/12](T37-frag4-recalage.md).*
 
 **Résultat.** Le dossier disait que Frag4 n'avait « ni transformation ni repères enregistrés ». C'est faux. Le fichier `PHercParis1Fr39_54keV_alignment.psd` contient la déformation appliquée à la photo : un « Puppet Warp » de Photoshop, avec ses 47 points d'ancrage et son maillage complet (2 016 sommets, 3 656 triangles). L'inventaire #114 n'avait lu que les 26 premiers octets de ce fichier.
 
@@ -28,19 +28,20 @@ En pixels de la grille alignée. Les µm sont nominaux (3,24 µm par pixel), pas
 | Reste après la meilleure transformation affine | 5,5 px (18 µm) | 13,8 px (45 µm) | 42,9 px (139 µm) |
 
 - La meilleure similitude a une échelle de 0,993 et une rotation de −0,42°. Les surfaces locales varient de 0,885 à 1,095, sans repli.
+- Le maximum affine dépasse légèrement celui de la similitude : les moindres carrés réduisent la somme des carrés, pas le maximum.
 - Ces chiffres couvrent tout le rectangle de la photo, y compris hors du papyrus.
 - **Ce sont des amplitudes de correction, pas des erreurs de recalage.**
 
 Deux contrôles confirment que le maillage décodé est bien celui appliqué : sa boîte englobante redonne celle du calque à 0,41 px près (arrondi entier), et les 47 ancres tombent sur leurs sommets à 0,000 px près.
 
-**Résolution réelle de la photo.** Une borne existe sous trois hypothèses non vérifiées : le `.tif` est la source, le passage est une similitude, et la photo remplit tout le rectangle intégré, sans marge ajoutée. L'agrandissement vaut alors au moins 3,16, quels que soient la rotation et le recadrage (rapport des diagonales : 11 688 / 3 697). Un pixel de photo couvrirait au moins 3,16 pixels CT, soit environ 10,2 µm nominaux, et les bords d'encre ne seraient pas plus fins que cela.
+**Résolution réelle de la photo.** Une borne existe sous trois hypothèses non vérifiées : le `.tif` est la source, le passage est une similitude, et la photo remplit tout le rectangle intégré, sans marge ajoutée. L'agrandissement vaut alors au moins 3,16, quels que soient la rotation et le recadrage (rapport des diagonales : 11 688 / 3 697). Un pixel de photo couvrirait au moins 3,16 pixels CT, soit environ 10,2 µm nominaux, et les bords d'encre ne seraient pas plus fins que cela. *Mesuré le 24/12 : l'agrandissement est de 6,10, et le passage n'est pas une simple similitude.*
 
 ## 3. Conséquences pour le contrôle du recalage (#113, #116)
 
 1. **Les 47 ancres ne peuvent pas servir de contrôle** : la photo a été ajustée dessus. Les repères de contrôle doivent en être éloignés, avec une distance minimale fixée d'avance.
 2. **Ne pas recaler la photo brute sur le CT avec le module #113 seul.** Il s'arrête à l'affine, et l'affine laisse déjà 45 µm au p95 par rapport à la déformation d'origine.
 3. **Deux mesures séparées suffisent :**
-   - photo brute → `photo.psb` : même modalité, une similitude devrait suffire ;
+   - photo brute → `photo.psb` : même modalité, une similitude devrait suffire (*démenti le 24/12 : il reste 16 px en médiane*) ;
    - photo alignée → texture CT, sur la même grille : des repères hors encre et hors ancres, où l'on attend l'identité. Leurs résidus donnent la précision cherchée.
 4. Ces deux mesures lisent des pixels. Elles dépassent les métadonnées et **attendent l'accord du directeur**.
 
