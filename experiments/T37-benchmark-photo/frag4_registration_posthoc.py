@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
-"""T37 - exploratory follow-up to frag4_registration.py: does the offset depend on fibre scale?
+"""T37 - exploratory follow-up to frag4_registration.py.
 
+Does the offset depend on fibre scale? Do the accepted windows differ from the refused ones?
+Does the result hold on windows that do not overlap?
 Written after seeing the protocol's result, so it only qualifies it. Aggregates only.
 Usage: same --private-dir, --pins and --out-json as frag4_registration.py.
 """
@@ -16,6 +18,25 @@ from PIL import Image
 from scipy import ndimage as nd
 
 import frag4_registration as fr
+
+
+def compare(values: np.ndarray, ok: np.ndarray) -> dict:
+    """Medians of both groups, and the chance that an accepted window exceeds a refused one."""
+    a, b = values[ok], values[~ok]
+    higher = (a[:, None] > b).mean() + 0.5 * (a[:, None] == b).mean()
+    return {"accepted_median": round(float(np.median(a)), 3), "refused_median": round(float(np.median(b)), 3),
+            "prob_accepted_higher": round(float(higher), 3)}
+
+
+def disjoint_subsets(xy: np.ndarray, ok: np.ndarray, px: np.ndarray) -> list[dict]:
+    """Every other row and column: windows in a subset share no pixel."""
+    col, row = (((xy - xy.min(0)) // fr.STEP) % 2).T
+    out = []
+    for r, c in ((0, 0), (0, 1), (1, 0), (1, 1)):
+        q = (row == r) & (col == c)
+        out.append({"windows": int(q.sum()), "accepted": int((q & ok).sum()),
+                    "displacement": fr.spread(px[q & ok]) if (q & ok).any() else None})
+    return out
 
 
 def main() -> None:
@@ -44,7 +65,14 @@ def main() -> None:
             and cover[y + oy, x + ox] >= fr.MIN_VALID]
     for key, a in (("photo", ph), ("ct", tx)):
         fr._F[key] = {s: fr._stack((a, s)) for s in fr.SCALES}
-    rows = []
+    def texture(a):              # rms of detail finer than about 64 native px, averaged over the window
+        a = np.where(valid, a, a[valid].mean())
+        return np.sqrt(nd.uniform_filter((a - nd.gaussian_filter(a, 16)) ** 2, 2 * fr.HALF))
+    pins = np.load(args.pins)["pin_target"] / fr.DS
+    at = xy[:, 1], xy[:, 0]
+    features = {"photo_texture_rms": texture(ph)[at], "ct_texture_rms": texture(tx)[at], "papyrus_cover": cover[at],
+                "nearest_anchor_px": np.hypot(xy[:, None, 0] - pins[:, 0], xy[:, None, 1] - pins[:, 1]).min(1) * fr.DS}
+    rows, selection, subsets = [], None, None
     with ThreadPool(3) as pool:
         for scales in (fr.SCALES, *((s,) for s in fr.SCALES)):
             r = np.array(pool.map(fr._score, [("photo", x, y, 0, 0, scales, fr.RADIUS) for x, y in xy], 8))
@@ -52,12 +80,17 @@ def main() -> None:
             ok = r[:, 0] > np.percentile(n[::2, 0], 99)
             d = r[:, 1:] * fr.DS
             mid = np.median(d[ok], 0)
+            if scales == fr.SCALES:
+                selection = {k: compare(v, ok) for k, v in features.items()}
+                subsets = disjoint_subsets(xy, ok, np.hypot(*d.T))
             rows.append({"scale_native_px": [s * fr.DS for s in scales], "accepted": int(ok.sum()),
                          "median_vector_px": mid.round(2).tolist(),
                          "after_removing_median_vector": fr.spread(np.hypot(*(d[ok] - mid).T))})
     args.out_json.write_text(json.dumps({"task": "T37 Frag4 registration, exploratory", **state,
-                                         "windows": len(xy), "by_scale": rows}, indent=1) + "\n")
-    print(json.dumps(rows))
+                                         "script_sha256": fr.sha256_file(Path(__file__)),
+                                         "windows": len(xy), "by_scale": rows, "accepted_vs_refused": selection,
+                                         "disjoint_subsets": subsets}, indent=1) + "\n")
+    print(json.dumps([selection, subsets], indent=1))
 
 
 if __name__ == "__main__":

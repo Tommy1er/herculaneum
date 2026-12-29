@@ -324,6 +324,7 @@ def main() -> None:
     small = [nd.uniform_filter(a, DS)[DS // 2::DS, DS // 2::DS] for a in (canvas, ct)]
     pins = np.load(args.pins)["pin_target"] / DS
     result = {"task": "T37 Frag4 registration", **state,
+              "script_sha256": sha256_file(Path(__file__)),
               "protocol_sha256": sha256_file(Path(__file__).with_name("frag4_registration_protocol.md")),
               "inputs_sha256": {n: sha256_file(p) for n, p in files.items()},
               "nominal_um_per_px": NOMINAL_UM_PER_PX,

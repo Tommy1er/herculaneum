@@ -62,3 +62,15 @@ def test_raw_to_embedded_recovers_a_turned_enlargement():
     assert r["enlargement"] == pytest.approx(6, abs=0.02)
     assert abs(abs(r["rotation_deg"]) - 177) < 0.1
     assert r["residual_after"]["similarity"]["median_px"] < 2
+
+
+def test_posthoc_group_comparison_and_disjoint_subsets():
+    import frag4_registration_posthoc as post
+    ok = np.array([True, True, False, False])
+    assert post.compare(np.array([3.0, 4.0, 1.0, 2.0]), ok)["prob_accepted_higher"] == 1
+    assert post.compare(np.ones(4), ok)["prob_accepted_higher"] == 0.5
+    yy, xx = np.mgrid[121:121 + 4 * fr.STEP:fr.STEP, 121:121 + 4 * fr.STEP:fr.STEP]
+    xy = np.c_[xx.ravel(), yy.ravel()]
+    subsets = post.disjoint_subsets(xy, np.ones(16, bool), np.ones(16))
+    assert [s["windows"] for s in subsets] == [4, 4, 4, 4]
+    assert 2 * fr.STEP >= 2 * fr.HALF
