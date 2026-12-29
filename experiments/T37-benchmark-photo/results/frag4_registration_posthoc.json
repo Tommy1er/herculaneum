@@ -1,7 +1,8 @@
 {
  "task": "T37 Frag4 registration, exploratory",
- "git_commit": "27ae9c2a06d427b636b8bc4196a75b5a1b8ad8bb",
+ "git_commit": "da86a65c0893f0119154d4d418c0ceea196a388c",
  "git_dirty": false,
+ "script_sha256": "a4ee15ed41fc714897e5f42f836e823d6b64cc799eea1bbfcf08ea705eb42aa8",
  "windows": 144,
  "by_scale": [
   {
@@ -95,6 +96,78 @@
     "max_px": 43.3,
     "median_nominal_um": 26.4,
     "p90_nominal_um": 63.6
+   }
+  }
+ ],
+ "accepted_vs_refused": {
+  "photo_texture_rms": {
+   "accepted_median": 8.992,
+   "refused_median": 9.263,
+   "prob_accepted_higher": 0.456
+  },
+  "ct_texture_rms": {
+   "accepted_median": 17.074,
+   "refused_median": 16.784,
+   "prob_accepted_higher": 0.634
+  },
+  "papyrus_cover": {
+   "accepted_median": 1.0,
+   "refused_median": 1.0,
+   "prob_accepted_higher": 0.54
+  },
+  "nearest_anchor_px": {
+   "accepted_median": 789.281,
+   "refused_median": 826.389,
+   "prob_accepted_higher": 0.426
+  }
+ },
+ "disjoint_subsets": [
+  {
+   "windows": 36,
+   "accepted": 21,
+   "displacement": {
+    "median_px": 11.95,
+    "p90_px": 21.42,
+    "p95_px": 23.96,
+    "max_px": 30.78,
+    "median_nominal_um": 38.7,
+    "p90_nominal_um": 69.4
+   }
+  },
+  {
+   "windows": 35,
+   "accepted": 19,
+   "displacement": {
+    "median_px": 11.54,
+    "p90_px": 17.06,
+    "p95_px": 19.3,
+    "max_px": 20.25,
+    "median_nominal_um": 37.4,
+    "p90_nominal_um": 55.3
+   }
+  },
+  {
+   "windows": 37,
+   "accepted": 21,
+   "displacement": {
+    "median_px": 12.23,
+    "p90_px": 22.72,
+    "p95_px": 30.16,
+    "max_px": 30.28,
+    "median_nominal_um": 39.6,
+    "p90_nominal_um": 73.6
+   }
+  },
+  {
+   "windows": 36,
+   "accepted": 21,
+   "displacement": {
+    "median_px": 11.21,
+    "p90_px": 18.39,
+    "p95_px": 19.12,
+    "max_px": 20.73,
+    "median_nominal_um": 36.3,
+    "p90_nominal_um": 59.6
    }
   }
  ]
