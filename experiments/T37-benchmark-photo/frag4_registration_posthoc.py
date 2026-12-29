@@ -67,7 +67,8 @@ def main() -> None:
         fr._F[key] = {s: fr._stack((a, s)) for s in fr.SCALES}
     def texture(a):              # rms of detail finer than about 64 native px, averaged over the window
         a = np.where(valid, a, a[valid].mean())
-        return np.sqrt(nd.uniform_filter((a - nd.gaussian_filter(a, 16)) ** 2, 2 * fr.HALF))
+        power = nd.uniform_filter((a - nd.gaussian_filter(a, 16)) ** 2, 2 * fr.HALF)
+        return np.sqrt(np.maximum(power, 0))
     pins = np.load(args.pins)["pin_target"] / fr.DS
     at = xy[:, 1], xy[:, 0]
     features = {"photo_texture_rms": texture(ph)[at], "ct_texture_rms": texture(tx)[at], "papyrus_cover": cover[at],

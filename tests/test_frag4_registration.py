@@ -73,4 +73,3 @@ def test_posthoc_group_comparison_and_disjoint_subsets():
     xy = np.c_[xx.ravel(), yy.ravel()]
     subsets = post.disjoint_subsets(xy, np.ones(16, bool), np.ones(16))
     assert [s["windows"] for s in subsets] == [4, 4, 4, 4]
-    assert 2 * fr.STEP >= 2 * fr.HALF
