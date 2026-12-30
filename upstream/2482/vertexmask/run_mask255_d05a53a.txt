@@ -1,0 +1,60 @@
+# daskaersan/villa mask-255 d05a53a (base 2448d492), Linux x86_64, GCC 13.3, Release, 2026-12-14
+[MESSAGE] dtype |u1, mask 1x grid, value 0: loader valid=0, vertexMask=0
+[MESSAGE] dtype |u1, mask 1x grid, value 1: loader valid=0, vertexMask=0
+[MESSAGE] dtype |u1, mask 1x grid, value 128: loader valid=0, vertexMask=0
+[MESSAGE] dtype |u1, mask 1x grid, value 254: loader valid=0, vertexMask=0
+[MESSAGE] dtype |u1, mask 1x grid, value 255: loader valid=1, vertexMask=255
+[MESSAGE] dtype |u1, mask 1x grid: 0 disagreement(s)
+[MESSAGE] dtype <u2, mask 1x grid, value 0: loader valid=0, vertexMask=0
+[MESSAGE] dtype <u2, mask 1x grid, value 1: loader valid=0, vertexMask=0
+[MESSAGE] dtype <u2, mask 1x grid, value 128: loader valid=0, vertexMask=0
+[MESSAGE] dtype <u2, mask 1x grid, value 254: loader valid=0, vertexMask=0
+[MESSAGE] dtype <u2, mask 1x grid, value 255: loader valid=1, vertexMask=255
+[MESSAGE] dtype <u2, mask 1x grid, value 256: loader valid=1, vertexMask=255
+[MESSAGE] dtype <u2, mask 1x grid, value 1000: loader valid=1, vertexMask=255
+[MESSAGE] dtype <u2, mask 1x grid, value 65535: loader valid=1, vertexMask=255
+[MESSAGE] dtype <u2, mask 1x grid: 0 disagreement(s)
+[MESSAGE] dtype <f4, mask 1x grid, value 0: loader valid=0, vertexMask=0
+[MESSAGE] dtype <f4, mask 1x grid, value 0.4: loader valid=0, vertexMask=0
+[MESSAGE] dtype <f4, mask 1x grid, value 0.5: loader valid=0, vertexMask=0
+[MESSAGE] dtype <f4, mask 1x grid, value 1: loader valid=0, vertexMask=0
+[MESSAGE] dtype <f4, mask 1x grid, value 128: loader valid=0, vertexMask=0
+[MESSAGE] dtype <f4, mask 1x grid, value 254: loader valid=0, vertexMask=0
+[MESSAGE] dtype <f4, mask 1x grid, value 254.4: loader valid=0, vertexMask=0
+[MESSAGE] dtype <f4, mask 1x grid, value 254.5: loader valid=0, vertexMask=0
+[MESSAGE] dtype <f4, mask 1x grid, value 254.6: loader valid=0, vertexMask=255   <-- DISAGREE
+[MESSAGE] dtype <f4, mask 1x grid, value 254.9: loader valid=0, vertexMask=255   <-- DISAGREE
+[MESSAGE] dtype <f4, mask 1x grid, value 255: loader valid=1, vertexMask=255
+[MESSAGE] dtype <f4, mask 1x grid, value 1000: loader valid=1, vertexMask=255
+[MESSAGE] dtype <f4, mask 1x grid, value nan: loader valid=0, vertexMask=0
+[MESSAGE] dtype <f4, mask 1x grid: 2 disagreement(s)
+[MESSAGE] dtype |u1, mask 2x grid, value 0: loader valid=0, vertexMask=0
+[MESSAGE] dtype |u1, mask 2x grid, value 1: loader valid=0, vertexMask=0
+[MESSAGE] dtype |u1, mask 2x grid, value 128: loader valid=0, vertexMask=0
+[MESSAGE] dtype |u1, mask 2x grid, value 254: loader valid=0, vertexMask=0
+[MESSAGE] dtype |u1, mask 2x grid, value 255: loader valid=1, vertexMask=255
+[MESSAGE] dtype |u1, mask 2x grid: 0 disagreement(s)
+[MESSAGE] dtype <u2, mask 2x grid, value 0: loader valid=0, vertexMask=0
+[MESSAGE] dtype <u2, mask 2x grid, value 1: loader valid=0, vertexMask=0
+[MESSAGE] dtype <u2, mask 2x grid, value 128: loader valid=0, vertexMask=0
+[MESSAGE] dtype <u2, mask 2x grid, value 254: loader valid=0, vertexMask=0
+[MESSAGE] dtype <u2, mask 2x grid, value 255: loader valid=1, vertexMask=255
+[MESSAGE] dtype <u2, mask 2x grid, value 256: loader valid=1, vertexMask=255
+[MESSAGE] dtype <u2, mask 2x grid, value 1000: loader valid=1, vertexMask=255
+[MESSAGE] dtype <u2, mask 2x grid, value 65535: loader valid=1, vertexMask=255
+[MESSAGE] dtype <u2, mask 2x grid: 0 disagreement(s)
+[MESSAGE] dtype <f4, mask 2x grid, value 0: loader valid=0, vertexMask=0
+[MESSAGE] dtype <f4, mask 2x grid, value 0.4: loader valid=0, vertexMask=0
+[MESSAGE] dtype <f4, mask 2x grid, value 0.5: loader valid=0, vertexMask=0
+[MESSAGE] dtype <f4, mask 2x grid, value 1: loader valid=0, vertexMask=0
+[MESSAGE] dtype <f4, mask 2x grid, value 128: loader valid=0, vertexMask=0
+[MESSAGE] dtype <f4, mask 2x grid, value 254: loader valid=0, vertexMask=0
+[MESSAGE] dtype <f4, mask 2x grid, value 254.4: loader valid=0, vertexMask=0
+[MESSAGE] dtype <f4, mask 2x grid, value 254.5: loader valid=0, vertexMask=0
+[MESSAGE] dtype <f4, mask 2x grid, value 254.6: loader valid=0, vertexMask=255   <-- DISAGREE
+[MESSAGE] dtype <f4, mask 2x grid, value 254.9: loader valid=0, vertexMask=255   <-- DISAGREE
+[MESSAGE] dtype <f4, mask 2x grid, value 255: loader valid=1, vertexMask=255
+[MESSAGE] dtype <f4, mask 2x grid, value 1000: loader valid=1, vertexMask=255
+[MESSAGE] dtype <f4, mask 2x grid, value nan: loader valid=0, vertexMask=0
+[MESSAGE] dtype <f4, mask 2x grid: 2 disagreement(s)
+2 test case(s) passed
