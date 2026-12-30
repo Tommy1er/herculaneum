@@ -1,7 +1,8 @@
 {
  "task": "T37 Frag4 registration",
- "git_commit": "a98b0964efc045027df06c6d8b2076575a4614b6",
+ "git_commit": "f7e9265ff07a5e34d436a9d154373a480125c914",
  "git_dirty": false,
+ "script_sha256": "25b15930919f0ea88e05241d27e0b0b8508d8d96f8b55f7ee13fb5b4e99ba898",
  "protocol_sha256": "10de465ee00c684774958c52a300a16e1ff9bc7b984e5cfc8cb4b03d6d0a99ac",
  "inputs_sha256": {
   "raw.tif": "181a1343a86990410825e2fae26eb2d8bd7fe3a8e1ebb8a109448b797c7735ae",
